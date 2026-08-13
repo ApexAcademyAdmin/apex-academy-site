@@ -8,7 +8,6 @@ export default function TeamLayout({
   children,
 }: {
   children: React.ReactNode;
-  params: { teamId: string };
 }) {
   const pathname = usePathname();
   const teamId = pathname.split("/")[2];

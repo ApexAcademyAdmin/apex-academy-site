@@ -100,7 +100,7 @@ export default function NominatePage() {
               </p>
               <div className="flex flex-wrap justify-center gap-3">
                 <Button href="/league/showcase">Back to Event</Button>
-                <Button variant="secondary" href="#" onClick={() => { setSubmitted(false); setForm({ ...EMPTY }); }}>Nominate Another</Button>
+                <Button variant="secondary" onClick={() => { setSubmitted(false); setForm({ ...EMPTY }); }}>Nominate Another</Button>
               </div>
             </div>
           </div>

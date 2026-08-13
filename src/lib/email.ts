@@ -348,6 +348,118 @@ Review: ${opt.reviewUrl}`;
   return { subject: `New Team Registration — ${r.teamName} (${r.ageGroup})`, html, text };
 }
 
+// ── Showcase prospect nominations ────────────────────────────
+
+export type Nomination = {
+  coachName: string;
+  coachEmail: string;
+  coachPhone?: string;
+  coachRole: string;
+  organization: string;
+  playerName: string;
+  playerAge: string;
+  playerGradYear: string;
+  playerPosition: string;
+  playerSecondary?: string;
+  playerSchool: string;
+  playerCity: string;
+  playerState?: string;
+  reason: string;
+};
+
+function nominationRows(n: Nomination) {
+  const position = n.playerSecondary ? `${n.playerPosition} / ${n.playerSecondary}` : n.playerPosition;
+  const location = [n.playerCity, n.playerState].filter(Boolean).join(", ");
+  return [
+    { label: "Player", value: n.playerName },
+    { label: "Age Group", value: n.playerAge },
+    { label: "Grad Year", value: n.playerGradYear },
+    { label: "Position", value: position },
+    { label: "School", value: n.playerSchool },
+    { label: "Location", value: location },
+  ];
+}
+
+export function nominationAdminEmail(n: Nomination, opt: { nomNumber: string; eventUrl: string }) {
+  const html = layout(
+    `${n.playerName} was nominated by ${n.coachName}.`,
+    header() +
+      adminBadge() +
+      hero("info", "New Nomination", "New Prospect Nomination", "A coach just nominated a player for the showcase.") +
+      spacer(22) +
+      infoCard("Nomination", [{ label: "Nomination ID", value: opt.nomNumber }, ...nominationRows(n)]) +
+      spacer(16) +
+      infoCard("Nominating Coach", [
+        { label: "Name", value: n.coachName },
+        { label: "Role", value: n.coachRole },
+        { label: "Organization", value: n.organization },
+        { label: "Email", value: n.coachEmail },
+        { label: "Phone", value: n.coachPhone || "—" },
+      ]) +
+      spacer(16) +
+      infoCard("Why This Player", [{ label: "Reason", value: n.reason }]) +
+      button(opt.eventUrl, "View Showcase") +
+      spacer(22) +
+      footer(),
+  );
+  const position = n.playerSecondary ? `${n.playerPosition} / ${n.playerSecondary}` : n.playerPosition;
+  const text = `NEW PROSPECT NOMINATION (ADMIN)
+
+Nomination ID: ${opt.nomNumber}
+
+Player: ${n.playerName}
+Age Group: ${n.playerAge}
+Grad Year: ${n.playerGradYear}
+Position: ${position}
+School: ${n.playerSchool}
+Location: ${[n.playerCity, n.playerState].filter(Boolean).join(", ")}
+
+Nominated by: ${n.coachName} (${n.coachRole}, ${n.organization})
+Email: ${n.coachEmail}
+Phone: ${n.coachPhone || "—"}
+
+Why this player:
+${n.reason}`;
+  return { subject: `New Nomination — ${n.playerName} (${n.playerGradYear})`, html, text };
+}
+
+export function nominationConfirmationEmail(n: Nomination, opt: { nomNumber: string; eventUrl: string }) {
+  const html = layout(
+    `We received your nomination for ${n.playerName}.`,
+    header() +
+      hero("success", "Nomination Received", "Nomination Received", `Thanks, ${esc(firstName(n.coachName))}. We have your nomination on file.`) +
+      spacer(26) +
+      statusCard("success", "Submitted — Pending Review", "Our staff will review this nomination and follow up with the player and their family. No action is needed right now.") +
+      spacer(16) +
+      infoCard("Nomination Summary", [{ label: "Nomination ID", value: opt.nomNumber }, ...nominationRows(n)]) +
+      spacer(8) +
+      timeline("What Happens Next", [
+        "Our staff reviews the nomination.",
+        "We reach out to the player and their family.",
+        "You'll hear from us if we need anything further.",
+      ]) +
+      button(opt.eventUrl, "View Showcase") +
+      supportCard() +
+      spacer(22) +
+      footer(),
+  );
+  const text = `NOMINATION RECEIVED
+
+Thanks, ${firstName(n.coachName)}. We received your nomination.
+
+Nomination ID: ${opt.nomNumber}
+Player: ${n.playerName}
+Age Group: ${n.playerAge}
+Grad Year: ${n.playerGradYear}
+School: ${n.playerSchool}
+
+Our staff will review this nomination and follow up with the player and their family.
+
+View showcase: ${opt.eventUrl}
+Need help? ${CONTACT.email}`;
+  return { subject: `Nomination Received — ${n.playerName}`, html, text };
+}
+
 export function approvalEmail(r: Reg, opt: { dashboardUrl: string }) {
   const html = layout(
     `${r.teamName} has been approved for the league.`,

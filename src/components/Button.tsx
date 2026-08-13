@@ -5,6 +5,8 @@ type Props = {
   size?: "default" | "small";
   href?: string;
   external?: boolean;
+  onClick?: () => void;
+  type?: "button" | "submit";
   children: ReactNode;
 };
 
@@ -20,7 +22,7 @@ const sizes = {
   small: "px-5 py-2 text-xs tracking-wide",
 };
 
-export function Button({ variant = "primary", size = "default", href, external, children }: Props) {
+export function Button({ variant = "primary", size = "default", href, external, onClick, type = "button", children }: Props) {
   const cls = `${base} ${variants[variant]} ${sizes[size]}`;
 
   if (href) {
@@ -28,6 +30,7 @@ export function Button({ variant = "primary", size = "default", href, external, 
       <a
         href={href}
         className={cls}
+        onClick={onClick}
         {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       >
         {children}
@@ -35,5 +38,5 @@ export function Button({ variant = "primary", size = "default", href, external, 
     );
   }
 
-  return <button className={cls}>{children}</button>;
+  return <button type={type} className={cls} onClick={onClick}>{children}</button>;
 }

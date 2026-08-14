@@ -1,10 +1,11 @@
 import type { NextConfig } from "next";
 
-const nextConfig = {
-  // Type-safety is enforced separately via `tsc --noEmit`; don't fail the
-  // production build on the two known pre-existing errors in legacy pages.
+const nextConfig: NextConfig = {
+  // The two legacy-page errors this originally worked around are fixed, so
+  // `tsc --noEmit` is clean. Kept on deliberately: `next build` generates its
+  // own route-type validators, and a failure there should not take the site
+  // down mid-deploy. Type safety is enforced in CI via `tsc --noEmit` instead.
   typescript: { ignoreBuildErrors: true },
-  eslint: { ignoreDuringBuilds: true },
-} as NextConfig;
+};
 
 export default nextConfig;

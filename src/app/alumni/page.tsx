@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import Image from "next/image";
 import { CONTACT } from "@/lib/constants";
-import { Button, Card, Container, EmptyState, Eyebrow, PageHero, Section, cn } from "@/components/ui";
+import { Button, Card, Eyebrow, PageHero, Section, cn } from "@/components/ui";
 
 type Level = "Professional" | "College" | "Committed";
 type Alum = {
@@ -53,8 +53,6 @@ const ALUMNI: Alum[] = [
   { slug: "henke-oliver", name: "Oliver Henke", level: "Committed", school: "Swarthmore College" },
   { slug: "mariani-matthew", name: "Matthew Mariani", level: "Committed", school: "Dickinson College" },
 ];
-
-const FILTERS: ("All" | Level)[] = ["All", "Professional", "College", "Committed"];
 
 function initials(name: string) {
   return name.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase();
@@ -120,23 +118,12 @@ function AlumCard({ a }: { a: Alum }) {
 }
 
 export default function AlumniPage() {
-  const [filter, setFilter] = useState<"All" | Level>("All");
-
   const grid = useMemo(() => {
     const rank: Record<Level, number> = { Professional: 0, College: 1, Committed: 2 };
     const last = (n: string) => n.trim().split(/\s+/).slice(-1)[0].toLowerCase();
-    const sorted = [...ALUMNI].sort((a, b) => rank[a.level] - rank[b.level] || last(a.name).localeCompare(last(b.name)));
-    return filter === "All" ? sorted : sorted.filter((a) => a.level === filter);
-  }, [filter]);
-
-  const featured = ALUMNI.find((a) => a.level === "Professional")!;
-
-  // Unique schools/programs (hero logo grid), most players first
-  const wall = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const a of ALUMNI) if (a.school) counts[a.school] = (counts[a.school] || 0) + 1;
-    return Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    return [...ALUMNI].sort((a, b) => rank[a.level] - rank[b.level] || last(a.name).localeCompare(last(b.name)));
   }, []);
+
 
   return (
     <main>
@@ -146,78 +133,16 @@ export default function AlumniPage() {
         eyebrow="The Next Level"
         title="Apex Academy"
         accent="Alumni"
-        below={
-          <Container>
-            <ul className="grid list-none grid-cols-5 border-x border-line sm:grid-cols-7 lg:grid-cols-14">
-              {wall.map(([school]) => (
-                <li key={school} className="flex h-20 items-center justify-center border-b border-r border-line last:border-r-0 lg:border-b-0 md:h-24">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={LOGO[school]} alt={`${school} logo`} className="max-h-10 max-w-10 object-contain transition-transform duration-(--dur-base) ease-apex hover:scale-110 md:max-h-11 md:max-w-11" />
-                </li>
-              ))}
-            </ul>
-          </Container>
-        }
       />
 
-      {/* ══════════ FEATURED — PROFESSIONAL ══════════ */}
-      <Section>
-        <Eyebrow className="mb-5">Featured</Eyebrow>
-        <div className="reveal relative grid overflow-hidden rounded-apex border border-apex/40 bg-[linear-gradient(120deg,rgb(23_252_19/0.08),var(--color-surface)_45%)] shadow-card sm:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
-          <div className="relative border-b border-apex/25 sm:border-b-0 sm:border-r">
-            <Headshot photo={featured.photo} name={featured.name} className="sm:h-full sm:aspect-auto sm:min-h-80" />
-          </div>
-          <div className="relative flex flex-col justify-center gap-5 p-6 md:p-10">
-            {featured.school && LOGO[featured.school] && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={LOGO[featured.school]} alt="" aria-hidden className="pointer-events-none absolute -right-6 top-1/2 hidden w-64 -translate-y-1/2 opacity-[0.06] md:block" />
-            )}
-            <h2 className="text-h1 font-extrabold uppercase">{featured.name}</h2>
-            <p className="max-w-[52ch] text-body text-fg-muted">Signed professionally out of high school — the first Apex Academy athlete to reach affiliated professional baseball.</p>
-            <div className="flex items-center gap-3 border-t border-line pt-5">
-              <LogoTile school={featured.school} size="md" />
-              <span className="font-display text-body-sm font-extrabold uppercase text-fg">{featured.school}</span>
-            </div>
-          </div>
-        </div>
-      </Section>
-
       {/* ══════════ ALUMNI GRID ══════════ */}
-      <Section divider>
-        <div className="mb-8 flex flex-col gap-6 md:mb-10 md:flex-row md:items-end md:justify-between">
+      <Section>
+        <div className="mb-8 md:mb-10">
           <div>
             <Eyebrow className="mb-3">The Roster of Alumni</Eyebrow>
             <h2 className="text-h2 font-extrabold uppercase">
               Where They <span className="accent-text">Play</span>
             </h2>
-          </div>
-          {/* Filters — segmented control */}
-          <div role="group" aria-label="Filter alumni" className="grid grid-cols-2 gap-1 rounded-apex border border-line bg-surface p-1 shadow-card sm:flex sm:self-start md:self-auto">
-            {FILTERS.map((f) => {
-              const active = filter === f;
-              return (
-                <button
-                  key={f}
-                  type="button"
-                  onClick={() => setFilter(f)}
-                  aria-pressed={active}
-                  className={cn(
-                    "group relative isolate min-h-11 cursor-pointer px-4 font-display text-label font-bold uppercase transition-colors duration-(--dur-fast) ease-apex focus-visible:outline-none",
-                    active ? "text-ink" : "text-fg-subtle hover:text-fg",
-                  )}
-                >
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "slant absolute inset-y-0 inset-x-1 -z-10 rounded-apex transition-[background-color,opacity] duration-(--dur-base) ease-apex",
-                      "group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-apex",
-                      active ? "bg-apex" : "bg-transparent group-hover:bg-white/[0.05]",
-                    )}
-                  />
-                  {f}
-                </button>
-              );
-            })}
           </div>
         </div>
 
@@ -228,7 +153,6 @@ export default function AlumniPage() {
             </li>
           ))}
         </ul>
-        {grid.length === 0 && <EmptyState compact>No alumni in this category yet.</EmptyState>}
       </Section>
 
       {/* ══════════ CTA ══════════ */}

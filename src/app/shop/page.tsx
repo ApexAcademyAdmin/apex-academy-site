@@ -1,19 +1,50 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Image from "next/image";
 import { PRODUCTS, CATEGORIES, formatPrice, type StoreProduct } from "@/lib/store-data";
 import { useCart } from "@/lib/cart";
+import { Button, PageHero, Section, cn } from "@/components/ui";
 
 function CartLink() {
   const { count } = useCart();
   return (
-    <a href="/shop/cart" className="inline-flex items-center gap-2 px-4 py-2 border border-[#171717] hover:border-[#17FC13]/30 transition-colors no-underline">
-      <svg className="w-4 h-4 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 4.6A1 1 0 005.6 19h12.8M9 22a1 1 0 100-2 1 1 0 000 2zm9 0a1 1 0 100-2 1 1 0 000 2z" /></svg>
-      <span className="text-[11px] font-bold uppercase tracking-wider text-white/85">Cart</span>
-      {count > 0 && <span className="min-w-5 h-5 px-1 inline-flex items-center justify-center rounded-full bg-[#17FC13] text-black text-[10px] font-bold">{count}</span>}
-    </a>
+    <Button href="/shop/cart" variant="outline" size="sm">
+      <svg aria-hidden className="size-4 text-fg-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 4.6A1 1 0 005.6 19h12.8M9 22a1 1 0 100-2 1 1 0 000 2zm9 0a1 1 0 100-2 1 1 0 000 2z" /></svg>
+      <span>Cart</span>
+      {count > 0 && <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-apex bg-apex px-1.5 font-perf text-micro font-bold text-ink">{count}</span>}
+    </Button>
   );
+}
+
+/** Slanted toggle — same lean as the schedule's filter/nav buttons; text stays upright. */
+function Chip({ active, onClick, className, children }: { active: boolean; onClick: () => void; className?: string; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={cn(
+        "group relative isolate inline-flex min-h-11 shrink-0 cursor-pointer select-none items-center justify-center whitespace-nowrap px-4 font-display text-label font-bold uppercase transition-colors duration-(--dur-fast) ease-apex focus-visible:outline-none",
+        active ? "text-apex" : "text-fg-muted hover:text-fg",
+        className,
+      )}
+    >
+      <span
+        aria-hidden
+        className={cn(
+          "slant absolute inset-y-0 inset-x-1 -z-10 rounded-apex border transition-[background-color,border-color] duration-(--dur-base) ease-apex",
+          "group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-apex",
+          active ? "border-apex bg-apex/[0.12]" : "border-line-strong bg-raised group-hover:border-apex",
+        )}
+      />
+      {children}
+    </button>
+  );
+}
+
+function OptionLabel({ children }: { children: ReactNode }) {
+  return <div className="mb-3 font-display text-label font-bold uppercase text-fg-muted">{children}</div>;
 }
 
 export default function ShopPage() {
@@ -50,96 +81,114 @@ export default function ShopPage() {
   const canAdd = !!selected && (!needsSize || !!size);
 
   return (
-    <>
-      {/* Header */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-black" />
-        <div className="relative max-w-[1120px] mx-auto px-6 pt-24 md:pt-28 pb-6">
-          <div className="flex items-center gap-2 mb-5 text-[10px] font-medium uppercase tracking-[0.2em]">
-            <a href="/" className="text-white/60 no-underline hover:text-white/80">Home</a>
-            <span className="text-white/10">/</span>
-            <span className="text-[#17FC13]/50">Shop</span>
-          </div>
-          <div className="flex items-end justify-between gap-4 flex-wrap">
-            <div>
-              <h1 className="text-3xl md:text-4xl uppercase font-bold leading-[0.9] mb-2">
-                Apex <span className="accent-text">Shop</span>
-              </h1>
-              <p className="text-[14px] text-white/70 leading-[1.7] max-w-lg">Official Apex Academy apparel and gear.</p>
-            </div>
+    <main>
+      <PageHero
+        title="Apex"
+        accent="Shop"
+        current="Shop"
+        intro={<p>Official Apex Academy apparel and gear.</p>}
+        aside={
+          <div className="flex lg:justify-end">
             <CartLink />
           </div>
-        </div>
-      </section>
+        }
+      />
 
-      {/* Category Filter */}
-      <div className="border-y border-[#171717] bg-radial">
-        <div className="max-w-[1120px] mx-auto px-6 py-3">
-          <div className="flex flex-wrap gap-1.5">
+      {/* Category filter */}
+      <div className="border-b border-line bg-surface">
+        <div className="container-page">
+          <div
+            role="group"
+            aria-label="Filter products by category"
+            className="-mx-4 flex gap-1 overflow-x-auto px-4 py-3 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden"
+          >
             {CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setActiveCategory(cat)}
-                className={`px-4 py-2 text-[11px] font-bold uppercase tracking-wider border transition-all duration-200 cursor-pointer select-none ${
-                  activeCategory === cat ? "border-[#17FC13]/50 text-[#17FC13] bg-[#17FC13]/[0.05]" : "border-[#171717] text-white/80 hover:border-white/20 hover:text-white/60"
-                }`}
-              >
+              <Chip key={cat} active={activeCategory === cat} onClick={() => setActiveCategory(cat)}>
                 {cat}
-              </button>
+              </Chip>
             ))}
           </div>
         </div>
       </div>
 
-      {/* Product Grid */}
-      <div className="max-w-[1120px] mx-auto px-6 py-6">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+      {/* Product grid */}
+      <Section>
+        <ul className="grid list-none grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-4">
           {filtered.map((product) => (
-            <div key={product.id} className="border border-[#171717] bg-black hover:border-[#17FC13]/20 transition-all duration-300 group cursor-pointer" onClick={() => openProduct(product)}>
-              <div className={`relative aspect-square flex items-center justify-center overflow-hidden ${product.image ? "bg-black" : "bg-radial"}`}>
+            <li
+              key={product.id}
+              className="reveal group relative flex cursor-pointer flex-col overflow-hidden rounded-apex border border-line bg-surface shadow-card transition-[border-color,box-shadow,transform] duration-(--dur-base) ease-apex hover:-translate-y-0.5 hover:border-apex/60 hover:shadow-card-hover focus-within:border-apex/60"
+              onClick={() => openProduct(product)}
+            >
+              <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-10 h-0.5 origin-left scale-x-0 bg-apex transition-transform duration-(--dur-slow) ease-apex group-hover:scale-x-100 group-focus-within:scale-x-100" />
+              <div className="relative aspect-square overflow-hidden border-b border-line bg-product">
                 {product.image ? (
-                  <Image src={product.image} alt={product.name} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" className="object-contain group-hover:scale-105 transition-transform duration-500" />
+                  <div className="absolute inset-[8%]">
+                    <Image src={product.image} alt={product.name} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" className="object-contain transition-transform duration-(--dur-slow) ease-apex group-hover:scale-105" />
+                  </div>
                 ) : (
-                  <Image src="/logos/a-mark-sm.png" alt={product.name} width={120} height={120} className="object-contain opacity-10 group-hover:opacity-20 group-hover:scale-105 transition-all duration-500" />
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <Image src="/logos/a-mark-sm.png" alt={product.name} width={120} height={120} className="w-1/3 object-contain opacity-15 transition-opacity duration-(--dur-slow) ease-apex group-hover:opacity-25" />
+                  </div>
                 )}
               </div>
-              <div className="p-5">
-                <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#17FC13]/70 mb-1.5">{product.category}</div>
-                <h3 className="text-sm font-bold uppercase tracking-wide mb-2 text-white group-hover:text-[#17FC13] transition-colors">{product.name}</h3>
-                <span className="text-sm font-bold text-white">{formatPrice(product.priceCents)}</span>
+              <div className="flex flex-1 flex-col p-4 md:p-5">
+                <div className="mb-1.5 font-display text-micro font-bold uppercase text-apex">{product.category}</div>
+                <h3 className="font-display text-body-sm font-bold uppercase leading-snug text-fg transition-colors duration-(--dur-fast) group-hover:text-apex md:text-h4">
+                  <button type="button" className="cursor-pointer text-left uppercase after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
+                    {product.name}
+                  </button>
+                </h3>
+                <span className="mt-auto pt-3 font-display text-body font-bold text-fg">{formatPrice(product.priceCents)}</span>
               </div>
-            </div>
+            </li>
           ))}
-        </div>
-      </div>
+        </ul>
+      </Section>
 
       {/* ── PRODUCT MODAL ── */}
       {selected && (
-        <div className="fixed inset-0 z-[60] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setSelected(null)}>
-          <div className="relative w-full max-w-2xl border border-[#171717] bg-black max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <button onClick={() => setSelected(null)} className="absolute top-4 right-4 z-10 w-10 h-10 flex items-center justify-center text-white/80 hover:text-white border border-[#171717] bg-black transition-colors cursor-pointer text-lg" aria-label="Close">&times;</button>
+        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/85 backdrop-blur-sm sm:items-center sm:p-6" onClick={() => setSelected(null)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={selected.name}
+            className="rise relative grid max-h-[92svh] w-full max-w-4xl overflow-y-auto rounded-apex border border-line-strong/70 bg-surface shadow-panel md:grid-cols-2 md:overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setSelected(null)}
+              className="absolute right-3 top-3 z-10 flex size-11 cursor-pointer items-center justify-center rounded-apex border border-line-strong bg-ink/80 text-h3 text-fg-muted transition-colors duration-(--dur-fast) ease-apex hover:border-apex hover:text-fg"
+              aria-label="Close"
+            >
+              &times;
+            </button>
 
-            <div className={`relative aspect-[4/3] flex items-center justify-center overflow-hidden ${selected.image ? "bg-black" : "bg-radial"}`}>
+            <div className="relative aspect-[4/3] border-b border-line bg-product md:aspect-auto md:min-h-[32rem] md:border-b-0 md:border-r">
               {selected.image ? (
-                <Image src={selected.image} alt={selected.name} fill sizes="(max-width: 768px) 100vw, 672px" className="object-contain" />
+                <div className="absolute inset-[8%]">
+                  <Image src={selected.image} alt={selected.name} fill sizes="(max-width: 768px) 100vw, 448px" className="object-contain" />
+                </div>
               ) : (
-                <Image src="/logos/a-mark-sm.png" alt={selected.name} width={160} height={160} className="object-contain opacity-15" />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <Image src="/logos/a-mark-sm.png" alt={selected.name} width={160} height={160} className="w-1/3 object-contain opacity-15" />
+                </div>
               )}
             </div>
 
-            <div className="p-6 md:p-9">
-              <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/65 mb-2">{selected.category}</div>
-              <h2 className="text-2xl md:text-3xl uppercase font-bold mb-2">{selected.name}</h2>
-              <div className="text-xl font-bold text-[#17FC13] mb-5">{formatPrice(selected.priceCents)}</div>
-              <p className="text-[13px] text-white/80 leading-[1.75] mb-6">{selected.description}</p>
+            <div className="p-5 sm:p-7 md:max-h-[92svh] md:overflow-y-auto md:p-8">
+              <div className="mb-2 font-display text-micro font-bold uppercase text-apex">{selected.category}</div>
+              <h2 className="pr-12 text-h2 font-extrabold uppercase md:pr-10">{selected.name}</h2>
+              <div className="mt-3 font-display text-h3 font-bold text-fg">{formatPrice(selected.priceCents)}</div>
+              <p className="mt-5 border-t border-line pt-5 text-body-sm text-fg-muted">{selected.description}</p>
 
               {/* Color */}
               {selected.colors.length > 1 && (
-                <div className="mb-5">
-                  <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/70 mb-2.5">Color</div>
-                  <div className="flex flex-wrap items-center gap-2">
+                <div className="mt-6">
+                  <OptionLabel>Color</OptionLabel>
+                  <div className="-mx-1 flex flex-wrap items-center gap-1">
                     {selected.colors.map((c) => (
-                      <button key={c} onClick={() => setColor(c)} className={`px-4 py-2 border text-xs font-bold uppercase transition-colors cursor-pointer ${color === c ? "border-[#17FC13]/50 text-[#17FC13] bg-[#17FC13]/[0.05]" : "border-[#171717] text-white/85 hover:border-[#17FC13]/30"}`}>{c}</button>
+                      <Chip key={c} active={color === c} onClick={() => setColor(c)}>{c}</Chip>
                     ))}
                   </div>
                 </div>
@@ -147,46 +196,38 @@ export default function ShopPage() {
 
               {/* Size */}
               {selected.sizes && (
-                <div className="mb-5">
-                  <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/70 mb-2.5">Size {!size && <span className="text-[#17FC13]/60">· select one</span>}</div>
-                  <div className="flex flex-wrap gap-2">
+                <div className="mt-6">
+                  <OptionLabel>Size {!size && <span className="text-apex">· select one</span>}</OptionLabel>
+                  <div className="-mx-1 flex flex-wrap gap-1">
                     {selected.sizes.map((s) => (
-                      <button key={s} onClick={() => setSize(s)} className={`min-w-12 h-10 px-3 flex items-center justify-center border text-xs font-bold transition-all cursor-pointer ${size === s ? "border-[#17FC13]/50 text-[#17FC13] bg-[#17FC13]/[0.05]" : "border-[#171717] text-white/85 hover:border-[#17FC13]/30 hover:text-white"}`}>{s}</button>
+                      <Chip key={s} active={size === s} onClick={() => setSize(s)} className="min-w-14 px-3">{s}</Chip>
                     ))}
                   </div>
                 </div>
               )}
 
               {/* Quantity */}
-              <div className="mb-7">
-                <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/70 mb-2.5">Quantity</div>
-                <div className="inline-flex items-center border border-[#171717]">
-                  <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="w-10 h-10 flex items-center justify-center text-white/80 hover:text-[#17FC13] cursor-pointer text-lg">−</button>
-                  <span className="w-12 h-10 flex items-center justify-center text-sm font-bold border-x border-[#171717]">{qty}</span>
-                  <button onClick={() => setQty((q) => Math.min(99, q + 1))} className="w-10 h-10 flex items-center justify-center text-white/80 hover:text-[#17FC13] cursor-pointer text-lg">+</button>
+              <div className="mt-6">
+                <OptionLabel>Quantity</OptionLabel>
+                <div className="inline-flex items-center rounded-apex border border-line-strong bg-ink">
+                  <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="flex size-11 cursor-pointer items-center justify-center text-h4 text-fg-muted transition-colors duration-(--dur-fast) hover:text-apex">−</button>
+                  <span className="flex h-11 w-12 items-center justify-center border-x border-line-strong font-display text-body font-bold">{qty}</span>
+                  <button onClick={() => setQty((q) => Math.min(99, q + 1))} className="flex size-11 cursor-pointer items-center justify-center text-h4 text-fg-muted transition-colors duration-(--dur-fast) hover:text-apex">+</button>
                 </div>
               </div>
 
-              <button
-                onClick={addToCart}
-                disabled={!canAdd}
-                className={`w-full inline-flex items-center justify-center gap-2 rounded-full border px-6 py-3 text-[13px] font-bold uppercase tracking-wide transition-all cursor-pointer ${
-                  added
-                    ? "border-[#17FC13] bg-[#17FC13] text-black"
-                    : canAdd
-                    ? "border-[#17FC13] bg-gradient-to-t from-[#17FC13]/20 to-transparent text-white hover:shadow-[0_0_20px_rgba(23,252,19,0.15)]"
-                    : "border-[#404040] text-white/40 cursor-not-allowed"
-                }`}
-              >
-                {added ? "Added to Cart ✓" : needsSize && !size ? "Select a Size" : `Add to Cart — ${formatPrice(selected.priceCents * qty)}`}
-              </button>
-              {added && (
-                <a href="/shop/cart" className="block text-center mt-3 text-[12px] font-bold uppercase tracking-wide text-[#17FC13]/80 hover:text-[#17FC13] no-underline">View Cart →</a>
-              )}
+              <div className="mt-8">
+                <Button onClick={addToCart} disabled={!canAdd} size="lg" fullWidth variant={added ? "outline" : "primary"} className={cn(added && "text-apex")}>
+                  {added ? "Added to Cart ✓" : needsSize && !size ? "Select a Size" : `Add to Cart — ${formatPrice(selected.priceCents * qty)}`}
+                </Button>
+                {added && (
+                  <a href="/shop/cart" className="mt-2 flex min-h-11 items-center justify-center font-display text-label font-bold uppercase tracking-button text-apex no-underline transition-colors duration-(--dur-fast) hover:text-apex-bright">View Cart →</a>
+                )}
+              </div>
             </div>
           </div>
         </div>
       )}
-    </>
+    </main>
   );
 }

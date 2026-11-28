@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart";
 import { CONTACT } from "@/lib/constants";
+import { Button, Eyebrow } from "@/components/ui";
 
 export default function SuccessPage() {
   const { clear } = useCart();
@@ -15,29 +16,33 @@ export default function SuccessPage() {
   }, [clear]);
 
   return (
-    <main className="min-h-[70vh] flex items-center justify-center px-6 py-24">
-      <div className="max-w-md w-full text-center">
-        <div className="w-14 h-14 mx-auto mb-6 rounded-full border border-[#17FC13]/40 bg-[#17FC13]/[0.06] flex items-center justify-center">
-          <svg className="w-6 h-6 text-[#17FC13]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
-        </div>
-        <div className="text-[9px] font-bold uppercase tracking-[0.3em] text-[#17FC13]/60 mb-3">Order Confirmed</div>
-        <h1 className="text-3xl md:text-4xl uppercase font-bold leading-[0.9] mb-4">Thank You<span className="accent-text">.</span></h1>
-        <p className="text-[14px] text-white/75 leading-[1.75] mb-6">
-          Your order is confirmed and a receipt is on its way to your email. We&apos;ll be in touch with shipping or pickup details.
-        </p>
-
-        {orderNumber && (
-          <div className="inline-flex items-center gap-2 border border-[#171717] bg-radial px-5 py-3 mb-8">
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">Order</span>
-            <span className="text-sm font-bold text-white font-mono">{orderNumber}</span>
+    <main className="relative flex min-h-[70vh] flex-1 items-center overflow-hidden pb-section pt-[calc(var(--spacing-nav)+3rem)] md:pt-[calc(var(--spacing-nav)+4rem)]">
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_60%_at_50%_30%,rgb(23_252_19/0.08),transparent_70%)]" />
+      <div className="container-page relative">
+        <div className="rise mx-auto flex max-w-lg flex-col items-center text-center">
+          <div className="relative isolate mb-8 flex size-16 items-center justify-center">
+            <span aria-hidden className="slant absolute inset-0 -z-10 rounded-apex border border-apex/60 bg-apex/[0.08] shadow-glow-sm" />
+            <svg aria-hidden className="size-7 text-apex" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="square" d="M5 13l4 4L19 7" /></svg>
           </div>
-        )}
+          <Eyebrow className="mb-4">Order Confirmed</Eyebrow>
+          <h1 className="text-h1 font-extrabold uppercase">Thank You<span className="accent-text">.</span></h1>
+          <p className="mt-5 text-body-lg text-fg-muted">
+            Your order is confirmed and a receipt is on its way to your email. We&apos;ll be in touch with shipping or pickup details.
+          </p>
 
-        <div className="flex items-center justify-center gap-3 flex-wrap">
-          <a href="/shop" className="inline-flex items-center rounded-full border border-[#17FC13] bg-gradient-to-t from-[#17FC13]/20 to-transparent px-6 py-2.5 text-[13px] font-bold uppercase tracking-wide text-white no-underline hover:shadow-[0_0_20px_rgba(23,252,19,0.15)]">Continue Shopping</a>
-          <a href={`mailto:${CONTACT.email}`} className="inline-flex items-center rounded-full border border-[#404040] px-6 py-2.5 text-[13px] font-bold uppercase tracking-wide text-white/80 no-underline hover:border-[#17FC13]/40">Contact Support</a>
+          {orderNumber && (
+            <div className="mt-8 inline-flex items-center gap-3 rounded-apex border border-line bg-surface px-5 py-3 shadow-card">
+              <span className="font-display text-micro font-bold uppercase text-fg-subtle">Order</span>
+              <span className="font-perf text-body font-bold text-fg">{orderNumber}</span>
+            </div>
+          )}
+
+          <div className="mt-10 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center">
+            <Button href="/shop">Continue Shopping</Button>
+            <Button href={`mailto:${CONTACT.email}`} variant="outline">Contact Support</Button>
+          </div>
+          <p className="mt-10 border-t border-line pt-6 text-body-sm text-fg-subtle">Questions about your order? Email {CONTACT.email}</p>
         </div>
-        <p className="text-[11px] text-white/40 mt-8">Questions about your order? Email {CONTACT.email}</p>
       </div>
     </main>
   );

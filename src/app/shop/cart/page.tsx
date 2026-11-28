@@ -3,96 +3,90 @@
 import Image from "next/image";
 import { useCart, lineKey } from "@/lib/cart";
 import { formatPrice } from "@/lib/store-data";
+import { Button, EmptyState, Eyebrow, PageHero, Section, Spinner } from "@/components/ui";
+
+const stepBtn = "flex size-11 cursor-pointer items-center justify-center text-h4 text-fg-muted transition-colors duration-(--dur-fast) hover:text-apex";
 
 export default function CartPage() {
   const { items, setQty, remove, subtotalCents, ready, count } = useCart();
 
   return (
     <main className="min-h-[60vh]">
-      {/* Header */}
-      <section className="relative overflow-hidden border-b border-[#171717]">
-        <div className="absolute inset-0 bg-black" />
-        <div className="relative max-w-[1120px] mx-auto px-6 pt-24 md:pt-28 pb-6">
-          <div className="flex items-center gap-2 mb-5 text-[10px] font-medium uppercase tracking-[0.2em]">
-            <a href="/" className="text-white/60 no-underline hover:text-white/80">Home</a>
-            <span className="text-white/10">/</span>
-            <a href="/shop" className="text-white/60 no-underline hover:text-white/80">Shop</a>
-            <span className="text-white/10">/</span>
-            <span className="text-[#17FC13]/50">Cart</span>
-          </div>
-          <h1 className="text-3xl md:text-4xl uppercase font-bold leading-[0.9]">Your <span className="accent-text">Cart</span></h1>
-        </div>
-      </section>
+      <PageHero title="Your" accent="Cart" breadcrumb={[{ label: "Shop", href: "/shop" }]} current="Cart" />
 
-      <div className="max-w-[1120px] mx-auto px-6 py-8">
+      <Section>
         {!ready ? (
-          <div className="text-center py-20 text-[13px] text-white/50">Loading cart…</div>
-        ) : count === 0 ? (
-          <div className="text-center py-20">
-            <p className="text-[14px] text-white/60 mb-6">Your cart is empty.</p>
-            <a href="/shop" className="inline-flex items-center rounded-full border border-[#17FC13] bg-gradient-to-t from-[#17FC13]/20 to-transparent px-6 py-2.5 text-[13px] font-bold uppercase tracking-wide text-white no-underline hover:shadow-[0_0_20px_rgba(23,252,19,0.15)]">Browse Shop</a>
+          <div className="flex min-h-[30svh] flex-col items-center justify-center gap-4 text-apex">
+            <Spinner size="lg" />
+            <p className="text-body-sm text-fg-subtle">Loading cart…</p>
           </div>
+        ) : count === 0 ? (
+          <EmptyState action={<Button href="/shop">Browse Shop</Button>}>
+            <p className="text-body text-fg-muted">Your cart is empty.</p>
+          </EmptyState>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-8">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_22rem] lg:gap-8">
             {/* Items */}
-            <div className="space-y-3">
+            <ul className="list-none divide-y divide-line overflow-hidden rounded-apex border border-line bg-surface shadow-card">
               {items.map((item) => {
                 const key = lineKey(item);
                 return (
-                  <div key={key} className="flex gap-4 border border-[#171717] bg-radial p-3.5">
-                    <div className="w-20 h-20 shrink-0 bg-black border border-[#171717] flex items-center justify-center overflow-hidden">
+                  <li key={key} className="flex gap-4 p-4 md:gap-5 md:p-5">
+                    <div className="relative size-20 shrink-0 overflow-hidden rounded-apex border border-line bg-product md:size-24">
                       {item.image ? (
-                        <Image src={item.image} alt={item.name} width={80} height={80} className="object-contain w-full h-full" />
+                        <Image src={item.image} alt={item.name} width={96} height={96} className="absolute inset-[8%] size-[84%] object-contain" />
                       ) : (
-                        <Image src="/logos/a-mark-sm.png" alt="" width={40} height={40} className="object-contain opacity-20" />
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <Image src="/logos/a-mark-sm.png" alt="" width={40} height={40} className="object-contain opacity-20" />
+                        </div>
                       )}
                     </div>
-                    <div className="flex-1 min-w-0">
+                    <div className="flex min-w-0 flex-1 flex-col">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <h3 className="text-[13px] font-bold uppercase tracking-wide text-white truncate">{item.name}</h3>
-                          <div className="text-[11px] text-white/55 mt-0.5">
+                          <h3 className="line-clamp-2 font-display text-body-sm font-bold uppercase text-fg md:text-h4">{item.name}</h3>
+                          <div className="mt-1 text-body-sm text-fg-subtle">
                             {item.size && <span>Size {item.size}</span>}
-                            {item.size && item.color && <span className="mx-1.5 text-white/20">·</span>}
+                            {item.size && item.color && <span aria-hidden className="mx-1.5 text-line-strong">·</span>}
                             {item.color && <span>{item.color}</span>}
                           </div>
                         </div>
-                        <button onClick={() => remove(key)} className="text-[11px] font-bold uppercase tracking-wider text-white/40 hover:text-red-400/80 transition-colors shrink-0">Remove</button>
+                        <button onClick={() => remove(key)} className="-mr-2 -mt-2.5 flex min-h-11 shrink-0 items-center px-2 font-display text-micro font-bold uppercase text-fg-subtle transition-colors duration-(--dur-fast) hover:text-red-400">Remove</button>
                       </div>
-                      <div className="flex items-center justify-between mt-3">
-                        <div className="inline-flex items-center border border-[#171717]">
-                          <button onClick={() => setQty(key, item.qty - 1)} className="w-8 h-8 flex items-center justify-center text-white/80 hover:text-[#17FC13] cursor-pointer">−</button>
-                          <span className="w-9 h-8 flex items-center justify-center text-[12px] font-bold border-x border-[#171717]">{item.qty}</span>
-                          <button onClick={() => setQty(key, item.qty + 1)} className="w-8 h-8 flex items-center justify-center text-white/80 hover:text-[#17FC13] cursor-pointer">+</button>
+                      <div className="mt-auto flex items-center justify-between gap-3 pt-3">
+                        <div className="inline-flex items-center rounded-apex border border-line-strong bg-ink">
+                          <button onClick={() => setQty(key, item.qty - 1)} className={stepBtn}>−</button>
+                          <span className="flex h-11 w-10 items-center justify-center border-x border-line-strong font-display text-body-sm font-bold">{item.qty}</span>
+                          <button onClick={() => setQty(key, item.qty + 1)} className={stepBtn}>+</button>
                         </div>
-                        <span className="text-sm font-bold text-white">{formatPrice(item.priceCents * item.qty)}</span>
+                        <span className="font-display text-body font-bold text-fg">{formatPrice(item.priceCents * item.qty)}</span>
                       </div>
                     </div>
-                  </div>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
 
             {/* Summary */}
-            <div className="lg:sticky lg:top-24 h-fit border border-[#171717] bg-radial p-5">
-              <div className="text-[9px] font-bold uppercase tracking-[0.25em] text-[#17FC13]/50 mb-4">Order Summary</div>
-              <div className="space-y-2.5 text-[13px]">
-                <div className="flex items-center justify-between text-white/80"><span>Subtotal</span><span className="font-bold">{formatPrice(subtotalCents)}</span></div>
-                <div className="flex items-center justify-between text-white/55"><span>Shipping</span><span>Calculated at checkout</span></div>
-                <div className="flex items-center justify-between text-white/55"><span>Tax</span><span>Calculated at checkout</span></div>
+            <aside className="rounded-apex border border-line bg-[linear-gradient(180deg,var(--color-raised),var(--color-surface)_70%)] p-5 shadow-card md:p-6 lg:sticky lg:top-[calc(var(--spacing-nav)+1.5rem)]">
+              <Eyebrow className="mb-5">Order Summary</Eyebrow>
+              <div className="space-y-3 text-body-sm">
+                <div className="flex items-center justify-between gap-4 text-fg-muted"><span>Subtotal</span><span className="font-bold text-fg">{formatPrice(subtotalCents)}</span></div>
+                <div className="flex items-center justify-between gap-4 text-fg-subtle"><span>Shipping</span><span className="text-right">Calculated at checkout</span></div>
+                <div className="flex items-center justify-between gap-4 text-fg-subtle"><span>Tax</span><span className="text-right">Calculated at checkout</span></div>
               </div>
-              <div className="border-t border-[#171717] mt-4 pt-4 flex items-center justify-between">
-                <span className="text-[13px] font-bold uppercase tracking-wide text-white">Estimated Total</span>
-                <span className="text-lg font-bold text-white">{formatPrice(subtotalCents)}</span>
+              <div className="mt-5 flex items-center justify-between gap-4 border-t border-line pt-5">
+                <span className="font-display text-label font-bold uppercase text-fg">Estimated Total</span>
+                <span className="font-display text-h3 font-bold text-fg">{formatPrice(subtotalCents)}</span>
               </div>
-              <a href="/shop/checkout" className="mt-5 w-full inline-flex items-center justify-center rounded-full border border-[#17FC13] bg-gradient-to-t from-[#17FC13]/20 to-transparent px-6 py-3 text-[13px] font-bold uppercase tracking-wide text-white no-underline hover:shadow-[0_0_20px_rgba(23,252,19,0.15)] transition-all">
+              <Button href="/shop/checkout" size="lg" fullWidth className="mt-6">
                 Checkout
-              </a>
-              <a href="/shop" className="block text-center mt-3 text-[11px] font-bold uppercase tracking-wider text-white/45 hover:text-white/70 no-underline">Continue Shopping</a>
-            </div>
+              </Button>
+              <Button href="/shop" variant="ghost" size="sm" fullWidth className="mt-2">Continue Shopping</Button>
+            </aside>
           </div>
         )}
-      </div>
+      </Section>
     </main>
   );
 }

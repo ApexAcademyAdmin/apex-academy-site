@@ -2,26 +2,11 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ALL_TEAMS } from "@/lib/team-data";
 import { getGames } from "@/lib/game-store";
 import type { Game } from "@/lib/scoring-types";
-import { Button } from "@/components/Button";
-import { FadeIn } from "@/components/FadeIn";
-
-/* ── Eyebrow + heading used across sections ── */
-function Lead({ eyebrow, title, accent }: { eyebrow: string; title: string; accent?: string }) {
-  return (
-    <>
-      <div className="flex items-center gap-2.5 mb-3">
-        <span aria-hidden className="w-5 h-px bg-[#17FC13]/50 shrink-0" />
-        <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-[#17FC13]/60">{eyebrow}</span>
-      </div>
-      <h2 className="text-2xl md:text-3xl uppercase font-bold leading-[0.95]">
-        {title} {accent && <span className="accent-text">{accent}</span>}
-      </h2>
-    </>
-  );
-}
+import { Badge, Button, Card, CardArrow, Container, Eyebrow, LiveDot, Section, SectionHeading, cn } from "@/components/ui";
 
 const PATHWAY = [
   { label: "10U", tier: "Youth", href: "/teams/10u" },
@@ -47,6 +32,15 @@ const PROSPECT_EVENTS = [
   },
 ];
 
+const LEAGUE_POINTS = [
+  { t: "Town + Travel", d: "Bridging the gap" },
+  { t: "Weekday Games", d: "Weekends stay free" },
+  { t: "Development", d: "Meaningful reps" },
+  { t: "Awards", d: "Recognized annually" },
+];
+
+const LIVE_FEATURES = ["Live Streaming", "Live Scoring", "Box Scores", "Player Stats"];
+
 const ALUMNI_FACES = ["oliveira-christian", "clark-kevin", "born-ian", "flaherty-cameron", "seeley-conner", "mcmahon-brandon", "osullivan-aidan"];
 const ALUMNI_LOGOS = ["dodgers", "umass-boston", "swarthmore", "saint-michaels", "salisbury", "salem-state", "haverford"];
 
@@ -64,237 +58,294 @@ export default function Home() {
   }, []);
 
   return (
-    <>
+    <main>
       {/* ══════════ HERO ══════════ */}
-      <section className="relative min-h-[56vh] flex items-center justify-center overflow-hidden pt-16">
-        <div className="absolute inset-0 bg-black" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,_rgba(23,252,19,0.06)_0%,_transparent_55%)]" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-[0.04] pointer-events-none">
-          <Image src="/logos/apex-a-mark.png" alt="" width={680} height={680} className="object-contain" priority />
+      <section className="relative flex min-h-[78svh] items-center md:min-h-[88svh] overflow-hidden pt-(--spacing-nav)">
+        {/* light + texture */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_65%_at_72%_45%,rgb(23_252_19/0.10),transparent_70%)]" />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:repeating-linear-gradient(-78deg,transparent_0_46px,rgb(255_255_255/0.025)_46px_47px)] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]"
+        />
+        <div aria-hidden className="pointer-events-none absolute -right-[18%] top-1/2 w-[min(110vw,52rem)] -translate-y-1/2 opacity-[0.07] sm:-right-[8%] lg:right-[2%] lg:opacity-[0.12]">
+          <Image src="/logos/apex-a-mark.png" alt="" width={680} height={680} className="h-auto w-full object-contain" priority />
         </div>
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-ink" />
 
-        <FadeIn className="relative z-10 text-center px-6 max-w-3xl mx-auto">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl uppercase font-bold leading-[0.85] mb-5">
-            Built For <span className="accent-text">The Players</span>
-          </h1>
-          <p className="text-[15px] md:text-[17px] text-white/80 leading-[1.7] max-w-xl mx-auto mb-7">
-            One organization dedicated to helping athletes develop, compete, and create opportunities for themselves — both on and off the field.
-          </p>
-          <div className="flex items-center justify-center gap-3 flex-wrap">
-            <Button href="/join">Join Apex</Button>
-            <Button href="/teams" variant="secondary">Explore Teams</Button>
+        <Container className="relative py-16 md:py-24">
+          <div className="max-w-3xl rise">
+            <h1 className="text-display font-bold uppercase">
+              Built For <span className="accent-text">The Players</span>
+            </h1>
+            <span aria-hidden className="slant mt-7 block h-1 w-16 bg-apex md:mt-9" />
+            <p className="mt-7 max-w-[54ch] text-body-lg text-fg-muted md:mt-9">
+              One organization dedicated to helping athletes develop, compete, and create opportunities for themselves — both on and off the field.
+            </p>
+            <div className="mt-9 grid gap-3 sm:flex sm:flex-wrap sm:items-center md:mt-11">
+              <Button href="/join" size="lg">Join Apex</Button>
+              <Button href="/teams" variant="outline" size="lg">Explore Teams</Button>
+            </div>
           </div>
-        </FadeIn>
+        </Container>
       </section>
 
       {/* ══════════ LIVE BANNER (conditional) ══════════ */}
       {liveGames.length > 0 && (
-        <div className="border-y border-[#17FC13]/20 bg-[#17FC13]/[0.02]">
-          <div className="max-w-[1120px] mx-auto px-6 py-3 space-y-2">
+        <div className="border-y border-apex/25 bg-apex/[0.04]">
+          <Container className="divide-y divide-line py-1">
             {liveGames.map((g) => (
-              <a key={g.id} href={`/teams/${g.teamId}/game/${g.id}`} className="flex items-center justify-between no-underline">
-                <div className="flex items-center gap-3">
-                  <span className="inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.15em] text-[#17FC13]"><span className="w-1.5 h-1.5 bg-[#17FC13] rounded-full animate-pulse" />Live</span>
-                  <span className="text-xs font-bold uppercase">{g.teamName} vs {g.opponent}</span>
+              <Link key={g.id} href={`/teams/${g.teamId}/game/${g.id}`} className="group flex min-h-14 items-center justify-between gap-4 no-underline">
+                <div className="flex min-w-0 items-center gap-3">
+                  <Badge tone="live">Live</Badge>
+                  <span className="truncate font-display text-body-sm font-bold uppercase text-fg">{g.teamName} vs {g.opponent}</span>
                 </div>
-                <span className="text-lg font-bold">{g.linescore.awayRuns} - <span className="text-[#17FC13]">{g.linescore.homeRuns}</span></span>
-              </a>
+                <span className="font-perf text-h4 font-bold text-fg">
+                  {g.linescore.awayRuns} - <span className="text-apex">{g.linescore.homeRuns}</span>
+                </span>
+              </Link>
             ))}
-          </div>
+          </Container>
         </div>
       )}
 
       {/* ══════════ 1 · WHO WE ARE ══════════ */}
-      <div className="max-w-[1120px] mx-auto px-6 py-11 md:py-12">
-        <FadeIn className="max-w-2xl mx-auto text-center">
-          <div className="flex items-center justify-center gap-2.5 mb-3">
-            <span aria-hidden className="w-5 h-px bg-[#17FC13]/50 shrink-0" />
-            <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-[#17FC13]/60">Who We Are</span>
+      <Section>
+        <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
+          <div className="reveal lg:col-span-5">
+            <Eyebrow className="mb-4">Who We Are</Eyebrow>
+            <h2 className="text-h2 font-bold uppercase">
+              A Player-First <span className="accent-text">Organization</span>
+            </h2>
           </div>
-          <h2 className="text-2xl md:text-3xl uppercase font-bold leading-[0.95] mb-4">
-            A Player-First <span className="accent-text">Organization</span>
-          </h2>
-          <p className="text-[14px] md:text-[15px] text-white/80 leading-[1.75] mb-6">
-            Apex Academy was founded in 2020 to give Greater Boston families a better path — high-level baseball built on development, opportunity, and inclusion rather than cost and exclusivity. Everything we do is built to help players grow, on the field and well beyond it.
-          </p>
-          <Button href="/about" variant="secondary" size="small">Learn More About Apex</Button>
-        </FadeIn>
-      </div>
+          <div className="reveal lg:col-span-6 lg:col-start-7 lg:pt-9">
+            <p className="text-body-lg text-fg-muted">
+              Apex Academy was founded in 2020 to give Greater Boston families a better path — high-level baseball built on development, opportunity, and inclusion rather than cost and exclusivity. Everything we do is built to help players grow, on the field and well beyond it.
+            </p>
+            <div className="mt-8">
+              <Button href="/about" variant="outline">Learn More About Apex</Button>
+            </div>
+          </div>
+        </div>
+      </Section>
 
       {/* ══════════ 2 · THE PLAYER PATHWAY ══════════ */}
-      <div className="border-y border-[#171717] bg-radial">
-        <div className="max-w-[1120px] mx-auto px-6 py-11 md:py-12">
-          <FadeIn className="text-center max-w-xl mx-auto mb-7">
-            <div className="flex items-center justify-center gap-2.5 mb-3">
-              <span aria-hidden className="w-5 h-px bg-[#17FC13]/50 shrink-0" />
-              <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-[#17FC13]/60">The Player Pathway</span>
-            </div>
-            <h2 className="text-2xl md:text-3xl uppercase font-bold leading-[0.95] mb-4">One Clear <span className="accent-text">Path</span></h2>
-            <p className="text-[14px] text-white/75 leading-[1.75]">
-              Every level runs on the same standards and the same philosophy — so moving up is never a fresh start, just the next step.
-            </p>
-          </FadeIn>
-
-          <FadeIn delay={0.1}>
-            <div className="flex flex-col md:flex-row items-stretch gap-2">
-              {PATHWAY.map((stage, i) => (
-                <div key={stage.label} className="flex flex-col md:flex-row items-center md:flex-1 gap-2">
-                  <a
-                    href={stage.href}
-                    className={`w-full md:flex-1 border py-5 px-3 text-center no-underline transition-all group ${stage.dest ? "border-[#17FC13]/30 bg-[#17FC13]/[0.04] hover:border-[#17FC13]/50" : "border-[#171717] bg-black hover:border-[#17FC13]/30"}`}
-                  >
-                    <div className={`text-xl md:text-2xl font-bold leading-none transition-colors ${stage.dest ? "text-[#17FC13]" : "text-white group-hover:text-[#17FC13]"}`}>{stage.label}</div>
-                    <div className="text-[8px] font-bold uppercase tracking-[0.2em] text-white/50 mt-1.5">{stage.tier}</div>
-                  </a>
-                  {i < PATHWAY.length - 1 && (
-                    <span aria-hidden className="text-white/25 text-sm rotate-90 md:rotate-0 shrink-0">&rarr;</span>
-                  )}
-                </div>
-              ))}
-            </div>
-          </FadeIn>
-
-          <div className="text-center mt-7">
-            <Button href="/teams" variant="secondary" size="small">View Teams</Button>
-          </div>
+      <Section tone="glow" divider>
+        <div className="reveal">
+          <SectionHeading
+            align="split"
+            eyebrow="The Player Pathway"
+            title="One Clear"
+            accent="Path"
+            intro={<p>Every level runs on the same standards and the same philosophy — so moving up is never a fresh start, just the next step.</p>}
+          />
         </div>
-      </div>
+
+        {/* Desktop: slanted steps that climb toward College */}
+        <ol className="reveal hidden list-none grid-cols-6 gap-3 px-1 md:grid">
+          {PATHWAY.map((stage, i) => (
+            <li key={stage.label}>
+              <Link
+                href={stage.href}
+                className="group relative isolate flex h-full min-h-32 flex-col justify-end px-5 pb-5 pt-8 no-underline focus-visible:outline-none"
+              >
+                <span
+                  aria-hidden
+                  className={cn(
+                    "slant absolute inset-0 -z-10 rounded-apex border transition-[border-color,background-color,box-shadow] duration-(--dur-base) ease-apex",
+                    "group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-offset-[3px] group-focus-visible:outline-apex",
+                    stage.dest
+                      ? "border-apex/60 bg-apex/[0.08] group-hover:border-apex group-hover:shadow-glow-sm"
+                      : "border-line bg-ink group-hover:border-apex/50 group-hover:bg-raised/50",
+                  )}
+                />
+                {/* climb bar */}
+                <span aria-hidden className="slant absolute left-5 top-4 h-1 bg-apex/70 transition-[width] duration-(--dur-slow) ease-apex" style={{ width: `${18 + i * 8}%` }} />
+                <span
+                  className={cn(
+                    "font-display text-h3 font-bold leading-none transition-colors duration-(--dur-fast)",
+                    stage.dest ? "text-apex" : "text-fg group-hover:text-apex",
+                  )}
+                >
+                  {stage.label}
+                </span>
+                <span className="mt-2 font-display text-micro font-bold uppercase text-fg-subtle">{stage.tier}</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+
+        {/* Mobile: a vertical track */}
+        <ol className="reveal relative list-none md:hidden">
+          <span aria-hidden className="absolute bottom-7 left-[7px] top-7 w-px bg-gradient-to-b from-line-strong to-apex" />
+          {PATHWAY.map((stage) => (
+            <li key={stage.label}>
+              <Link href={stage.href} className="group flex min-h-16 items-center gap-5 no-underline">
+                <span
+                  aria-hidden
+                  className={cn(
+                    "slant relative z-10 size-[15px] shrink-0 border",
+                    stage.dest ? "border-apex bg-apex" : "border-line-strong bg-ink group-active:border-apex",
+                  )}
+                />
+                <span className="flex flex-1 items-baseline justify-between gap-4 border-b border-line py-4">
+                  <span className={cn("font-display text-h3 font-bold leading-none", stage.dest ? "text-apex" : "text-fg")}>{stage.label}</span>
+                  <span className="font-display text-micro font-bold uppercase text-fg-subtle">{stage.tier}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-10 md:mt-12">
+          <Button href="/teams" variant="outline">View Teams</Button>
+        </div>
+      </Section>
 
       {/* ══════════ 3 · THE LEAGUE ══════════ */}
-      <div className="max-w-[1120px] mx-auto px-6 py-11 md:py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-          <FadeIn>
-            <Lead eyebrow="The League" title="Bridging Town &" accent="Travel" />
-            <p className="text-[14px] text-white/75 leading-[1.8] mt-5 mb-6">
+      <Section divider>
+        <div className="grid items-center gap-10 lg:grid-cols-12">
+          <div className="reveal lg:col-span-5">
+            <Eyebrow className="mb-4">The League</Eyebrow>
+            <h2 className="text-h2 font-bold uppercase">
+              Bridging Town & <span className="accent-text">Travel</span>
+            </h2>
+            <p className="mt-6 text-body text-fg-muted">
               The Apex Academy League brings town and travel baseball together — competitive weekday games that keep weekends free, real development, and season-long awards recognizing players, coaches, and teams.
             </p>
-            <Button href="/league" variant="secondary" size="small">Explore The League</Button>
-          </FadeIn>
-          <FadeIn delay={0.1}>
-            <div className="grid grid-cols-2 gap-3">
-              {[
-                { t: "Town + Travel", d: "Bridging the gap" },
-                { t: "Weekday Games", d: "Weekends stay free" },
-                { t: "Development", d: "Meaningful reps" },
-                { t: "Awards", d: "Recognized annually" },
-              ].map((f) => (
-                <div key={f.t} className="border border-[#171717] bg-radial p-4">
-                  <div className="text-xs font-bold uppercase tracking-wider text-white mb-1">{f.t}</div>
-                  <div className="text-[11px] text-white/55 leading-[1.5]">{f.d}</div>
-                </div>
-              ))}
+            <div className="mt-8">
+              <Button href="/league" variant="outline">Explore The League</Button>
             </div>
-          </FadeIn>
+          </div>
+          <ul className="reveal grid list-none grid-cols-2 gap-3 lg:col-span-6 lg:col-start-7">
+            {LEAGUE_POINTS.map((f) => (
+              <li key={f.t}>
+                <Card padding="sm" className="h-full">
+                  <span aria-hidden className="slant mb-5 block h-1 w-6 bg-apex" />
+                  <h3 className="font-display text-body-sm font-bold uppercase text-fg sm:text-h4">{f.t}</h3>
+                  <p className="mt-1.5 text-body-sm text-fg-subtle">{f.d}</p>
+                </Card>
+              </li>
+            ))}
+          </ul>
         </div>
-      </div>
+      </Section>
 
       {/* ══════════ 4 · PROSPECT EVENTS ══════════ */}
-      <div className="border-y border-[#171717] bg-radial">
-        <div className="max-w-[1120px] mx-auto px-6 py-11 md:py-12">
-          <FadeIn className="text-center max-w-xl mx-auto mb-7">
-            <div className="flex items-center justify-center gap-2.5 mb-3">
-              <span aria-hidden className="w-5 h-px bg-[#17FC13]/50 shrink-0" />
-              <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-[#17FC13]/60">Prospect Events</span>
-            </div>
-            <h2 className="text-2xl md:text-3xl uppercase font-bold leading-[0.95] mb-4">Built For <span className="accent-text">Exposure</span></h2>
-            <p className="text-[14px] text-white/75 leading-[1.75]">
-              Recruiting events that put players in front of college coaches — with verified metrics and professional evaluations.
-            </p>
-          </FadeIn>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-7">
-            {PROSPECT_EVENTS.map((e, i) => (
-              <FadeIn key={e.title} delay={i * 0.08}>
-                <a href={e.href} className="block border border-[#171717] bg-black p-6 md:p-7 h-full no-underline hover:border-[#17FC13]/30 transition-all group">
-                  <span className="inline-block text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 border border-[#17FC13]/20 text-[#17FC13]/70 mb-4">{e.tag}</span>
-                  <h3 className="text-lg uppercase font-bold mb-2 leading-tight group-hover:text-[#17FC13] transition-colors">{e.title}</h3>
-                  <p className="text-[13px] text-white/70 leading-[1.7]">{e.desc}</p>
-                </a>
-              </FadeIn>
-            ))}
-          </div>
-
-          <div className="text-center">
-            <Button href="/events" variant="secondary" size="small">View Events</Button>
-          </div>
+      <Section tone="surface" divider>
+        <div className="reveal">
+          <SectionHeading
+            align="split"
+            eyebrow="Prospect Events"
+            title="Built For"
+            accent="Exposure"
+            intro={<p>Recruiting events that put players in front of college coaches — with verified metrics and professional evaluations.</p>}
+          />
         </div>
-      </div>
+
+        <ul className="grid list-none grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
+          {PROSPECT_EVENTS.map((e) => (
+            <li key={e.title} className="reveal">
+              <Card href={e.href} padding="lg" className="flex h-full flex-col bg-ink">
+                <div className="flex items-start justify-between gap-4">
+                  <Badge>{e.tag}</Badge>
+                  <CardArrow />
+                </div>
+                <h3 className="mt-8 text-h3 font-bold uppercase text-fg transition-colors duration-(--dur-fast) group-hover:text-apex">{e.title}</h3>
+                <p className="mt-3 max-w-[48ch] text-body-sm text-fg-subtle">{e.desc}</p>
+              </Card>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-10 md:mt-12">
+          <Button href="/events" variant="outline">View Events</Button>
+        </div>
+      </Section>
 
       {/* ══════════ 5 · ALUMNI ══════════ */}
-      <div className="max-w-[1120px] mx-auto px-6 py-11 md:py-12">
-        <FadeIn className="text-center max-w-xl mx-auto mb-7">
-          <div className="flex items-center justify-center gap-2.5 mb-3">
-            <span aria-hidden className="w-5 h-px bg-[#17FC13]/50 shrink-0" />
-            <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-[#17FC13]/60">Alumni</span>
-          </div>
-          <h2 className="text-2xl md:text-3xl uppercase font-bold leading-[0.95] mb-4">Where Our <span className="accent-text">Players Go</span></h2>
-          <p className="text-[14px] text-white/75 leading-[1.75]">
-            Apex athletes have advanced to college programs across the Northeast and beyond — and one to the professional level.
-          </p>
-        </FadeIn>
+      <Section divider>
+        <div className="reveal">
+          <SectionHeading
+            align="split"
+            eyebrow="Alumni"
+            title="Where Our"
+            accent="Players Go"
+            intro={<p>Apex athletes have advanced to college programs across the Northeast and beyond — and one to the professional level.</p>}
+          />
+        </div>
 
-        <FadeIn delay={0.1}>
-          {/* Player photos */}
-          <div className="grid grid-cols-3 sm:grid-cols-7 gap-2 md:gap-3 mb-8">
+        {/* Player photos — swipe strip on mobile, one row on desktop */}
+        <div className="reveal -mx-4 overflow-x-auto overscroll-x-contain px-4 [scrollbar-width:none] sm:mx-0 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+          <ul className="flex w-max list-none snap-x snap-mandatory gap-3 sm:grid sm:w-auto sm:grid-cols-7">
             {ALUMNI_FACES.map((slug) => (
-              <div key={slug} className="aspect-[4/5] overflow-hidden border border-[#171717] bg-[#0a0a0a]">
+              <li key={slug} className="relative aspect-[4/5] w-32 shrink-0 snap-start overflow-hidden rounded-apex border border-line bg-surface sm:w-auto">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/alumni/players/${slug}.jpg`} alt="" className="w-full h-full object-cover object-top" />
-              </div>
+                <img src={`/alumni/players/${slug}.jpg`} alt="" loading="lazy" className="size-full object-cover object-top" />
+                <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/70 to-transparent" />
+              </li>
             ))}
-          </div>
-          {/* College logos */}
-          <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-4 mb-9">
-            {ALUMNI_LOGOS.map((l) => (
-              <span key={l} className="inline-flex items-center justify-center h-9 w-10 shrink-0">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/alumni/logos/${l}.png`} alt="" className="max-w-full max-h-full object-contain" />
-              </span>
-            ))}
-          </div>
-          <div className="text-center">
-            <Button href="/alumni" variant="secondary" size="small">View Alumni</Button>
-          </div>
-        </FadeIn>
-      </div>
+          </ul>
+        </div>
+
+        {/* College logos */}
+        <ul className="reveal mt-6 flex list-none flex-wrap items-center justify-center gap-x-8 gap-y-5 rounded-apex border border-line bg-surface px-6 py-6 md:justify-between md:px-10">
+          {ALUMNI_LOGOS.map((l) => (
+            <li key={l} className="inline-flex h-10 w-11 shrink-0 items-center justify-center">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/alumni/logos/${l}.png`} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-10 md:mt-12">
+          <Button href="/alumni" variant="outline">View Alumni</Button>
+        </div>
+      </Section>
 
       {/* ══════════ 6 · APEX LIVE ══════════ */}
-      <div className="border-y border-[#171717] bg-radial">
-        <div className="max-w-[1120px] mx-auto px-6 py-11 md:py-12">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-            <FadeIn>
-              <Lead eyebrow="Apex Live" title="Every Game." accent="Live." />
-              <p className="text-[14px] text-white/75 leading-[1.8] mt-5 mb-6">
-                Follow Apex teams in real time — live streaming, live scoring, box scores, and player statistics for every game.
-              </p>
-              <Button href="/live" variant="secondary" size="small">Watch Apex Live</Button>
-            </FadeIn>
-            <FadeIn delay={0.1}>
-              <div className="grid grid-cols-2 gap-3">
-                {["Live Streaming", "Live Scoring", "Box Scores", "Player Stats"].map((f) => (
-                  <div key={f} className="border border-[#171717] bg-black px-4 py-5 flex items-center gap-2.5">
-                    <span className="w-1.5 h-1.5 bg-[#17FC13] rounded-full shrink-0 animate-pulse" />
-                    <span className="text-xs font-bold uppercase tracking-wider text-white">{f}</span>
-                  </div>
-                ))}
-              </div>
-            </FadeIn>
+      <Section tone="glow" divider>
+        <div className="grid items-center gap-10 lg:grid-cols-12">
+          <div className="reveal lg:col-span-5">
+            <Eyebrow className="mb-4">Apex Live</Eyebrow>
+            <h2 className="text-h2 font-bold uppercase">
+              Every Game. <span className="accent-text">Live.</span>
+            </h2>
+            <p className="mt-6 text-body text-fg-muted">
+              Follow Apex teams in real time — live streaming, live scoring, box scores, and player statistics for every game.
+            </p>
+            <div className="mt-8">
+              <Button href="/live" variant="outline">Watch Apex Live</Button>
+            </div>
           </div>
+          <ul className="reveal grid list-none grid-cols-2 gap-3 lg:col-span-6 lg:col-start-7">
+            {LIVE_FEATURES.map((f) => (
+              <li key={f}>
+                <Card padding="sm" className="flex h-full min-h-20 items-center gap-3 bg-ink">
+                  <LiveDot />
+                  <span className="font-display text-body-sm font-bold uppercase text-fg sm:text-h4">{f}</span>
+                </Card>
+              </li>
+            ))}
+          </ul>
         </div>
-      </div>
+      </Section>
 
       {/* ══════════ FINAL CTA ══════════ */}
-      <div className="max-w-[1120px] mx-auto px-6 py-14 md:py-16">
-        <FadeIn className="max-w-xl mx-auto text-center">
-          <h2 className="text-3xl md:text-4xl uppercase font-bold leading-[0.9] mb-6">
-            Ready To <span className="accent-text">Get Started?</span>
-          </h2>
-          <div className="flex items-center justify-center gap-3 flex-wrap">
-            <Button href="/join">Join Apex</Button>
-            <Button href="/league/register" variant="secondary">Register A Team</Button>
+      <section className="relative overflow-hidden border-t border-line">
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_90%_at_50%_100%,rgb(23_252_19/0.12),transparent_70%)]" />
+        <Container className="relative py-section">
+          <div className="reveal flex flex-col items-center text-center">
+            <span aria-hidden className="slant mb-8 block h-1 w-12 bg-apex" />
+            <h2 className="text-h1 font-bold uppercase">
+              Ready To <span className="accent-text">Get Started?</span>
+            </h2>
+            <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+              <Button href="/join" size="lg">Join Apex</Button>
+              <Button href="/league/register" variant="outline" size="lg">Register A Team</Button>
+            </div>
           </div>
-        </FadeIn>
-      </div>
-    </>
+        </Container>
+      </section>
+    </main>
   );
 }

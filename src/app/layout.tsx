@@ -34,9 +34,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${inter.variable} ${exo2.variable} ${orbitron.variable}`}>
       <body>
+        <a
+          href="#main-content"
+          className="fixed left-4 top-4 z-[100] -translate-y-24 rounded-apex bg-apex px-5 py-3 font-display text-label font-bold uppercase tracking-button text-ink no-underline transition-transform duration-(--dur-base) ease-apex focus:translate-y-0"
+        >
+          Skip to content
+        </a>
         <CartProvider>
           <Navbar />
-          {children}
+          <div id="main-content" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+            {children}
+          </div>
           <Footer />
         </CartProvider>
       </body>

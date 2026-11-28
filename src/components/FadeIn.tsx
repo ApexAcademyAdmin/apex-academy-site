@@ -1,24 +1,13 @@
-"use client";
-
-import { motion } from "framer-motion";
 import type { ReactNode } from "react";
 
 type Props = {
   children: ReactNode;
+  /** kept for API compatibility; reveal timing is driven by scroll position */
   delay?: number;
   className?: string;
 };
 
-export function FadeIn({ children, delay = 0, className = "" }: Props) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.5, delay, ease: "easeOut" }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
+/** Rise-in as content scrolls into view. Pure CSS; respects reduced motion. */
+export function FadeIn({ children, className = "" }: Props) {
+  return <div className={`reveal ${className}`}>{children}</div>;
 }

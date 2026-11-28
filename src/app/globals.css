@@ -1,38 +1,169 @@
 @import "tailwindcss";
 
-@theme inline {
+/* ═══════════════════════════════════════════════════════════════
+   APEX DESIGN SYSTEM — every color, size, space, radius, shadow
+   and timing lives here. Pages use the utilities these generate
+   (bg-surface, text-fg-muted, text-h2, py-section, ease-apex …)
+   instead of hard-coded values.
+   ═══════════════════════════════════════════════════════════════ */
+
+@theme {
+  /* ── Brand ─────────────────────────────────────────────── */
+  --color-apex: #17FC13;          /* the Apex green */
+  --color-apex-bright: #7CFF6E;   /* highlight end of the accent gradient */
+  --color-apex-deep: #0B7E09;     /* pressed states, quiet borders */
+
+  /* ── Surfaces (dark → light) ───────────────────────────── */
+  --color-ink: #000000;           /* page background */
+  --color-surface: #0A0A0A;       /* cards, panels */
+  --color-raised: #171717;        /* raised panels, hover fills */
+  --color-line: #262626;          /* hairlines, card borders */
+  --color-line-strong: #404040;   /* emphasized borders */
+
+  /* ── Text ──────────────────────────────────────────────── */
+  --color-fg: #FFFFFF;
+  --color-fg-muted: rgb(255 255 255 / 0.8);   /* body copy */
+  --color-fg-subtle: rgb(255 255 255 / 0.65); /* meta — lowest allowed for text (AA) */
+
+  /* Legacy names (pages not yet migrated) */
   --color-carbon-100: #404040;
   --color-carbon-200: #171717;
   --color-carbon-300: #000000;
-  --color-apex: #17FC13;
+
+  /* ── Type scale ────────────────────────────────────────── */
+  --text-mega: clamp(5rem, 3rem + 10vw, 10rem);
+  --text-mega--line-height: 1;
+  --text-display: clamp(2.75rem, 1.55rem + 5.1vw, 5rem);
+  --text-display--line-height: 0.9;
+  --text-display--letter-spacing: -0.02em;
+  --text-h1: clamp(2.25rem, 1.65rem + 2.6vw, 3.5rem);
+  --text-h1--line-height: 0.95;
+  --text-h1--letter-spacing: -0.015em;
+  --text-h2: clamp(1.875rem, 1.5rem + 1.6vw, 2.5rem);
+  --text-h2--line-height: 1;
+  --text-h2--letter-spacing: -0.01em;
+  --text-h3: 1.375rem;
+  --text-h3--line-height: 1.15;
+  --text-h3--letter-spacing: -0.005em;
+  --text-h4: 1.0625rem;
+  --text-h4--line-height: 1.25;
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.65;
+  --text-body: 1rem;
+  --text-body--line-height: 1.7;
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.6;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.2;
+  --text-label--letter-spacing: 0.16em;
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 1.3;
+  --text-micro--letter-spacing: 0.12em;
+  --tracking-button: 0.08em;
+  --tracking-eyebrow: 0.24em;
+
+  /* ── Layout ────────────────────────────────────────────── */
+  --container-page: 75rem;    /* 1200px — every page lines up to this */
+  --container-prose: 47.5rem; /* 760px — long-form reading column */
+  --spacing-section: 6rem;    /* vertical rhythm between sections (desktop) */
+  --spacing-section-sm: 4rem; /* … and on mobile */
+  --spacing-gutter: 1rem;     /* page side margin, mobile */
+  --spacing-gutter-lg: 2.5rem;/* page side margin, desktop */
+  --spacing-nav: 5rem;        /* fixed header height */
+
+  /* ── Shape ─────────────────────────────────────────────── */
+  --radius-apex: 2px;
+
+  /* ── Depth ─────────────────────────────────────────────── */
+  --shadow-glow: 0 0 0 1px rgb(23 252 19 / 0.35), 0 10px 40px -12px rgb(23 252 19 / 0.45);
+  --shadow-glow-sm: 0 0 24px -6px rgb(23 252 19 / 0.45);
+  --shadow-panel: 0 24px 60px -20px rgb(0 0 0 / 0.9);
+
+  /* ── Motion ────────────────────────────────────────────── */
+  --ease-apex: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-rise: apex-rise 600ms var(--ease-apex) both;
+  --animate-marquee: apex-marquee 45s linear infinite;
+}
+
+/* next/font exposes its families as CSS variables on <html>
+   (--font-inter, --font-display, --font-perf), so these resolve at
+   use-time. Display + perf have their own utilities below. */
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+/* Timing tokens used via duration-(--dur-*) */
+:root {
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+  --dur-slow: 500ms;
+  --slant: -12deg; /* the Apex forward lean — signature flourish */
+}
+
+@keyframes apex-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes apex-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 
 @layer base {
   *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-  html { background: #000; }
-  body {
-    background: #000;
-    color: #fff;
-    font-family: var(--font-inter), system-ui, sans-serif;
-    -webkit-font-smoothing: antialiased;
+  html {
+    background: var(--color-ink);
+    color-scheme: dark;
+    scroll-padding-top: calc(var(--spacing-nav) + 1rem);
   }
-  h1, h2, h3, h4 { font-family: var(--font-display), sans-serif; }
-  ::selection { background: #17FC13; color: #000; }
-  ::-webkit-scrollbar { width: 6px; }
-  ::-webkit-scrollbar-track { background: #000; }
-  ::-webkit-scrollbar-thumb { background: #171717; }
-  ::-webkit-scrollbar-thumb:hover { background: #17FC13; }
+  body {
+    background: var(--color-ink);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+  }
+  h1, h2, h3, h4 { font-family: var(--font-display), system-ui, sans-serif; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  img { max-width: 100%; }
+
+  ::selection { background: var(--color-apex); color: var(--color-ink); }
+
+  :focus-visible {
+    outline: 2px solid var(--color-apex);
+    outline-offset: 3px;
+  }
+
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: var(--color-ink); }
+  ::-webkit-scrollbar-thumb { background: var(--color-raised); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--color-apex-deep); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
+/* ── Utilities ───────────────────────────────────────────── */
+
 @utility accent-text {
-  background: linear-gradient(145deg, #17FC13, #7CFF6E);
+  background: linear-gradient(145deg, var(--color-apex), var(--color-apex-bright));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 @utility bg-radial {
-  background-image: radial-gradient(ellipse at center, #171717, #000);
+  background-image: radial-gradient(ellipse at center, var(--color-raised), var(--color-ink));
 }
 
 /* Product spotlight — light enough to show black cutouts, dark enough for white ones */
@@ -42,21 +173,60 @@
 
 /* Display type (Exo 2) — headlines, section titles, names, nav, CTAs */
 @utility font-display {
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-display), system-ui, sans-serif;
 }
 
-/* Performance type (Orbitron) — scores, stats, records, metrics, standings */
+/* Performance type (Orbitron) — numbers only: scores, stats, jersey numbers */
 @utility font-perf {
   font-family: var(--font-perf), ui-monospace, monospace;
   font-feature-settings: "tnum" 1;
   letter-spacing: 0.01em;
 }
 
-/* Continuous logo marquee (alumni hero) */
-@keyframes apex-marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+/* Signature flourish: the forward lean of the Apex wordmark */
+@utility slant {
+  transform: skewX(var(--slant));
 }
+@utility unslant {
+  transform: skewX(calc(var(--slant) * -1));
+}
+
+/* Page gutters + max width in one place */
+@utility container-page {
+  width: 100%;
+  max-width: calc(var(--container-page) + var(--spacing-gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+  @media (width >= 48rem) {
+    max-width: calc(var(--container-page) + var(--spacing-gutter-lg) * 2);
+    padding-inline: var(--spacing-gutter-lg);
+  }
+}
+
+@utility py-section {
+  padding-block: var(--spacing-section-sm);
+  @media (width >= 48rem) { padding-block: var(--spacing-section); }
+}
+
 @utility animate-marquee {
-  animation: apex-marquee 45s linear infinite;
+  animation: var(--animate-marquee);
+}
+
+/* Scroll reveal — pure CSS (scroll-driven animation). Browsers without
+   support simply show the content; reduced-motion users never animate. */
+@utility reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: apex-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+
+/* Load-in for above-the-fold content */
+@utility rise {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: var(--animate-rise);
+  }
 }

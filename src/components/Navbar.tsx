@@ -2,10 +2,14 @@
 
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV_LINKS } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
+import { Button } from "@/components/ui/Button";
+import { LiveDot } from "@/components/ui/Badge";
+import { cn } from "@/components/ui/cn";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -16,7 +20,8 @@ export function Navbar() {
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const fn = () => setScrolled(window.scrollY > 50);
+    const fn = () => setScrolled(window.scrollY > 24);
+    fn();
     window.addEventListener("scroll", fn, { passive: true });
 
     const supabase = createClient();
@@ -31,7 +36,13 @@ export function Navbar() {
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    if (!open) return () => { document.body.style.overflow = ""; };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
   }, [open]);
 
   function openDropdown(title: string) {
@@ -48,22 +59,25 @@ export function Navbar() {
   // The dashboard (account/admin) provides its own shell — hide marketing chrome.
   if (pathname?.startsWith("/account") || pathname?.startsWith("/admin")) return null;
 
+  const solid = scrolled || open;
+
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 flex h-20 w-full items-center border-b transition-colors duration-300 ${
-          scrolled ? "bg-black/90 md:bg-black/70 md:backdrop-blur-md border-white/[0.06]" : "bg-transparent border-transparent"
-        }`}
+        className={cn(
+          "fixed inset-x-0 top-0 z-50 flex h-(--spacing-nav) items-center border-b transition-[background-color,border-color,backdrop-filter] duration-(--dur-base) ease-apex",
+          solid ? "border-line/80 bg-ink/85 backdrop-blur-md" : "border-transparent bg-transparent",
+        )}
       >
-        <div className="max-w-[1180px] mx-auto px-6 w-full flex items-center justify-between">
+        <div className="container-page flex items-center justify-between gap-6">
           {/* Logo */}
-          <a href="/" className="no-underline shrink-0 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#17FC13]/60">
-            <Image src="/logos/decal-nav.png" alt="Apex Academy" width={316} height={156} className="h-12 w-auto object-contain" priority />
-          </a>
+          <Link href="/" className="-m-1 shrink-0 p-1 no-underline" aria-label="Apex Academy home">
+            <Image src="/logos/decal-nav.png" alt="Apex Academy" width={316} height={156} className="h-11 w-auto object-contain md:h-12" priority />
+          </Link>
 
           {/* Desktop nav */}
-          <nav className="hidden md:block">
-            <ul className="flex items-center gap-1 font-display text-[13px] font-semibold uppercase tracking-[0.04em] list-none">
+          <nav aria-label="Main" className="hidden lg:block">
+            <ul className="flex list-none items-center gap-0.5 font-display text-body-sm font-semibold uppercase tracking-[0.04em]">
               {NAV_LINKS.map((n) => {
                 const active = isActive(n.href);
                 const showMenu = dropdown === n.title;
@@ -74,53 +88,64 @@ export function Navbar() {
                     onMouseEnter={() => n.children && openDropdown(n.title)}
                     onMouseLeave={() => n.children && closeDropdown()}
                   >
-                    <a
+                    <Link
                       href={n.href}
                       aria-haspopup={n.children ? "true" : undefined}
                       aria-expanded={n.children ? showMenu : undefined}
-                      className={`relative flex items-center gap-1.5 px-3 py-2 no-underline transition-colors duration-200 ease-out rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#17FC13]/50 ${
-                        active ? "text-white" : "text-white/55 hover:text-white"
-                      }`}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "relative flex h-11 items-center gap-1.5 px-3 no-underline transition-colors duration-(--dur-fast) ease-apex",
+                        active ? "text-fg" : "text-fg-subtle hover:text-fg",
+                      )}
                     >
                       {n.title}
-                      {n.live && <span aria-hidden className="w-1.5 h-1.5 rounded-full bg-[#17FC13] animate-pulse" />}
+                      {n.live && <LiveDot />}
                       {n.children && (
                         <svg
-                          className={`w-3 h-3 opacity-50 transition-transform duration-200 ease-out ${showMenu ? "rotate-180" : ""}`}
+                          aria-hidden
+                          className={cn("size-3 opacity-60 transition-transform duration-(--dur-base) ease-apex", showMenu && "rotate-180")}
                           fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}
                         >
                           <path d="M19 9l-7 7-7-7" />
                         </svg>
                       )}
-                      {/* Animated underline — grows from center */}
+                      {/* Slanted underline — the Apex lean */}
                       <span
-                        className={`pointer-events-none absolute left-3 right-3 -bottom-0.5 h-[2px] origin-center rounded-full bg-[#17FC13] transition-transform duration-200 ease-out ${
-                          active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
-                        }`}
+                        aria-hidden
+                        className={cn(
+                          "slant pointer-events-none absolute inset-x-3 bottom-1 h-[3px] origin-left bg-apex transition-transform duration-(--dur-base) ease-apex",
+                          active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100",
+                        )}
                       />
-                    </a>
+                    </Link>
 
                     {/* Dropdown */}
                     {n.children && (
                       <div
-                        className={`absolute top-full left-1/2 -translate-x-1/2 pt-3 transition-all duration-200 ease-out ${
-                          showMenu
-                            ? "visible opacity-100 translate-y-0 scale-100"
-                            : "invisible opacity-0 -translate-y-1 scale-[0.98]"
-                        } group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:scale-100`}
+                        className={cn(
+                          "absolute left-1/2 top-full -translate-x-1/2 pt-2 transition-[opacity,transform,visibility] duration-(--dur-base) ease-apex",
+                          showMenu ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1 opacity-0",
+                          "group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100",
+                        )}
                       >
-                        <div className="min-w-[200px] rounded-2xl border border-white/[0.08] bg-[#0a0a0a]/95 backdrop-blur-md p-1.5 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.8)]">
-                          {n.children.map((child) => (
-                            <a
-                              key={child.title}
-                              href={child.href}
-                              className={`block rounded-xl px-4 py-2.5 text-[12px] font-semibold uppercase tracking-wide no-underline transition-colors duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#17FC13]/50 ${
-                                isActive(child.href) ? "text-[#17FC13] bg-[#17FC13]/[0.06]" : "text-white/55 hover:text-white hover:bg-white/[0.04]"
-                              }`}
-                            >
-                              {child.title}
-                            </a>
-                          ))}
+                        <div className="min-w-[220px] rounded-apex border border-line bg-surface/95 p-1.5 shadow-panel backdrop-blur-md">
+                          <span aria-hidden className="mb-1 block h-0.5 w-10 slant bg-apex ml-3 mt-1" />
+                          {n.children.map((child) => {
+                            const childActive = isActive(child.href);
+                            return (
+                              <Link
+                                key={child.title}
+                                href={child.href}
+                                aria-current={childActive ? "page" : undefined}
+                                className={cn(
+                                  "flex min-h-10 items-center rounded-apex px-3.5 text-label font-semibold uppercase no-underline transition-colors duration-(--dur-fast) ease-apex",
+                                  childActive ? "bg-apex/[0.08] text-apex" : "text-fg-subtle hover:bg-white/[0.04] hover:text-fg",
+                                )}
+                              >
+                                {child.title}
+                              </Link>
+                            );
+                          })}
                         </div>
                       </div>
                     )}
@@ -129,23 +154,18 @@ export function Navbar() {
               })}
 
               {/* Secondary action */}
-              <li className="ml-2">
-                <a
+              <li className="ml-3">
+                <Link
                   href={user ? "/account" : "/signin"}
-                  className="px-3 py-2 text-white/55 hover:text-white transition-colors duration-200 ease-out no-underline rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#17FC13]/50"
+                  className="flex h-11 items-center px-3 text-fg-subtle no-underline transition-colors duration-(--dur-fast) ease-apex hover:text-fg"
                 >
                   {user ? "Account" : "Sign In"}
-                </a>
+                </Link>
               </li>
 
               {/* Primary CTA */}
-              <li>
-                <a
-                  href="/join"
-                  className="inline-flex items-center rounded-full border border-[#17FC13]/40 bg-[#17FC13]/10 px-5 py-2 text-[#17FC13] no-underline transition-all duration-200 ease-out hover:bg-[#17FC13]/15 hover:border-[#17FC13]/60 hover:shadow-[0_0_22px_rgba(23,252,19,0.18)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#17FC13]/60"
-                >
-                  Join Apex
-                </a>
+              <li className="ml-2">
+                <Button href="/join" size="sm">Join Apex</Button>
               </li>
             </ul>
           </nav>
@@ -153,85 +173,98 @@ export function Navbar() {
           {/* Mobile toggle */}
           <button
             onClick={() => setOpen(!open)}
-            className="md:hidden relative w-10 h-10 flex items-center justify-center text-white bg-transparent border-none cursor-pointer"
+            className="relative -mr-2 flex size-12 cursor-pointer items-center justify-center border-none bg-transparent text-fg lg:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
+            aria-controls="mobile-menu"
           >
-            <span className={`absolute h-[2px] w-6 bg-white rounded transition-all duration-300 ease-out ${open ? "rotate-45" : "-translate-y-1.5"}`} />
-            <span className={`absolute h-[2px] w-6 bg-white rounded transition-all duration-200 ease-out ${open ? "opacity-0" : "opacity-100"}`} />
-            <span className={`absolute h-[2px] w-6 bg-white rounded transition-all duration-300 ease-out ${open ? "-rotate-45" : "translate-y-1.5"}`} />
+            <span className={cn("absolute h-0.5 w-6 bg-current transition-transform duration-(--dur-base) ease-apex", open ? "rotate-45" : "-translate-y-[7px]")} />
+            <span className={cn("absolute h-0.5 bg-current transition-[opacity,width] duration-(--dur-base) ease-apex", open ? "w-0 opacity-0" : "w-6 opacity-100 translate-x-0")} />
+            <span className={cn("absolute h-0.5 w-6 bg-current transition-transform duration-(--dur-base) ease-apex", open ? "-rotate-45" : "translate-y-[7px]")} />
           </button>
         </div>
       </header>
 
-      {/* Mobile overlay */}
+      {/* Mobile menu — full screen, designed rather than collapsed */}
       <div
-        onClick={() => setOpen(false)}
-        className={`md:hidden fixed inset-0 z-40 bg-black/60 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0 pointer-events-none"}`}
-      />
-
-      {/* Mobile slide-out panel */}
-      <aside
-        className={`md:hidden fixed top-0 right-0 z-40 h-full w-[82%] max-w-sm bg-[#0a0a0a] border-l border-white/[0.06] transition-transform duration-300 ease-out ${
-          open ? "translate-x-0" : "translate-x-full"
-        }`}
+        id="mobile-menu"
+        aria-hidden={!open}
+        inert={!open}
+        className={cn(
+          "fixed inset-0 z-40 flex flex-col bg-ink pt-(--spacing-nav) transition-[opacity,visibility] duration-(--dur-base) ease-apex lg:hidden",
+          open ? "visible opacity-100" : "invisible opacity-0",
+        )}
       >
-        <div className="h-20" />
-        <nav className="flex flex-col px-6 py-4 overflow-y-auto h-[calc(100%-5rem)] font-display">
-          {NAV_LINKS.map((n, i) => (
-            <div
-              key={n.title}
-              className={`py-3 border-b border-white/[0.05] transition-all duration-300 ease-out ${open ? "opacity-100 translate-x-0" : "opacity-0 translate-x-4"}`}
-              style={{ transitionDelay: open ? `${80 + i * 45}ms` : "0ms" }}
-            >
-              <a
-                href={n.href}
-                onClick={() => setOpen(false)}
-                className={`flex items-center gap-2 text-xl font-bold uppercase tracking-wide no-underline transition-colors ${isActive(n.href) ? "text-[#17FC13]" : "text-white hover:text-[#17FC13]"}`}
-              >
-                {n.title}
-                {n.live && <span aria-hidden className="w-2 h-2 rounded-full bg-[#17FC13] animate-pulse" />}
-              </a>
-              {n.children && (
-                <div className="mt-2.5 flex flex-wrap gap-2">
-                  {n.children.map((child) => (
-                    <a
-                      key={child.title}
-                      href={child.href}
-                      onClick={() => setOpen(false)}
-                      className={`px-3 py-1.5 rounded-lg border text-[11px] font-semibold uppercase tracking-wide no-underline transition-colors ${
-                        isActive(child.href) ? "border-[#17FC13]/40 text-[#17FC13] bg-[#17FC13]/[0.06]" : "border-white/[0.08] text-white/55 hover:text-white hover:border-white/20"
-                      }`}
-                    >
-                      {child.title}
-                    </a>
-                  ))}
-                </div>
-              )}
-            </div>
-          ))}
-
-          <div
-            className={`mt-6 flex flex-col gap-3 transition-all duration-300 ease-out ${open ? "opacity-100 translate-x-0" : "opacity-0 translate-x-4"}`}
-            style={{ transitionDelay: open ? `${80 + NAV_LINKS.length * 45}ms` : "0ms" }}
-          >
-            <a
-              href={user ? "/account" : "/signin"}
-              onClick={() => setOpen(false)}
-              className="text-sm font-bold uppercase tracking-wide text-white/60 hover:text-white no-underline transition-colors"
-            >
-              {user ? "Account" : "Sign In"}
-            </a>
-            <a
-              href="/join"
-              onClick={() => setOpen(false)}
-              className="inline-flex items-center justify-center rounded-full border border-[#17FC13]/50 bg-[#17FC13]/10 px-6 py-3 text-sm font-bold uppercase tracking-wide text-[#17FC13] no-underline transition-all hover:bg-[#17FC13]/15 hover:shadow-[0_0_24px_rgba(23,252,19,0.18)]"
-            >
-              Join Apex
-            </a>
-          </div>
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_100%_0%,rgb(23_252_19/0.08),transparent_70%)]" />
+        <nav aria-label="Mobile" className="relative flex-1 overflow-y-auto overscroll-contain">
+          <ul className="container-page list-none py-4">
+            {NAV_LINKS.map((n, i) => {
+              const active = isActive(n.href);
+              return (
+                <li
+                  key={n.title}
+                  className={cn(
+                    "border-b border-line transition-[opacity,transform] duration-(--dur-slow) ease-apex",
+                    open ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0",
+                  )}
+                  style={{ transitionDelay: open ? `${40 + i * 35}ms` : "0ms" }}
+                >
+                  <Link
+                    href={n.href}
+                    onClick={() => setOpen(false)}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "flex min-h-14 items-center gap-3 font-display text-h3 font-bold uppercase no-underline transition-colors duration-(--dur-fast)",
+                      active ? "text-apex" : "text-fg active:text-apex",
+                    )}
+                  >
+                    {active && <span aria-hidden className="slant h-5 w-1 bg-apex" />}
+                    {n.title}
+                    {n.live && <LiveDot />}
+                  </Link>
+                  {n.children && (
+                    <ul className="grid list-none grid-cols-2 gap-x-4 pb-4">
+                      {n.children.map((child) => {
+                        const childActive = isActive(child.href);
+                        return (
+                          <li key={child.title}>
+                            <Link
+                              href={child.href}
+                              onClick={() => setOpen(false)}
+                              aria-current={childActive ? "page" : undefined}
+                              className={cn(
+                                "flex min-h-11 items-center text-body-sm font-medium no-underline transition-colors duration-(--dur-fast)",
+                                childActive ? "text-apex" : "text-fg-subtle active:text-fg",
+                              )}
+                            >
+                              {child.title}
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
         </nav>
-      </aside>
+
+        <div
+          className={cn(
+            "relative border-t border-line bg-surface/80 py-5 transition-[opacity,transform] duration-(--dur-slow) ease-apex",
+            open ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0",
+          )}
+          style={{ transitionDelay: open ? `${60 + NAV_LINKS.length * 35}ms` : "0ms" }}
+        >
+          <div className="container-page grid grid-cols-2 gap-3">
+            <Button href={user ? "/account" : "/signin"} variant="outline" fullWidth onClick={() => setOpen(false)}>
+              {user ? "Account" : "Sign In"}
+            </Button>
+            <Button href="/join" fullWidth onClick={() => setOpen(false)}>Join Apex</Button>
+          </div>
+        </div>
+      </div>
     </>
   );
 }

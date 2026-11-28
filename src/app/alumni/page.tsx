@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import { CONTACT } from "@/lib/constants";
-import { Badge, Button, Card, Container, EmptyState, Eyebrow, PageHero, Section, SectionHeading, cn } from "@/components/ui";
+import { Button, Card, Container, EmptyState, Eyebrow, PageHero, Section, SectionHeading, cn } from "@/components/ui";
 
 type Level = "Professional" | "College" | "Committed";
 type Alum = {
@@ -101,19 +101,14 @@ function AlumCard({ a }: { a: Alum }) {
     <Card padding="sm" className="group flex h-full flex-col !p-0 transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-apex/50 hover:shadow-card-hover">
       <div className="relative">
         <Headshot photo={a.photo} name={a.name} />
-        <span className="absolute left-3 top-3">
-          <Badge tone={a.level === "Professional" ? "apex" : "neutral"} className="bg-ink/50 backdrop-blur-sm">
-            {a.level}
-          </Badge>
-        </span>
       </div>
       <div className="relative -mt-6 flex flex-1 flex-col px-4 pb-4 md:px-5 md:pb-5">
         <h3 className="font-display text-body-sm font-extrabold uppercase leading-tight text-fg sm:text-h4">{a.name}</h3>
-        <div className="mt-3 flex min-h-8 items-center gap-2.5 border-t border-line pt-3">
+        <div className="mt-3 flex min-h-11 items-center gap-3 border-t border-line pt-3">
           {a.school ? (
             <>
-              <LogoTile school={a.school} />
-              <span className="min-w-0 font-display text-micro font-bold uppercase leading-tight text-fg-subtle">{a.school}</span>
+              <span className="contents sm:hidden"><LogoTile school={a.school} /></span><span className="hidden sm:contents"><LogoTile school={a.school} size="md" /></span>
+              <span className="min-w-0 font-display text-micro font-bold uppercase leading-tight tracking-[0.04em] text-fg-muted sm:text-label sm:tracking-[0.1em]">{a.school}</span>
             </>
           ) : (
             <span className="font-display text-micro font-bold uppercase leading-tight text-apex">Coming Soon</span>
@@ -177,7 +172,6 @@ export default function AlumniPage() {
               // eslint-disable-next-line @next/next/no-img-element
               <img src={LOGO[featured.school]} alt="" aria-hidden className="pointer-events-none absolute -right-6 top-1/2 hidden w-64 -translate-y-1/2 opacity-[0.06] md:block" />
             )}
-            <Badge className="self-start">Professional</Badge>
             <h2 className="text-h1 font-extrabold uppercase">{featured.name}</h2>
             <p className="max-w-[52ch] text-body text-fg-muted">Signed professionally out of high school — the first Apex Academy athlete to reach affiliated professional baseball.</p>
             <div className="flex items-center gap-3 border-t border-line pt-5">

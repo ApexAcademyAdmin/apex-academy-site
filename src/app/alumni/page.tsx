@@ -39,7 +39,7 @@ const ALUMNI: Alum[] = [
   { slug: "cummings-kyle", name: "Kyle Cummings", level: "College", school: "UMass Boston", photo: "/alumni/players/cummings-kyle.jpg" },
   { slug: "figueroa-christian", name: "Christian Figueroa", level: "College", school: "Wentworth Institute of Technology", photo: "/alumni/players/figueroa-christian.jpg" },
   { slug: "flaherty-cameron", name: "Cameron Flaherty", level: "College", school: "Saint Michael's College", photo: "/alumni/players/flaherty-cameron.jpg" },
-  { slug: "lewis-matthew", name: "Matthew Lewis", level: "College", school: "UMass Dartmouth", photo: "/alumni/players/lewis-matthew.jpg" },
+  { slug: "lewis-matthew", name: "Matthew Lewis", level: "College", school: "Bunker Hill Community College", photo: "/alumni/players/lewis-matthew.jpg" },
   { slug: "mcmahon-brandon", name: "Brandon McMahon", level: "College", school: "Salem State University", photo: "/alumni/players/mcmahon-brandon.jpg" },
   { slug: "osullivan-aidan", name: "Aidan O'Sullivan", level: "College", school: "Haverford College", photo: "/alumni/players/osullivan-aidan.jpg" },
   { slug: "sack-brendan", name: "Brendan Sack", level: "College", school: "Bunker Hill Community College", photo: "/alumni/players/sack-brendan.jpg" },

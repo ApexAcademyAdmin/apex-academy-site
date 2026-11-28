@@ -54,9 +54,12 @@ export function SectionHeading({ eyebrow, title, accent, intro, align = "left", 
 
   if (align === "split") {
     return (
-      <div className={cn("mb-8 grid gap-5 md:mb-10 lg:grid-cols-12 lg:items-end lg:gap-10", className)}>
-        <div className="lg:col-span-6">{heading}</div>
-        {body && <div className="lg:col-span-5 lg:col-start-8">{body}</div>}
+      <div className={cn("mb-8 flex flex-col gap-5 md:mb-10 lg:flex-row lg:items-end lg:justify-between lg:gap-12", className)}>
+        <div className="max-w-[44rem]">
+          {heading}
+          {intro && <div className="mt-4 max-w-[60ch] text-body text-fg-muted">{intro}</div>}
+        </div>
+        {action && <div className="shrink-0">{action}</div>}
       </div>
     );
   }

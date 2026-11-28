@@ -60,7 +60,7 @@ export default function Home() {
   return (
     <main>
       {/* ══════════ HERO ══════════ */}
-      <section className="relative flex items-center md:min-h-[64svh] overflow-hidden pt-(--spacing-nav)">
+      <section className="relative flex items-center md:min-h-[56svh] overflow-hidden pt-(--spacing-nav)">
         {/* light + texture */}
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_65%_at_72%_45%,rgb(23_252_19/0.10),transparent_70%)]" />
         <div

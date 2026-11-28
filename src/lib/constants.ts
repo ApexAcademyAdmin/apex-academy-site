@@ -2,8 +2,9 @@
 // the nav link, home section, /live page, live banners and Apex Live copy everywhere.
 export const LIVE_ENABLED = false;
 
-// League link + dropdown in the main menu and footer. Off for now; league pages still work by URL.
-export const LEAGUE_IN_NAV = false;
+// League: menu link + dropdown, footer link, and the League section on About.
+// Off for now; league pages still work by URL. Flip to true to restore.
+export const LEAGUE_ENABLED = false;
 
 export type NavLink = {
   title: string;
@@ -48,7 +49,7 @@ const ALL_NAV_LINKS: NavLink[] = [
 ];
 
 export const NAV_LINKS: NavLink[] = ALL_NAV_LINKS.filter(
-  (n) => (LIVE_ENABLED || !n.live) && (LEAGUE_IN_NAV || n.href !== "/league"),
+  (n) => (LIVE_ENABLED || !n.live) && (LEAGUE_ENABLED || n.href !== "/league"),
 );
 
 export const CONTACT = {

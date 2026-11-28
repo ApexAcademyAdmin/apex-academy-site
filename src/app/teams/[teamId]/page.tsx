@@ -3,15 +3,21 @@
 import { LIVE_ENABLED } from "@/lib/constants";
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
+import Link from "next/link";
 import { ALL_TEAMS } from "@/lib/team-data";
 import { getGames, isCoachSession } from "@/lib/game-store";
 import type { Game } from "@/lib/scoring-types";
 import { GAME_TYPE_LABELS } from "@/lib/scoring-types";
-import { Section } from "@/components/Section";
-import { SectionHeading } from "@/components/SectionHeading";
-import { FadeIn } from "@/components/FadeIn";
-import { Button } from "@/components/Button";
+import { Badge, Button, Card, Container, EmptyState, LiveDot, Section, SectionHeading, cn } from "@/components/ui";
 import { CONTACT } from "@/lib/constants";
+
+/* Small uppercase label above a list */
+function ListLabel({ children }: { children: React.ReactNode }) {
+  return <h3 className="mb-3 font-display text-label font-bold uppercase text-fg-subtle">{children}</h3>;
+}
+
+const listCls = "list-none overflow-hidden rounded-apex border border-line bg-surface shadow-card divide-y divide-line";
+const rowCls = "flex min-h-16 items-center justify-between gap-4 px-4 py-3.5 md:px-5";
 
 export default function TeamPage() {
   const pathname = usePathname();
@@ -27,7 +33,15 @@ export default function TeamPage() {
     setIsCoach(isCoachSession(teamId));
   }, [teamId, team]);
 
-  if (!team) return <div className="max-w-[1120px] mx-auto px-6 pt-32 pb-20 text-center"><p className="text-white/70">Team not found.</p></div>;
+  if (!team) {
+    return (
+      <Container className="pt-[calc(var(--spacing-nav)+3rem)] pb-section">
+        <EmptyState>
+          <p className="text-body text-fg-muted">Team not found.</p>
+        </EmptyState>
+      </Container>
+    );
+  }
 
   const liveGames = games.filter((g) => g.status === "live");
   const upcomingGames = games.filter((g) => g.status === "upcoming");
@@ -36,13 +50,15 @@ export default function TeamPage() {
   // ══════ COMING SOON ══════
   if (team.comingSoon) {
     return (
-      <Section size="lg">
-        <div className="max-w-md mx-auto text-center">
-          <h2 className="text-3xl md:text-4xl uppercase font-bold mb-3">
+      <Section>
+        <div className="mx-auto flex max-w-md flex-col items-center text-center">
+          <h2 className="text-h2 font-extrabold uppercase">
             {team.age} <span className="accent-text">Coming Soon</span>
           </h2>
-          <p className="text-[14px] text-white/75 leading-[1.7] mb-8">{team.description}</p>
-          <Button href="/join">Register Interest</Button>
+          <p className="mt-4 text-body text-fg-muted">{team.description}</p>
+          <div className="mt-8">
+            <Button href="/join">Register Interest</Button>
+          </div>
         </div>
       </Section>
     );
@@ -52,140 +68,161 @@ export default function TeamPage() {
     <>
       {/* ══════ LIVE BANNER ══════ */}
       {LIVE_ENABLED && liveGames.length > 0 && (
-        <div className="border-y border-[#17FC13]/20 bg-[#17FC13]/[0.02]">
-          <div className="max-w-[1120px] mx-auto px-6 py-3">
+        <div className="border-b border-apex/30 bg-apex/[0.04]">
+          <Container className="divide-y divide-line">
             {liveGames.map((g) => (
-              <a key={g.id} href={`/teams/${teamId}/game/${g.id}`} className="flex items-center justify-between no-underline">
+              <Link key={g.id} href={`/teams/${teamId}/game/${g.id}`} className="flex min-h-14 items-center justify-between gap-4 py-3 no-underline">
                 <div className="flex items-center gap-3">
-                  <span className="inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.15em] text-[#17FC13]"><span className="w-2 h-2 bg-[#17FC13] rounded-full animate-pulse" />Live</span>
-                  <span className="text-xs font-bold uppercase">vs {g.opponent}</span>
+                  <span className="inline-flex items-center gap-2 font-display text-micro font-bold uppercase text-apex"><LiveDot />Live</span>
+                  <span className="font-display text-body-sm font-bold uppercase text-fg">vs {g.opponent}</span>
                 </div>
-                <span className="text-lg font-bold">{g.linescore.awayRuns} - <span className="text-[#17FC13]">{g.linescore.homeRuns}</span></span>
-              </a>
+                <span className="font-perf text-h4 font-bold text-fg">{g.linescore.awayRuns} - <span className="text-apex">{g.linescore.homeRuns}</span></span>
+              </Link>
             ))}
-          </div>
+          </Container>
         </div>
       )}
 
       {/* ══════ ROSTER ══════ */}
-      <Section size="md" border="top">
-        <SectionHeading accent="Roster" label={`${team.roster.length} Players`}>Active</SectionHeading>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-          {[...team.roster].sort((a, b) => a.name.split(" ").pop()!.localeCompare(b.name.split(" ").pop()!)).map((player, i) => (
-            <FadeIn key={i} delay={i * 0.02}>
-              <a href={`/teams/${teamId}/player/${player.number}`} className="no-underline block border border-[#171717] bg-radial hover:border-[#404040] hover:-translate-y-0.5 transition-all p-4 group">
-                <div className="relative aspect-square bg-black mb-3 flex items-center justify-center overflow-hidden">
-                  <span className="text-5xl font-bold text-white/60 group-hover:text-[#17FC13]/40 transition-colors leading-none" style={{ fontFamily: "var(--font-perf)" }}>{player.number}</span>
-                  {player.committed && <div className="absolute top-2 left-2 text-[7px] font-bold uppercase tracking-wider text-[#17FC13] bg-[#17FC13]/[0.08] border border-[#17FC13]/30 px-1.5 py-0.5">Committed</div>}
-                </div>
-                <p className="text-[10px] text-[#17FC13]/50 uppercase tracking-wide">#{player.number} &middot; {player.pos}</p>
-                <p className="text-sm font-bold uppercase group-hover:text-[#17FC13] transition-colors leading-tight">{player.name}</p>
-                <p className="text-[9px] text-white/55 mt-0.5">{player.year} &middot; {player.hometown}</p>
-              </a>
-            </FadeIn>
-          ))}
+      <Section>
+        <div className="reveal">
+          <SectionHeading eyebrow={team.roster.length > 0 ? `${team.roster.length} Players` : undefined} title="Active" accent="Roster" />
         </div>
+        {team.roster.length === 0 ? (
+          <EmptyState compact className="reveal">Roster coming soon.</EmptyState>
+        ) : (
+        <ul className="grid list-none grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-4">
+          {[...team.roster].sort((a, b) => a.name.split(" ").pop()!.localeCompare(b.name.split(" ").pop()!)).map((player, i) => (
+            <li key={i} className="reveal">
+              <Card href={`/teams/${teamId}/player/${player.number}`} padding="sm" className="flex h-full flex-col !p-0">
+                <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden border-b border-line bg-[radial-gradient(ellipse_at_50%_40%,var(--color-raised),var(--color-ink)_75%)]">
+                  <span className="font-perf text-display font-bold leading-none text-fg-subtle transition-colors duration-(--dur-base) ease-apex group-hover:text-apex">{player.number}</span>
+                  {player.committed && <Badge className="absolute left-2.5 top-2.5">Committed</Badge>}
+                </div>
+                <div className="flex flex-1 flex-col p-4 md:p-5">
+                  <p className="font-display text-micro font-bold uppercase text-apex">#{player.number} &middot; {player.pos}</p>
+                  <p className="mt-1.5 font-display text-body-sm font-extrabold uppercase leading-tight text-fg transition-colors duration-(--dur-fast) group-hover:text-apex sm:text-h4">{player.name}</p>
+                  <p className="mt-2 text-body-sm text-fg-subtle">{player.year} &middot; {player.hometown}</p>
+                </div>
+              </Card>
+            </li>
+          ))}
+        </ul>
+        )}
       </Section>
 
       {/* ══════ SCHEDULE & RESULTS ══════ */}
-      <Section size="md" border="top" bg="radial">
-        <div className="flex items-center justify-between mb-8">
-          <SectionHeading accent="Results">Schedule &amp;</SectionHeading>
-          {isCoach && (
-            <a href={`/teams/${teamId}/schedule`} className="text-[10px] font-bold uppercase tracking-wider text-[#17FC13]/40 no-underline hover:text-[#17FC13]">Manage Games</a>
-          )}
+      <Section tone="surface" divider>
+        <div className="reveal">
+          <SectionHeading
+            align="split"
+            title="Schedule &"
+            accent="Results"
+            action={isCoach ? <Button href={`/teams/${teamId}/schedule`} variant="outline" size="sm">Manage Games</Button> : undefined}
+          />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="reveal grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-6">
           {/* Upcoming */}
           <div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/60 mb-3">Upcoming</div>
+            <ListLabel>Upcoming</ListLabel>
             {upcomingGames.length > 0 ? (
-              <div className="border border-[#171717]">
+              <ul className={listCls}>
                 {upcomingGames.map((g) => (
-                  <a key={g.id} href={`/teams/${teamId}/game/${g.id}`} className="flex items-center justify-between px-4 py-3.5 border-b border-[#171717] last:border-b-0 no-underline hover:bg-white/[0.01] transition-colors">
-                    <div>
-                      <div className="text-[10px] text-white/65">{g.date} &middot; {g.time}</div>
-                      <div className="text-sm font-bold uppercase mt-0.5">vs {g.opponent}</div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-[8px] font-bold uppercase tracking-wider text-white/55">{GAME_TYPE_LABELS[g.gameType]}</div>
-                      {g.venue?.name && <div className="text-[9px] text-white/10 mt-0.5">{g.venue.name}</div>}
-                    </div>
-                  </a>
+                  <li key={g.id}>
+                    <Link href={`/teams/${teamId}/game/${g.id}`} className={cn(rowCls, "no-underline transition-colors duration-(--dur-fast) hover:bg-raised")}>
+                      <div className="min-w-0">
+                        <div className="text-body-sm text-fg-subtle">{g.date} &middot; {g.time}</div>
+                        <div className="mt-0.5 font-display text-body-sm font-bold uppercase text-fg">vs {g.opponent}</div>
+                      </div>
+                      <div className="min-w-0 text-right">
+                        <div className="font-display text-micro font-bold uppercase text-fg-subtle">{GAME_TYPE_LABELS[g.gameType]}</div>
+                        {g.venue?.name && <div className="mt-0.5 truncate text-body-sm text-fg-subtle">{g.venue.name}</div>}
+                      </div>
+                    </Link>
+                  </li>
                 ))}
-              </div>
+              </ul>
             ) : (
-              <div className="border border-[#171717] px-4 py-8 text-center text-xs text-white/55">No upcoming games</div>
+              <EmptyState compact>No upcoming games</EmptyState>
             )}
           </div>
 
           {/* Recent Results */}
           <div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/60 mb-3">Recent Results</div>
+            <ListLabel>Recent Results</ListLabel>
             {recentGames.length > 0 ? (
-              <div className="border border-[#171717]">
+              <ul className={listCls}>
                 {recentGames.slice(0, 8).map((g) => {
                   const won = g.linescore.homeRuns > g.linescore.awayRuns;
                   return (
-                    <a key={g.id} href={`/teams/${teamId}/game/${g.id}`} className="flex items-center justify-between px-4 py-3.5 border-b border-[#171717] last:border-b-0 no-underline hover:bg-white/[0.01] transition-colors">
-                      <div>
-                        <div className="text-[10px] text-white/60">{g.date}</div>
-                        <div className="text-sm font-bold uppercase mt-0.5">vs {g.opponent}</div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className={`text-xs font-bold ${won ? "text-[#17FC13]" : "text-white/70"}`}>{won ? "W" : "L"}</span>
-                        <span className="text-sm font-bold">{g.linescore.awayRuns}-{g.linescore.homeRuns}</span>
-                      </div>
-                    </a>
+                    <li key={g.id}>
+                      <Link href={`/teams/${teamId}/game/${g.id}`} className={cn(rowCls, "no-underline transition-colors duration-(--dur-fast) hover:bg-raised")}>
+                        <div className="min-w-0">
+                          <div className="text-body-sm text-fg-subtle">{g.date}</div>
+                          <div className="mt-0.5 font-display text-body-sm font-bold uppercase text-fg">vs {g.opponent}</div>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-3">
+                          <span className={cn("font-display text-body-sm font-extrabold", won ? "text-apex" : "text-fg-subtle")}>{won ? "W" : "L"}</span>
+                          <span className="font-perf text-body-sm font-bold text-fg">{g.linescore.awayRuns}-{g.linescore.homeRuns}</span>
+                        </div>
+                      </Link>
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
             ) : team.schedule.length > 0 ? (
-              <div className="border border-[#171717]">
+              <ul className={listCls}>
                 {team.schedule.map((g, i) => (
-                  <div key={i} className="flex items-center justify-between px-4 py-3.5 border-b border-[#171717] last:border-b-0">
-                    <div>
-                      <div className="text-[10px] text-white/60">{g.date}</div>
-                      <div className="text-sm font-bold uppercase mt-0.5">vs {g.opponent}</div>
+                  <li key={i} className={rowCls}>
+                    <div className="min-w-0">
+                      <div className="text-body-sm text-fg-subtle">{g.date}</div>
+                      <div className="mt-0.5 font-display text-body-sm font-bold uppercase text-fg">vs {g.opponent}</div>
                     </div>
-                    <span className={`text-xs font-bold ${g.result === "W" ? "text-[#17FC13]" : "text-white/70"}`}>{g.result} {g.score}</span>
-                  </div>
+                    <span className={cn("shrink-0 font-perf text-body-sm font-bold", g.result === "W" ? "text-apex" : "text-fg-subtle")}>{g.result} {g.score}</span>
+                  </li>
                 ))}
-              </div>
+              </ul>
             ) : (
-              <div className="border border-[#171717] px-4 py-8 text-center text-xs text-white/55">No results yet</div>
+              <EmptyState compact>No results yet</EmptyState>
             )}
           </div>
         </div>
       </Section>
 
       {/* ══════ COACHING STAFF ══════ */}
-      <Section size="md" border="top" bg="radial">
-        <SectionHeading accent="Staff">Coaching</SectionHeading>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {team.coaches.map((c, i) => (
-            <FadeIn key={i} delay={i * 0.06}>
-              <div className="border border-[#171717] p-6 hover:border-[#17FC13]/10 transition-colors">
-                <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#17FC13]/40 mb-1">{c.role}</div>
-                <h3 className="text-sm uppercase font-bold mb-2">{c.name}</h3>
-                <p className="text-[12px] text-white/75 leading-[1.7]">{c.bio}</p>
-              </div>
-            </FadeIn>
-          ))}
+      <Section divider>
+        <div className="reveal">
+          <SectionHeading title="Coaching" accent="Staff" />
         </div>
+        <ul className="grid list-none grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-3">
+          {team.coaches.map((c, i) => (
+            <li key={i} className="reveal">
+              <Card className="h-full border-l-2 border-l-apex">
+                <p className="font-display text-micro font-bold uppercase text-apex">{c.role}</p>
+                <h3 className="mt-2 text-h4 font-extrabold uppercase">{c.name}</h3>
+                {c.bio && <p className="mt-3 text-body-sm text-fg-muted">{c.bio}</p>}
+              </Card>
+            </li>
+          ))}
+        </ul>
       </Section>
 
       {/* ══════ CTA ══════ */}
-      <Section size="md" border="top">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-6 border border-[#171717] bg-radial p-6 md:p-8">
-          <div>
-            <h3 className="text-xl uppercase font-bold mb-1">Join {team.name}</h3>
-            <p className="text-[13px] text-white/70">Interested in trying out? Register for upcoming tryouts.</p>
-          </div>
-          <div className="flex items-center gap-3 shrink-0">
-            <Button href="/join" size="small">Register</Button>
-            <Button href={`mailto:${CONTACT.email}?subject=${team.age} Tryout Inquiry`} variant="secondary" size="small">Contact</Button>
+      <Section divider>
+        <div className="reveal relative overflow-hidden rounded-apex border border-line bg-[linear-gradient(110deg,var(--color-raised),var(--color-surface)_60%)] p-6 shadow-card md:p-10">
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_120%_at_100%_50%,rgb(23_252_19/0.10),transparent_70%)]" />
+          <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h3 className="text-h2 font-extrabold uppercase">
+                Join {team.name.split(" ").slice(0, -1).join(" ")} <span className="accent-text">{team.name.split(" ").pop()}</span>
+              </h3>
+              <p className="mt-2 max-w-[48ch] text-body text-fg-muted">Interested in trying out? Register for upcoming tryouts.</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button href="/join" size="lg">Register</Button>
+              <Button href={`mailto:${CONTACT.email}?subject=${team.age} Tryout Inquiry`} variant="outline" size="lg">Contact</Button>
+            </div>
           </div>
         </div>
       </Section>

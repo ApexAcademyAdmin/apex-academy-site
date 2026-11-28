@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Button } from "@/components/Button";
-import { FadeIn } from "@/components/FadeIn";
+import Image from "next/image";
 import { CONTACT } from "@/lib/constants";
+import { Badge, Button, Card, Container, EmptyState, Eyebrow, PageHero, Section, SectionHeading, cn } from "@/components/ui";
 
 type Level = "Professional" | "College" | "Committed";
 type Alum = {
@@ -43,11 +43,12 @@ const ALUMNI: Alum[] = [
   { slug: "mcmahon-brandon", name: "Brandon McMahon", level: "College", school: "Salem State University", photo: "/alumni/players/mcmahon-brandon.jpg" },
   { slug: "osullivan-aidan", name: "Aidan O'Sullivan", level: "College", school: "Haverford College", photo: "/alumni/players/osullivan-aidan.jpg" },
   { slug: "sack-brendan", name: "Brendan Sack", level: "College", school: "Bunker Hill Community College", photo: "/alumni/players/sack-brendan.jpg" },
+  { slug: "brienze-joseph", name: "Joseph Brienze", level: "College", school: "Bunker Hill Community College" },
   { slug: "salerno-max", name: "Max Salerno", level: "College", school: "Ithaca College", photo: "/alumni/players/salerno-max.jpg" },
   { slug: "seeley-conner", name: "Conner Seeley", level: "College", school: "Salisbury University", photo: "/alumni/players/seeley-conner.jpg" },
   { slug: "sullivan-seth", name: "Seth Sullivan", level: "College", school: "Salem State University", photo: "/alumni/players/sullivan-seth.jpg" },
   { slug: "valente-tyler", name: "Tyler Valente", level: "College", school: "Northern Essex Community College" },
-  { slug: "rojas-cruz-joel", name: "Joel Rojas Cruz", level: "Committed" },
+  { slug: "rojas-cruz-joel", name: "Joel Rojas Cruz", level: "College", school: "UMass Boston" },
   { slug: "alexandrov-stefan", name: "Stefan Alexandrov", level: "Committed", school: "Wheaton College" },
   { slug: "henke-oliver", name: "Oliver Henke", level: "Committed", school: "Swarthmore College" },
   { slug: "mariani-matthew", name: "Matthew Mariani", level: "Committed", school: "Dickinson College" },
@@ -55,67 +56,71 @@ const ALUMNI: Alum[] = [
 
 const FILTERS: ("All" | Level)[] = ["All", "Professional", "College", "Committed"];
 
-const LEVEL_STYLE: Record<Level, string> = {
-  Professional: "text-[#17FC13] border-[#17FC13]/40 bg-[#17FC13]/[0.06]",
-  College: "text-white/80 border-white/15 bg-white/[0.03]",
-  Committed: "text-white/70 border-white/10 bg-white/[0.02]",
-};
-
 function initials(name: string) {
   return name.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase();
 }
 
-/* Standardized logo — cropped out, sized consistently, sitting on the dark surface */
-function LogoTile({ school, size = "sm" }: { school?: string; size?: "sm" | "md" }) {
+/* Standardized logo — sized consistently, sitting on the dark surface */
+function LogoTile({ school, size = "sm" }: { school?: string; size?: "sm" | "md" | "lg" }) {
   const src = school ? LOGO[school] : undefined;
   if (!src) return null;
-  const box = size === "md" ? "h-7 w-7" : "h-6 w-6";
+  const box = { sm: "size-6", md: "size-8", lg: "size-11" }[size];
   return (
-    <span className={`inline-flex items-center justify-center ${box} shrink-0`}>
+    <span className={cn("inline-flex shrink-0 items-center justify-center", box)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={`${school} logo`} className="max-w-full max-h-full object-contain" />
+      <img src={src} alt={`${school} logo`} className="max-h-full max-w-full object-contain" />
     </span>
   );
 }
 
 /* Uniform headshot — identical aspect, crop, and fallback for every player */
-function Headshot({ photo, name }: { photo?: string; name: string }) {
-  if (photo) {
-    return (
-      <div className="aspect-[4/5] w-full overflow-hidden bg-[#0a0a0a]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo} alt={name} className="w-full h-full object-cover object-top" />
-      </div>
-    );
-  }
+function Headshot({ photo, name, className }: { photo?: string; name: string; className?: string }) {
   return (
-    <div className="aspect-[4/5] w-full bg-[radial-gradient(ellipse_at_50%_30%,_#1c1c1c,_#0a0a0a)] flex items-center justify-center">
-      <span className="text-3xl font-bold text-[#17FC13]/25">{initials(name)}</span>
+    <div className={cn("relative aspect-[4/5] w-full overflow-hidden bg-[radial-gradient(ellipse_at_50%_35%,var(--color-raised),var(--color-ink)_75%)]", className)}>
+      {photo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={photo}
+          alt={name}
+          loading="lazy"
+          className="size-full object-cover object-top transition-transform duration-(--dur-slow) ease-apex group-hover:scale-[1.03]"
+        />
+      ) : (
+        <div className="flex size-full items-center justify-center">
+          <Image src="/logos/a-mark-sm.png" alt="" width={96} height={96} aria-hidden className="absolute w-1/2 opacity-[0.06] grayscale" />
+          <span className="relative font-display text-h1 font-extrabold text-apex/40">{initials(name)}</span>
+        </div>
+      )}
+      <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-surface via-surface/40 to-transparent" />
     </div>
   );
 }
 
 function AlumCard({ a }: { a: Alum }) {
   return (
-    <div className="group relative border border-[#171717] bg-[#0a0a0a] overflow-hidden transition-all duration-300 hover:border-[#17FC13]/35 hover:-translate-y-1 hover:shadow-[0_12px_40px_-12px_rgba(23,252,19,0.18)]">
+    <Card padding="sm" className="group flex h-full flex-col !p-0 transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-apex/50 hover:shadow-card-hover">
       <div className="relative">
         <Headshot photo={a.photo} name={a.name} />
-        <span className={`absolute top-2.5 left-2.5 text-[8px] font-bold uppercase tracking-[0.15em] px-2 py-1 border rounded-full ${LEVEL_STYLE[a.level]}`}>{a.level}</span>
+        <span className="absolute left-3 top-3">
+          <Badge tone={a.level === "Professional" ? "apex" : "neutral"} className="bg-ink/50 backdrop-blur-sm">
+            {a.level}
+          </Badge>
+        </span>
       </div>
-      <div className="p-4">
-        <h3 className="text-[15px] uppercase font-bold leading-tight truncate">{a.name}</h3>
-        <div className="flex items-center gap-2.5 mt-3">
+      <div className="relative -mt-6 flex flex-1 flex-col px-4 pb-4 md:px-5 md:pb-5">
+        <h3 className="font-display text-body-sm font-extrabold uppercase leading-tight text-fg sm:text-h4">{a.name}</h3>
+        <div className="mt-3 flex min-h-8 items-center gap-2.5 border-t border-line pt-3">
           {a.school ? (
             <>
               <LogoTile school={a.school} />
-              <span className="text-[11px] font-bold uppercase tracking-wide text-white/70 leading-tight min-w-0">{a.school}</span>
+              <span className="min-w-0 font-display text-micro font-bold uppercase leading-tight text-fg-subtle">{a.school}</span>
             </>
           ) : (
-            <span className="text-[11px] font-bold uppercase tracking-wide text-[#17FC13]/45 leading-tight">Coming Soon</span>
+            <span className="font-display text-micro font-bold uppercase leading-tight text-apex">Coming Soon</span>
           )}
         </div>
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -139,138 +144,145 @@ export default function AlumniPage() {
   }, []);
 
   return (
-    <>
-      {/* ══════════ HERO ══════════ */}
-      <section className="relative overflow-hidden border-b border-[#171717]">
-        <div className="absolute inset-0 bg-black" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_-10%,_rgba(23,252,19,0.08)_0%,_transparent_55%)]" />
-
-        <div className="relative max-w-[1120px] mx-auto px-6 pt-24 md:pt-28 pb-10 text-center">
-          <FadeIn>
-            <div className="flex items-center justify-center gap-2.5 mb-4">
-              <span aria-hidden className="w-5 h-px bg-[#17FC13]/50" />
-              <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-[#17FC13]/60">The Next Level</span>
-              <span aria-hidden className="w-5 h-px bg-[#17FC13]/50" />
-            </div>
-            <h1 className="text-4xl md:text-6xl uppercase font-bold leading-[0.9] mb-4">
-              Apex Academy <span className="accent-text">Alumni</span>
-            </h1>
-          </FadeIn>
-        </div>
-
-        {/* Logo row — static, centered */}
-        <div className="relative border-t border-[#171717] py-6">
-          <div className="max-w-[1120px] mx-auto px-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-5">
-            {wall.map(([school]) => (
-              <span key={school} className="inline-flex items-center justify-center h-11 w-11 shrink-0">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={LOGO[school]} alt={`${school} logo`} className="max-w-full max-h-full object-contain" />
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
+    <main>
+      {/* ══════════ HERO + LOGO STRIP ══════════ */}
+      <PageHero
+        breadcrumb={false}
+        eyebrow="The Next Level"
+        title="Apex Academy"
+        accent="Alumni"
+        below={
+          <Container>
+            <ul className="grid list-none grid-cols-5 border-x border-line sm:grid-cols-7 lg:grid-cols-14">
+              {wall.map(([school]) => (
+                <li key={school} className="flex h-20 items-center justify-center border-b border-r border-line last:border-r-0 lg:border-b-0 md:h-24">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={LOGO[school]} alt={`${school} logo`} className="max-h-10 max-w-10 object-contain transition-transform duration-(--dur-base) ease-apex hover:scale-110 md:max-h-11 md:max-w-11" />
+                </li>
+              ))}
+            </ul>
+          </Container>
+        }
+      />
 
       {/* ══════════ FEATURED — PROFESSIONAL ══════════ */}
-      <div className="max-w-[1120px] mx-auto px-6 py-12 md:py-14">
-        <div className="text-[9px] font-bold uppercase tracking-[0.3em] text-[#17FC13]/50 mb-4">Featured</div>
-        <FadeIn>
-          <div className="relative grid grid-cols-1 sm:grid-cols-[200px_1fr] border border-[#17FC13]/25 bg-[radial-gradient(ellipse_at_0%_0%,_rgba(23,252,19,0.06),_transparent_60%)] overflow-hidden">
-            <div className="relative aspect-[4/5] sm:aspect-auto min-h-[220px] bg-[#0c0c0c] overflow-hidden">
-              {featured.photo ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={featured.photo} alt={featured.name} className="absolute inset-0 w-full h-full object-cover object-top" />
-              ) : (
-                <div className="w-full h-full bg-[radial-gradient(ellipse_at_50%_30%,_#1c1c1c,_#0a0a0a)] flex items-center justify-center">
-                  <span className="text-5xl font-bold text-[#17FC13]/25">{initials(featured.name)}</span>
-                </div>
-              )}
-            </div>
-            <div className="p-6 md:p-8 flex flex-col justify-center">
-              <span className="self-start text-[8px] font-bold uppercase tracking-[0.2em] px-2.5 py-1 border border-[#17FC13]/40 bg-[#17FC13]/[0.06] text-[#17FC13] rounded-full mb-4">Professional</span>
-              <h2 className="text-2xl md:text-3xl uppercase font-bold leading-[0.95] mb-2">{featured.name}</h2>
-              <p className="text-[13px] text-white/65 leading-[1.7] max-w-md mb-5">Signed professionally out of high school — the first Apex Academy athlete to reach affiliated professional baseball.</p>
-              <div className="flex items-center gap-3">
-                <LogoTile school={featured.school} size="md" />
-                <span className="text-sm font-bold uppercase tracking-wide text-white">{featured.school}</span>
-              </div>
+      <Section>
+        <Eyebrow className="mb-5">Featured</Eyebrow>
+        <div className="reveal relative grid overflow-hidden rounded-apex border border-apex/40 bg-[linear-gradient(120deg,rgb(23_252_19/0.08),var(--color-surface)_45%)] shadow-card sm:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+          <div className="relative border-b border-apex/25 sm:border-b-0 sm:border-r">
+            <Headshot photo={featured.photo} name={featured.name} className="sm:h-full sm:aspect-auto sm:min-h-80" />
+          </div>
+          <div className="relative flex flex-col justify-center gap-5 p-6 md:p-10">
+            {featured.school && LOGO[featured.school] && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={LOGO[featured.school]} alt="" aria-hidden className="pointer-events-none absolute -right-6 top-1/2 hidden w-64 -translate-y-1/2 opacity-[0.06] md:block" />
+            )}
+            <Badge className="self-start">Professional</Badge>
+            <h2 className="text-h1 font-extrabold uppercase">{featured.name}</h2>
+            <p className="max-w-[52ch] text-body text-fg-muted">Signed professionally out of high school — the first Apex Academy athlete to reach affiliated professional baseball.</p>
+            <div className="flex items-center gap-3 border-t border-line pt-5">
+              <LogoTile school={featured.school} size="md" />
+              <span className="font-display text-body-sm font-extrabold uppercase text-fg">{featured.school}</span>
             </div>
           </div>
-        </FadeIn>
-      </div>
+        </div>
+      </Section>
 
       {/* ══════════ ALUMNI GRID ══════════ */}
-      <div className="max-w-[1120px] mx-auto px-6 pb-4">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+      <Section divider>
+        <div className="mb-8 flex flex-col gap-6 md:mb-10 md:flex-row md:items-end md:justify-between">
           <div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.3em] text-white/55 mb-2">The Roster of Alumni</div>
-            <h2 className="text-2xl md:text-3xl uppercase font-bold">Where They <span className="accent-text">Play</span></h2>
+            <Eyebrow className="mb-3">The Roster of Alumni</Eyebrow>
+            <h2 className="text-h2 font-extrabold uppercase">
+              Where They <span className="accent-text">Play</span>
+            </h2>
           </div>
-          {/* Filters */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            {FILTERS.map((f) => (
-              <button
-                key={f}
-                onClick={() => setFilter(f)}
-                className={`px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wider border rounded-full transition-all ${filter === f ? "border-[#17FC13]/50 text-[#17FC13] bg-[#17FC13]/[0.06]" : "border-[#171717] text-white/55 hover:text-white/80 hover:border-white/20"}`}
-              >
-                {f}
-              </button>
-            ))}
+          {/* Filters — segmented control */}
+          <div role="group" aria-label="Filter alumni" className="grid grid-cols-2 gap-1 rounded-apex border border-line bg-surface p-1 shadow-card sm:flex sm:self-start md:self-auto">
+            {FILTERS.map((f) => {
+              const active = filter === f;
+              return (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setFilter(f)}
+                  aria-pressed={active}
+                  className={cn(
+                    "group relative isolate min-h-11 cursor-pointer px-4 font-display text-label font-bold uppercase transition-colors duration-(--dur-fast) ease-apex focus-visible:outline-none",
+                    active ? "text-ink" : "text-fg-subtle hover:text-fg",
+                  )}
+                >
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "slant absolute inset-y-0 inset-x-1 -z-10 rounded-apex transition-[background-color,opacity] duration-(--dur-base) ease-apex",
+                      "group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-apex",
+                      active ? "bg-apex" : "bg-transparent group-hover:bg-white/[0.05]",
+                    )}
+                  />
+                  {f}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
-          {grid.map((a, i) => (
-            <FadeIn key={a.slug} delay={(i % 8) * 0.03}>
+        <ul className="grid list-none grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
+          {grid.map((a) => (
+            <li key={a.slug} className="reveal">
               <AlumCard a={a} />
-            </FadeIn>
+            </li>
           ))}
-        </div>
-        {grid.length === 0 && (
-          <div className="text-center py-12 text-[13px] text-white/55">No alumni in this category yet.</div>
-        )}
-      </div>
+        </ul>
+        {grid.length === 0 && <EmptyState compact>No alumni in this category yet.</EmptyState>}
+      </Section>
 
       {/* ══════════ COLLEGE COMMITMENT WALL ══════════ */}
-      <div className="border-y border-[#171717] bg-radial mt-10">
-        <div className="max-w-[1120px] mx-auto px-6 py-12 md:py-16">
-          <div className="text-center max-w-xl mx-auto mb-10">
-            <div className="flex items-center justify-center gap-2.5 mb-3">
-              <span aria-hidden className="w-5 h-px bg-[#17FC13]/50" />
-              <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-[#17FC13]/60">Commitment Wall</span>
-              <span aria-hidden className="w-5 h-px bg-[#17FC13]/50" />
-            </div>
-            <h2 className="text-2xl md:text-3xl uppercase font-bold leading-[0.95] mb-3">Programs <span className="accent-text">Represented</span></h2>
-            <p className="text-[13px] text-white/70 leading-[1.7]">Apex athletes have advanced to programs across NCAA, NJCAA, and professional baseball.</p>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-            {wall.map(([school, count]) => (
-              <div key={school} className="flex items-center gap-3 border border-[#171717] bg-black p-3.5 hover:border-[#17FC13]/20 transition-colors">
-                <LogoTile school={school} size="md" />
-                <div className="min-w-0">
-                  <div className="text-[11px] font-bold uppercase tracking-wide text-white/85 leading-tight truncate">{school}</div>
-                  <div className="text-[9px] text-white/45 mt-0.5">{count} {count > 1 ? "players" : "player"}</div>
-                </div>
-              </div>
-            ))}
-          </div>
+      <Section tone="glow" divider>
+        <div className="reveal">
+          <SectionHeading
+            align="split"
+            eyebrow="Commitment Wall"
+            title="Programs"
+            accent="Represented"
+            intro={<p>Apex athletes have advanced to programs across NCAA, NJCAA, and professional baseball.</p>}
+          />
         </div>
-      </div>
+        <ul className="grid list-none grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
+          {wall.map(([school, count]) => (
+            <li key={school} className="reveal">
+              <Card padding="sm" className="flex h-full items-center gap-4 border-l-2 border-l-apex">
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-apex border border-line bg-ink">
+                  <LogoTile school={school} size="md" />
+                </span>
+                <div className="min-w-0">
+                  <div className="font-display text-label font-extrabold uppercase leading-tight text-fg">{school}</div>
+                  <div className="mt-1 text-body-sm text-fg-subtle">{count} {count > 1 ? "players" : "player"}</div>
+                </div>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      </Section>
 
       {/* ══════════ CTA ══════════ */}
-      <div className="max-w-[1120px] mx-auto px-6 py-14 md:py-16">
-        <div className="border border-[#171717] bg-radial p-7 md:p-9 flex flex-col sm:flex-row items-center justify-between gap-5 text-center sm:text-left">
-          <div>
-            <h3 className="text-xl md:text-2xl uppercase font-bold mb-1.5">Be <span className="accent-text">Next</span></h3>
-            <p className="text-[13px] text-white/65 max-w-md">Development creates opportunity. Your path to the next level starts at Apex.</p>
-          </div>
-          <div className="flex items-center gap-3 shrink-0">
-            <Button href="/join" size="small">Register</Button>
-            <Button href={CONTACT.instagram} variant="secondary" size="small" external>{CONTACT.instagramHandle}</Button>
+      <Section divider>
+        <div className="reveal relative overflow-hidden rounded-apex border border-line bg-[linear-gradient(110deg,var(--color-raised),var(--color-surface)_60%)] p-6 shadow-card md:p-10">
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_120%_at_100%_50%,rgb(23_252_19/0.10),transparent_70%)]" />
+          <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h3 className="text-h2 font-extrabold uppercase">
+                Be <span className="accent-text">Next</span>
+              </h3>
+              <p className="mt-2 max-w-[48ch] text-body text-fg-muted">Development creates opportunity. Your path to the next level starts at Apex.</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button href="/join" size="lg">Register</Button>
+              <Button href={CONTACT.instagram} variant="outline" size="lg" external>{CONTACT.instagramHandle}</Button>
+            </div>
           </div>
         </div>
-      </div>
-    </>
+      </Section>
+    </main>
   );
 }

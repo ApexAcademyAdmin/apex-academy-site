@@ -2,6 +2,9 @@
 // the nav link, home section, /live page, live banners and Apex Live copy everywhere.
 export const LIVE_ENABLED = false;
 
+// League link + dropdown in the main menu and footer. Off for now; league pages still work by URL.
+export const LEAGUE_IN_NAV = false;
+
 export type NavLink = {
   title: string;
   href: string;
@@ -44,7 +47,9 @@ const ALL_NAV_LINKS: NavLink[] = [
   { title: "Apex Live", href: "/live", live: true },
 ];
 
-export const NAV_LINKS: NavLink[] = ALL_NAV_LINKS.filter((n) => LIVE_ENABLED || !n.live);
+export const NAV_LINKS: NavLink[] = ALL_NAV_LINKS.filter(
+  (n) => (LIVE_ENABLED || !n.live) && (LEAGUE_IN_NAV || n.href !== "/league"),
+);
 
 export const CONTACT = {
   email: "admin@apexacademy.gg",

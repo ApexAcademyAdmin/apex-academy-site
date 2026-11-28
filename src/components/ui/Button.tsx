@@ -29,7 +29,7 @@ const shape: Record<Variant, string> = {
   primary:
     "bg-apex border-apex group-hover:bg-apex-bright group-hover:border-apex-bright group-hover:shadow-glow-sm group-active:bg-apex-deep group-active:border-apex-deep",
   outline:
-    "bg-white/[0.02] border-line-strong group-hover:border-apex group-hover:bg-apex/[0.06] group-active:bg-apex/[0.1]",
+    "bg-raised border-line-strong shadow-[inset_0_1px_0_rgb(255_255_255/0.07)] group-hover:border-apex group-hover:bg-apex/[0.08] group-active:bg-apex/[0.12]",
   ghost:
     "bg-transparent border-transparent group-hover:bg-white/[0.05] group-active:bg-white/[0.08]",
 };
@@ -62,7 +62,7 @@ export function Button({
 }: Props) {
   const inactive = disabled || loading;
   const cls = cn(
-    "group relative isolate inline-flex items-center justify-center font-display font-bold uppercase tracking-button no-underline select-none whitespace-nowrap",
+    "group relative isolate inline-flex items-center justify-center font-display font-extrabold uppercase tracking-button no-underline select-none whitespace-nowrap",
     "transition-transform duration-(--dur-fast) ease-apex active:scale-[0.98]",
     "focus-visible:outline-none",
     text[variant],

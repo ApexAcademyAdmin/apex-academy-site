@@ -5,7 +5,7 @@ import { cn } from "./cn";
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <p className={cn("flex items-center gap-3 font-display text-label font-bold uppercase tracking-eyebrow text-apex", className)}>
-      <span aria-hidden className="slant inline-block h-3.5 w-1 bg-apex" />
+      <span aria-hidden className="slant inline-block h-4 w-1.5 bg-apex shadow-glow-sm" />
       {children}
     </p>
   );
@@ -29,25 +29,32 @@ type Props = {
   /** left = stacked; split = heading left, intro right (desktop); center = centered */
   align?: "left" | "split" | "center";
   as?: "h1" | "h2";
+  /** e.g. a "View all" button — sits under the intro instead of on its own row */
+  action?: ReactNode;
   id?: string;
   className?: string;
 };
 
-export function SectionHeading({ eyebrow, title, accent, intro, align = "left", as: H = "h2", id, className }: Props) {
+export function SectionHeading({ eyebrow, title, accent, intro, align = "left", as: H = "h2", action, id, className }: Props) {
   const heading = (
     <div className={cn(align === "center" && "flex flex-col items-center")}>
-      {eyebrow && <Eyebrow className="mb-4">{eyebrow}</Eyebrow>}
-      <H id={id} className={cn("font-bold uppercase", H === "h1" ? "text-h1" : "text-h2")}>
+      {eyebrow && <Eyebrow className="mb-3">{eyebrow}</Eyebrow>}
+      <H id={id} className={cn("font-extrabold uppercase", H === "h1" ? "text-h1" : "text-h2")}>
         <Accent title={title} accent={accent} />
       </H>
     </div>
   );
 
-  const body = intro && <div className="max-w-[60ch] text-body text-fg-muted">{intro}</div>;
+  const body = (intro || action) && (
+    <div className="max-w-[60ch]">
+      {intro && <div className="text-body text-fg-muted">{intro}</div>}
+      {action && <div className={cn(intro && "mt-5")}>{action}</div>}
+    </div>
+  );
 
   if (align === "split") {
     return (
-      <div className={cn("mb-10 grid gap-5 md:mb-14 lg:grid-cols-12 lg:items-end lg:gap-10", className)}>
+      <div className={cn("mb-8 grid gap-5 md:mb-10 lg:grid-cols-12 lg:items-end lg:gap-10", className)}>
         <div className="lg:col-span-6">{heading}</div>
         {body && <div className="lg:col-span-5 lg:col-start-8">{body}</div>}
       </div>
@@ -55,7 +62,7 @@ export function SectionHeading({ eyebrow, title, accent, intro, align = "left", 
   }
 
   return (
-    <div className={cn("mb-10 flex flex-col gap-5 md:mb-14", align === "center" && "items-center text-center", className)}>
+    <div className={cn("mb-8 flex flex-col gap-5 md:mb-10", align === "center" && "items-center text-center", className)}>
       {heading}
       {body}
     </div>

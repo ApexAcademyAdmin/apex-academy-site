@@ -8,7 +8,7 @@ type Props = {
 };
 
 const tones = {
-  apex: "text-apex before:border-apex/45 before:bg-apex/[0.08]",
+  apex: "text-apex before:border-apex/70 before:bg-apex/[0.12]",
   neutral: "text-fg-muted before:border-line-strong before:bg-white/[0.03]",
   live: "text-ink before:border-apex before:bg-apex",
 };

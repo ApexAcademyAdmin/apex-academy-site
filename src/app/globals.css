@@ -15,15 +15,15 @@
 
   /* ── Surfaces (dark → light) ───────────────────────────── */
   --color-ink: #000000;           /* page background */
-  --color-surface: #0A0A0A;       /* cards, panels */
+  --color-surface: #0D0D0D;       /* cards, panels */
   --color-raised: #171717;        /* raised panels, hover fills */
-  --color-line: #262626;          /* hairlines, card borders */
-  --color-line-strong: #404040;   /* emphasized borders */
+  --color-line: #2A2A2A;          /* hairlines, card borders */
+  --color-line-strong: #4A4A4A;   /* emphasized borders */
 
   /* ── Text ──────────────────────────────────────────────── */
   --color-fg: #FFFFFF;
-  --color-fg-muted: rgb(255 255 255 / 0.8);   /* body copy */
-  --color-fg-subtle: rgb(255 255 255 / 0.65); /* meta — lowest allowed for text (AA) */
+  --color-fg-muted: rgb(255 255 255 / 0.86);  /* body copy */
+  --color-fg-subtle: rgb(255 255 255 / 0.7);  /* meta — lowest allowed for text (AA) */
 
   /* Legacy names (pages not yet migrated) */
   --color-carbon-100: #404040;
@@ -65,8 +65,8 @@
   /* ── Layout ────────────────────────────────────────────── */
   --container-page: 75rem;    /* 1200px — every page lines up to this */
   --container-prose: 47.5rem; /* 760px — long-form reading column */
-  --spacing-section: 6rem;    /* vertical rhythm between sections (desktop) */
-  --spacing-section-sm: 4rem; /* … and on mobile */
+  --spacing-section: 4rem;    /* vertical rhythm between sections (desktop) */
+  --spacing-section-sm: 3rem; /* … and on mobile */
   --spacing-gutter: 1rem;     /* page side margin, mobile */
   --spacing-gutter-lg: 2.5rem;/* page side margin, desktop */
   --spacing-nav: 5rem;        /* fixed header height */
@@ -78,6 +78,9 @@
   --shadow-glow: 0 0 0 1px rgb(23 252 19 / 0.35), 0 10px 40px -12px rgb(23 252 19 / 0.45);
   --shadow-glow-sm: 0 0 24px -6px rgb(23 252 19 / 0.45);
   --shadow-panel: 0 24px 60px -20px rgb(0 0 0 / 0.9);
+  /* card definition: top highlight + soft drop */
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 12px 32px -16px rgb(0 0 0 / 0.9);
+  --shadow-card-hover: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 18px 44px -18px rgb(0 0 0 / 0.95), 0 0 0 1px rgb(23 252 19 / 0.25);
 
   /* ── Motion ────────────────────────────────────────────── */
   --ease-apex: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -127,7 +130,7 @@
     display: flex;
     flex-direction: column;
   }
-  h1, h2, h3, h4 { font-family: var(--font-display), system-ui, sans-serif; text-wrap: balance; }
+  h1, h2, h3, h4 { font-family: var(--font-display), system-ui, sans-serif; font-weight: 800; text-wrap: balance; }
   p { text-wrap: pretty; }
   img { max-width: 100%; }
 

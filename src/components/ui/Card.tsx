@@ -21,9 +21,11 @@ const pads = { sm: "p-5", md: "p-6 md:p-7", lg: "p-7 md:p-10" };
 export function Card({ href, external, tone = "default", padding = "md", className, children }: Props) {
   const cls = cn(
     "group relative block overflow-hidden rounded-apex border",
-    "transition-[border-color,background-color,transform] duration-(--dur-base) ease-apex",
-    tone === "highlight" ? "border-apex/40 bg-apex/[0.05]" : "border-line bg-surface",
-    href && "no-underline hover:border-apex/50 hover:bg-raised/60 focus-visible:border-apex",
+    "shadow-card transition-[border-color,background-color,box-shadow,transform] duration-(--dur-base) ease-apex",
+    tone === "highlight"
+      ? "border-apex/50 bg-[linear-gradient(180deg,rgb(23_252_19/0.09),rgb(23_252_19/0.02))]"
+      : "border-line bg-[linear-gradient(180deg,var(--color-raised),var(--color-surface)_70%)]",
+    href && "no-underline hover:-translate-y-0.5 hover:border-apex/60 hover:shadow-card-hover focus-visible:border-apex",
     pads[padding],
     className,
   );

@@ -2,7 +2,7 @@ import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTML
 import { cn } from "./cn";
 
 const control = cn(
-  "block w-full min-h-12 rounded-apex border border-line bg-surface px-4 text-body text-fg placeholder:text-fg-subtle/70",
+  "block w-full min-h-12 rounded-apex border border-line-strong/70 bg-surface shadow-[inset_0_1px_2px_rgb(0_0_0/0.6)] px-4 text-body text-fg placeholder:text-fg-subtle/70",
   "transition-[border-color,box-shadow,background-color] duration-(--dur-fast) ease-apex",
   "hover:border-line-strong",
   "focus:border-apex focus:bg-ink focus:outline-none focus:shadow-[0_0_0_3px_rgb(23_252_19/0.18)]",

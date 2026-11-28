@@ -42,7 +42,6 @@ const LEAGUE_POINTS = [
 const LIVE_FEATURES = ["Live Streaming", "Live Scoring", "Box Scores", "Player Stats"];
 
 const ALUMNI_FACES = ["oliveira-christian", "clark-kevin", "born-ian", "flaherty-cameron", "seeley-conner", "mcmahon-brandon", "osullivan-aidan"];
-const ALUMNI_LOGOS = ["dodgers", "umass-boston", "swarthmore", "saint-michaels", "salisbury", "salem-state", "haverford"];
 
 export default function Home() {
   const [liveGames, setLiveGames] = useState<(Game & { teamName: string })[]>([]);
@@ -285,15 +284,6 @@ export default function Home() {
           </ul>
         </div>
 
-        {/* College logos */}
-        <ul className="reveal mt-3 flex list-none flex-wrap items-center justify-center gap-x-8 gap-y-5 rounded-apex border border-line bg-[linear-gradient(180deg,var(--color-raised),var(--color-surface))] shadow-card px-6 py-5 md:justify-between md:px-10">
-          {ALUMNI_LOGOS.map((l) => (
-            <li key={l} className="inline-flex h-10 w-11 shrink-0 items-center justify-center">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/alumni/logos/${l}.png`} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
-            </li>
-          ))}
-        </ul>
 
       </Section>
 

@@ -23,6 +23,7 @@ const ALL_NAV_LINKS: NavLink[] = [
       { title: "Premier", href: "/teams/premier" },
     ],
   },
+  { title: "Schedule", href: "/schedule" },
   { title: "Alumni", href: "/alumni" },
   {
     title: "League",

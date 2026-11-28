@@ -1,0 +1,124 @@
+import { weekdayOf } from "@/lib/time";
+
+/*
+ * ═══════════════════════════════════════════════════════════════
+ *  APEX PROGRAM CALENDAR — edit this block to update /schedule.
+ *  Practices, games and meetings for the Apex teams.
+ *  Dates "YYYY-MM-DD", times "HH:mm" (24h, Boston time).
+ *  Team ids: "10u" | "12u" | "14u" | "prospects" | "premier",
+ *  or "all" for program-wide entries (e.g. a parent meeting).
+ * ═══════════════════════════════════════════════════════════════
+ */
+
+export type TeamId = "10u" | "12u" | "14u" | "prospects" | "premier" | "all";
+export type EntryType = "practice" | "game" | "meeting";
+
+/** Weekly practices. They repeat every `weekday` (0 = Sun … 6 = Sat) from `from` to `to`. */
+export const weeklyPractices: {
+  team: TeamId;
+  weekday: number;
+  start: string;
+  end?: string;
+  location?: string;
+  from: string;
+  to: string;
+}[] = [
+  // { team: "premier", weekday: 2, start: "18:00", end: "20:00", location: "…", from: "2027-01-05", to: "2027-03-30" },
+];
+
+/** One-off games, meetings, or extra practices. */
+export const scheduleEntries: {
+  date: string;
+  type: EntryType;
+  team: TeamId;
+  title?: string;        // defaults to "Practice" / "vs {opponent}" / "Meeting"
+  opponent?: string;     // games
+  start?: string;
+  end?: string;
+  location?: string;
+}[] = [
+  // { date: "2027-01-12", type: "meeting", team: "all", title: "Parent Meeting", start: "19:00", location: "…" },
+  // { date: "2027-04-03", type: "game", team: "premier", opponent: "…", start: "13:00", location: "…" },
+];
+
+/** Dates with no practice (holidays, facility closures). Games/meetings on these dates still show. */
+export const noPracticeDates: { date: string; name: string; team?: TeamId }[] = [];
+
+// ─────────────────────────────────────────────────────────────
+
+export const TEAM_LABELS: Record<TeamId, string> = {
+  "10u": "10U",
+  "12u": "12U",
+  "14u": "14U",
+  prospects: "Prospects",
+  premier: "Premier",
+  all: "All Teams",
+};
+
+export const TEAM_FILTERS: TeamId[] = ["all", "10u", "12u", "14u", "prospects", "premier"];
+
+export const TYPE_LABELS: Record<EntryType, string> = { practice: "Practice", game: "Game", meeting: "Meeting" };
+
+export type CalendarEntry = {
+  date: string;
+  type: EntryType;
+  team: TeamId;
+  title: string;
+  start?: string;
+  end?: string;
+  location?: string;
+};
+
+const ORDER: Record<EntryType, number> = { game: 0, meeting: 1, practice: 2 };
+
+/** Everything on the given dates, optionally for one team ("all" entries always show). */
+export function entriesOn(dates: string[], team: TeamId = "all"): CalendarEntry[] {
+  const forTeam = (t: TeamId) => team === "all" || t === team || t === "all";
+  return dates
+    .flatMap((d) => {
+      const wd = weekdayOf(d);
+      const practices = weeklyPractices
+        .filter((p) => forTeam(p.team) && p.weekday === wd && d >= p.from && d <= p.to)
+        .filter((p) => !noPracticeDates.some((n) => n.date === d && (!n.team || n.team === p.team || n.team === "all")))
+        .map((p): CalendarEntry => ({ date: d, type: "practice", team: p.team, title: "Practice", start: p.start, end: p.end, location: p.location }));
+      const oneOffs = scheduleEntries
+        .filter((e) => e.date === d && forTeam(e.team))
+        .map((e): CalendarEntry => ({
+          date: d,
+          type: e.type,
+          team: e.team,
+          title: e.title ?? (e.type === "game" ? (e.opponent ? `vs ${e.opponent}` : "Game") : TYPE_LABELS[e.type]),
+          start: e.start,
+          end: e.end,
+          location: e.location,
+        }));
+      return [...oneOffs, ...practices];
+    })
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.start ?? "99").localeCompare(b.start ?? "99") || ORDER[a.type] - ORDER[b.type]);
+}
+
+export function noPracticeOn(dates: string[], team: TeamId = "all") {
+  return noPracticeDates.filter((n) => dates.includes(n.date) && (team === "all" || !n.team || n.team === team || n.team === "all"));
+}
+
+/** Earliest date on or after `from` that has anything scheduled (null if none). */
+export function nextEntryDate(from: string, team: TeamId = "all"): string | null {
+  const cursor = new Date(`${from}T12:00:00Z`);
+  for (let i = 0; i < 400; i++) {
+    const key = cursor.toISOString().slice(0, 10);
+    if (entriesOn([key], team).length) return key;
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  }
+  return null;
+}
+
+/** "6:00 PM" from "18:00". */
+export function clock(hhmm: string) {
+  const [h, m] = hhmm.split(":").map(Number);
+  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+}
+
+export function timeRange(e: { start?: string; end?: string }) {
+  if (!e.start) return null;
+  return e.end ? `${clock(e.start)}–${clock(e.end)}` : clock(e.start);
+}

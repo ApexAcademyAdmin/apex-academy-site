@@ -6,8 +6,8 @@ import Link from "next/link";
 import { ALL_TEAMS } from "@/lib/team-data";
 import { getGames } from "@/lib/game-store";
 import type { Game } from "@/lib/scoring-types";
-import { Badge, Button, Card, CardArrow, Container, Eyebrow, LiveDot, Section, SectionHeading, cn } from "@/components/ui";
-import { LIVE_ENABLED, activeTeamItems } from "@/lib/constants";
+import { Badge, Button, Card, Container, Eyebrow, LiveDot, Section, SectionHeading, cn } from "@/components/ui";
+import { LEAGUE_ENABLED, LIVE_ENABLED, activeTeamItems } from "@/lib/constants";
 
 const PATHWAY = [
   { label: "10U", tier: "Youth", href: "/teams/10u" },
@@ -16,28 +16,6 @@ const PATHWAY = [
   { label: "Prospects", tier: "Showcase", href: "/teams/prospects" },
   { label: "Premier", tier: "Flagship", href: "/teams/premier" },
   { label: "College", tier: "Next Level", href: "/alumni", dest: true },
-];
-
-const PROSPECT_EVENTS = [
-  {
-    tag: "Showcase",
-    title: "All-New England Prospect Games",
-    desc: "An invitational showcase pairing combine testing with live games in front of attending college coaches.",
-    href: "/league/showcase",
-  },
-  {
-    tag: "Combine",
-    title: "Rising Prospects Combine",
-    desc: "Professional-level testing and verified player profiles with guaranteed college coach attendance.",
-    href: "/events/rising-prospects",
-  },
-];
-
-const LEAGUE_POINTS = [
-  { t: "Town + Travel", d: "Bridging the gap" },
-  { t: "Weekday Games", d: "Weekends stay free" },
-  { t: "Development", d: "Meaningful reps" },
-  { t: "Awards", d: "Recognized annually" },
 ];
 
 const LIVE_FEATURES = ["Live Streaming", "Live Scoring", "Box Scores", "Player Stats"];
@@ -199,67 +177,7 @@ export default function Home() {
 
       </Section>
 
-      {/* ══════════ 3 · THE LEAGUE ══════════ */}
-      <Section divider>
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-stretch">
-          <div className="reveal lg:col-span-5 lg:py-2">
-            <Eyebrow className="mb-3">The League</Eyebrow>
-            <h2 className="text-h2 font-extrabold uppercase">
-              Bridging Town & <span className="accent-text">Travel</span>
-            </h2>
-            <p className="mt-6 text-body text-fg-muted">
-              The Apex Academy League brings town and travel baseball together — competitive weekday games that keep weekends free, real development, and season-long awards recognizing players, coaches, and teams.
-            </p>
-            <div className="mt-6">
-              <Button href="/league" variant="outline">Explore The League</Button>
-            </div>
-          </div>
-          <ul className="reveal grid list-none auto-rows-fr grid-cols-2 gap-3 lg:col-span-7">
-            {LEAGUE_POINTS.map((f) => (
-              <li key={f.t}>
-                <Card padding="sm" className="flex h-full flex-col border-l-2 border-l-apex md:p-6">
-                  <span aria-hidden className="slant mb-6 block h-1 w-8 bg-apex" />
-                  <span aria-hidden className="flex-1" />
-                  <h3 className="font-display text-body-sm font-extrabold uppercase text-fg sm:text-h4">{f.t}</h3>
-                  <p className="mt-1.5 text-body-sm text-fg-subtle">{f.d}</p>
-                </Card>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Section>
-
-      {/* ══════════ 4 · PROSPECT EVENTS ══════════ */}
-      <Section tone="surface" divider>
-        <div className="reveal">
-          <SectionHeading
-            align="split"
-            eyebrow="Prospect Events"
-            title="Built For"
-            accent="Exposure"
-            intro={<p>Recruiting events that put players in front of college coaches — with verified metrics and professional evaluations.</p>}
-            action={<Button href="/events" variant="outline">View Events</Button>}
-          />
-        </div>
-
-        <ul className="grid list-none grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
-          {PROSPECT_EVENTS.map((e) => (
-            <li key={e.title} className="reveal">
-              <Card href={e.href} className="flex h-full flex-col border-l-2 border-l-apex md:p-8">
-                <div className="flex items-start justify-between gap-4">
-                  <Badge>{e.tag}</Badge>
-                  <CardArrow />
-                </div>
-                <h3 className="mt-6 text-h3 font-extrabold uppercase text-fg transition-colors duration-(--dur-fast) group-hover:text-apex">{e.title}</h3>
-                <p className="mt-2.5 text-body-sm text-fg-subtle">{e.desc}</p>
-              </Card>
-            </li>
-          ))}
-        </ul>
-
-      </Section>
-
-      {/* ══════════ 5 · ALUMNI ══════════ */}
+      {/* ══════════ 3 · ALUMNI ══════════ */}
       <Section divider>
         <div className="reveal">
           <SectionHeading
@@ -290,7 +208,7 @@ export default function Home() {
 
       {LIVE_ENABLED && (
         <>
-      {/* ══════════ 6 · APEX LIVE ══════════ */}
+      {/* ══════════ APEX LIVE (hidden while LIVE_ENABLED is off) ══════════ */}
       <Section tone="glow" divider>
         <div className="grid gap-8 lg:grid-cols-12 lg:items-stretch">
           <div className="reveal lg:col-span-5 lg:py-2">
@@ -331,7 +249,7 @@ export default function Home() {
             </h2>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Button href="/join" size="lg">Join Apex</Button>
-              <Button href="/league/register" variant="outline" size="lg">Register A Team</Button>
+              {LEAGUE_ENABLED && <Button href="/league/register" variant="outline" size="lg">Register A Team</Button>}
             </div>
           </div>
         </Container>

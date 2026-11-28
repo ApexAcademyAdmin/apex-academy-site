@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cn } from "@/components/ui";
-import { TEAM_FILTERS, TEAM_LABELS, TYPE_LABELS, timeRange, type CalendarEntry, type EntryType, type TeamId } from "@/lib/schedule";
+import { TEAM_LABELS, TYPE_LABELS, timeRange, type CalendarEntry, type EntryType, type TeamId } from "@/lib/schedule";
 import { longDay, monthGrid, monthLabel, shiftMonth } from "@/lib/time";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -73,34 +73,8 @@ export function ApexCalendar({
         </nav>
       </div>
 
-      {/* Team filter + legend */}
-      <div className="mt-6 flex flex-col gap-4 border-y border-line py-4 md:flex-row md:items-center md:justify-between">
-        <nav aria-label="Filter by team" className="-mx-1 flex flex-wrap gap-1">
-          {TEAM_FILTERS.map((t) => {
-            const active = t === team;
-            return (
-              <Link
-                key={t}
-                href={href(month, t)}
-                scroll={false}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "group relative isolate flex min-h-10 items-center px-4 font-display text-label font-bold uppercase no-underline transition-colors duration-(--dur-fast) ease-apex focus-visible:outline-none",
-                  active ? "text-ink" : "text-fg-subtle hover:text-fg",
-                )}
-              >
-                <span
-                  aria-hidden
-                  className={cn(
-                    "slant absolute inset-y-0 inset-x-1 -z-10 rounded-apex transition-colors duration-(--dur-base) ease-apex group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-apex",
-                    active ? "bg-apex" : "group-hover:bg-white/[0.05]",
-                  )}
-                />
-                {TEAM_LABELS[t]}
-              </Link>
-            );
-          })}
-        </nav>
+      {/* Legend */}
+      <div className="mt-6 flex justify-end border-y border-line py-4">
         <ul aria-label="Legend" className="flex list-none flex-wrap gap-x-5 gap-y-2">
           {(["game", "practice", "meeting"] as EntryType[]).map((t) => (
             <li key={t} className="flex items-center gap-2 font-display text-micro font-bold uppercase text-fg-subtle">

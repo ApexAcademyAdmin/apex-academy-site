@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { PageHero, Section } from "@/components/ui";
 import { ApexCalendar } from "@/components/schedule/ApexCalendar";
-import { TEAM_FILTERS, entriesOn, nextEntryDate, noPracticeOn, type TeamId } from "@/lib/schedule";
+import { entriesOn, nextEntryDate, noPracticeOn, type TeamId } from "@/lib/schedule";
 import { dateKey, isValidMonth, monthGrid } from "@/lib/time";
 
 export const metadata: Metadata = {
@@ -31,8 +31,7 @@ async function Calendar({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
   const today = dateKey(new Date());
 
-  const teamParam = typeof sp.team === "string" ? sp.team : "all";
-  const team: TeamId = (TEAM_FILTERS as string[]).includes(teamParam) ? (teamParam as TeamId) : "all";
+  const team: TeamId = "all";
 
   const monthParam = typeof sp.month === "string" ? sp.month : undefined;
   // Open on the month of the next scheduled entry, so the calendar never opens empty when something is coming up.

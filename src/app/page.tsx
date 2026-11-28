@@ -7,7 +7,7 @@ import { ALL_TEAMS } from "@/lib/team-data";
 import { getGames } from "@/lib/game-store";
 import type { Game } from "@/lib/scoring-types";
 import { Badge, Button, Card, CardArrow, Container, Eyebrow, LiveDot, Section, SectionHeading, cn } from "@/components/ui";
-import { LIVE_ENABLED } from "@/lib/constants";
+import { LIVE_ENABLED, activeTeamItems } from "@/lib/constants";
 
 const PATHWAY = [
   { label: "10U", tier: "Youth", href: "/teams/10u" },
@@ -142,8 +142,8 @@ export default function Home() {
         </div>
 
         {/* Desktop: slanted steps that climb toward College */}
-        <ol className="reveal hidden list-none grid-cols-6 gap-3 px-1 md:grid">
-          {PATHWAY.map((stage, i) => (
+        <ol className="reveal hidden list-none gap-3 px-1 md:grid" style={{ gridTemplateColumns: `repeat(${activeTeamItems(PATHWAY).length}, minmax(0, 1fr))` }}>
+          {activeTeamItems(PATHWAY).map((stage, i) => (
             <li key={stage.label}>
               <Link
                 href={stage.href}
@@ -160,7 +160,7 @@ export default function Home() {
                   )}
                 />
                 {/* climb bar */}
-                <span aria-hidden className="slant absolute left-5 top-4 h-1 bg-apex/70 transition-[width] duration-(--dur-slow) ease-apex" style={{ width: `${18 + i * 8}%` }} />
+                <span aria-hidden className="slant absolute left-5 top-4 h-1 bg-apex/70 transition-[width] duration-(--dur-slow) ease-apex" style={{ width: `${18 + (i / Math.max(1, activeTeamItems(PATHWAY).length - 1)) * 40}%` }} />
                 <span
                   className={cn(
                     "font-display text-h3 font-bold leading-none transition-colors duration-(--dur-fast)",
@@ -178,7 +178,7 @@ export default function Home() {
         {/* Mobile: a vertical track */}
         <ol className="reveal relative list-none md:hidden">
           <span aria-hidden className="absolute bottom-7 left-[7px] top-7 w-px bg-gradient-to-b from-line-strong to-apex" />
-          {PATHWAY.map((stage) => (
+          {activeTeamItems(PATHWAY).map((stage) => (
             <li key={stage.label}>
               <Link href={stage.href} className="group flex min-h-14 items-center gap-5 no-underline">
                 <span

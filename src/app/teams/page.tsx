@@ -1,6 +1,7 @@
 import { Section } from "@/components/Section";
 import { Button } from "@/components/Button";
 import { FadeIn } from "@/components/FadeIn";
+import { activeTeamItems, isTeamActive } from "@/lib/constants";
 
 /* ── Section lead: accent-dash eyebrow + heading (+ optional sub) ── */
 function Lead({ eyebrow, title, accent, sub, center }: { eyebrow: string; title: string; accent?: string; sub?: string; center?: boolean }) {
@@ -73,13 +74,13 @@ export default function TeamsPage() {
         </FadeIn>
         <FadeIn delay={0.1}>
           <div className="flex flex-col md:flex-row items-stretch gap-2 mt-8">
-            {PATHWAY.map((step, i) => (
+            {activeTeamItems(PATHWAY).map((step, i, steps) => (
               <div key={step.label} className="flex flex-col md:flex-row items-center md:flex-1 gap-2">
                 <a href={step.href} className={`w-full md:flex-1 border py-5 px-3 text-center no-underline transition-all group ${step.dest ? "border-[#17FC13]/30 bg-[#17FC13]/[0.04] hover:border-[#17FC13]/50" : "border-[#171717] bg-radial hover:border-[#17FC13]/30"}`}>
                   <div className={`text-lg md:text-xl font-bold leading-none transition-colors ${step.dest ? "text-[#17FC13]" : "text-white group-hover:text-[#17FC13]"}`}>{step.label}</div>
                   <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/50 mt-1.5">{step.sub}</div>
                 </a>
-                {i < PATHWAY.length - 1 && (
+                {i < steps.length - 1 && (
                   <span aria-hidden className="text-white/25 text-sm rotate-90 md:rotate-0 shrink-0">&rarr;</span>
                 )}
               </div>
@@ -94,7 +95,7 @@ export default function TeamsPage() {
           <Lead eyebrow="The Roster" title="Our" accent="Programs" sub="One standard across every age group. Select a team to view its roster, coaches, and schedule." />
         </FadeIn>
         <div className="space-y-3 mt-8">
-          {TEAMS.map((t, i) => (
+          {TEAMS.filter((t) => isTeamActive(t.id)).map((t, i) => (
             <FadeIn key={t.id} delay={(i % 3) * 0.05}>
               <a href={`/teams/${t.id}`} className="group block border border-[#171717] bg-black p-6 hover:border-[#17FC13]/25 transition-all no-underline">
                 <div className="flex items-center gap-5">

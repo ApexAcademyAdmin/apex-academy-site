@@ -6,6 +6,11 @@ export const LIVE_ENABLED = false;
 // Off for now; league pages still work by URL. Flip to true to restore.
 export const LEAGUE_ENABLED = false;
 
+// Apex teams shown on the site. Add "14u", "12u", "10u" back as the program expands.
+export const ACTIVE_TEAMS: string[] = ["prospects", "premier"];
+export const isTeamActive = (id: string) => ACTIVE_TEAMS.includes(id);
+const teamHrefActive = (href: string) => !href.startsWith("/teams/") || isTeamActive(href.split("/")[2]);
+
 export type NavLink = {
   title: string;
   href: string;
@@ -50,7 +55,12 @@ const ALL_NAV_LINKS: NavLink[] = [
 
 export const NAV_LINKS: NavLink[] = ALL_NAV_LINKS.filter(
   (n) => (LIVE_ENABLED || !n.live) && (LEAGUE_ENABLED || n.href !== "/league"),
-);
+).map((n) => (n.children ? { ...n, children: n.children.filter((c) => teamHrefActive(c.href)) } : n));
+
+/** Keep only pathway/list items that point at an active team (non-team links always stay). */
+export function activeTeamItems<T extends { href: string }>(items: T[]): T[] {
+  return items.filter((i) => teamHrefActive(i.href));
+}
 
 export const CONTACT = {
   email: "admin@apexacademy.gg",

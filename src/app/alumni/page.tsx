@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import { CONTACT } from "@/lib/constants";
-import { Button, Card, Container, EmptyState, Eyebrow, PageHero, Section, SectionHeading, cn } from "@/components/ui";
+import { Button, Card, Container, EmptyState, Eyebrow, PageHero, Section, cn } from "@/components/ui";
 
 type Level = "Professional" | "College" | "Committed";
 type Alum = {
@@ -131,7 +131,7 @@ export default function AlumniPage() {
 
   const featured = ALUMNI.find((a) => a.level === "Professional")!;
 
-  // Commitment wall — unique schools/programs with player counts
+  // Unique schools/programs (hero logo grid), most players first
   const wall = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const a of ALUMNI) if (a.school) counts[a.school] = (counts[a.school] || 0) + 1;
@@ -229,34 +229,6 @@ export default function AlumniPage() {
           ))}
         </ul>
         {grid.length === 0 && <EmptyState compact>No alumni in this category yet.</EmptyState>}
-      </Section>
-
-      {/* ══════════ COLLEGE COMMITMENT WALL ══════════ */}
-      <Section tone="glow" divider>
-        <div className="reveal">
-          <SectionHeading
-            align="split"
-            eyebrow="Commitment Wall"
-            title="Programs"
-            accent="Represented"
-            intro={<p>Apex athletes have advanced to programs across NCAA, NJCAA, and professional baseball.</p>}
-          />
-        </div>
-        <ul className="grid list-none grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
-          {wall.map(([school, count]) => (
-            <li key={school} className="reveal">
-              <Card padding="sm" className="flex h-full items-center gap-4 border-l-2 border-l-apex">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-apex border border-line bg-ink">
-                  <LogoTile school={school} size="md" />
-                </span>
-                <div className="min-w-0">
-                  <div className="font-display text-label font-extrabold uppercase leading-tight text-fg">{school}</div>
-                  <div className="mt-1 text-body-sm text-fg-subtle">{count} {count > 1 ? "players" : "player"}</div>
-                </div>
-              </Card>
-            </li>
-          ))}
-        </ul>
       </Section>
 
       {/* ══════════ CTA ══════════ */}

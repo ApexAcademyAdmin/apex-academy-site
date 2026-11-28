@@ -93,20 +93,7 @@ export const ALL_TEAMS: Record<string, TeamData> = {
   "premier": {
     id: "premier", age: "Premier", name: "Apex Premier", tagline: "The Flagship", record: "0-0", ranking: "—",
     description: "Our flagship program. College-ready athletes competing in top national tournaments and showcase events. Direct recruiting exposure and professional-level development. The Premier program represents the peak of the Apex Academy development pathway.",
-    roster: [
-      { number: "4", name: "Joel Rojas", pos: "—", year: "2026", bats: "—", throws: "—", ht: "—", wt: "—", hometown: "—" },
-      { number: "9", name: "Devin Milonopoulos", pos: "—", year: "2028", bats: "—", throws: "—", ht: "—", wt: "—", hometown: "—" },
-      { number: "11", name: "Shawn Fusco", pos: "—", year: "2027", bats: "—", throws: "—", ht: "—", wt: "—", hometown: "—" },
-      { number: "12", name: "Conor Brown", pos: "—", year: "2027", bats: "—", throws: "—", ht: "—", wt: "—", hometown: "—" },
-      { number: "13", name: "Oliver Song", pos: "—", year: "2028", bats: "—", throws: "—", ht: "—", wt: "—", hometown: "—" },
-      { number: "15", name: "Donovan O'Brien", pos: "—", year: "2028", bats: "—", throws: "—", ht: "—", wt: "—", hometown: "—" },
-      { number: "16", name: "Preston Ardolino", pos: "—", year: "2027", bats: "—", throws: "—", ht: "—", wt: "—", hometown: "—" },
-      { number: "20", name: "Henry Kelsey", pos: "—", year: "2028", bats: "—", throws: "—", ht: "—", wt: "—", hometown: "—" },
-      { number: "22", name: "Campbell Callahan", pos: "—", year: "2028", bats: "—", throws: "—", ht: "—", wt: "—", hometown: "—" },
-      { number: "24", name: "Josh Silber", pos: "—", year: "2028", bats: "—", throws: "—", ht: "—", wt: "—", hometown: "—" },
-      { number: "28", name: "Hugh Speer", pos: "—", year: "2028", bats: "—", throws: "—", ht: "—", wt: "—", hometown: "—" },
-      { number: "34", name: "Kayleb McCormick", pos: "—", year: "2027", bats: "—", throws: "—", ht: "—", wt: "—", hometown: "—" },
-    ],
+    roster: [], // New roster coming — previous list is in git history (before this commit).
     coaches: [
       { name: "Gary Meskell", role: "Head Coach", bio: "" },
       { name: "Brandon McMahon", role: "Assistant Coach", bio: "" },
@@ -118,19 +105,7 @@ export const ALL_TEAMS: Record<string, TeamData> = {
   "prospects": {
     id: "prospects", age: "Prospects", name: "Apex Prospects", tagline: "Next Up", record: "0-0", ranking: "—",
     description: "High-level competition and recruiting preparation. Building the bridge between development and showcase-level play.",
-    roster: [
-      { number: "1", name: "Nick Young", pos: "—", year: "2029", bats: "—", throws: "—", ht: "—", wt: "—", hometown: "—" },
-      { number: "2", name: "Rafi Crane", pos: "—", year: "2029", bats: "—", throws: "—", ht: "—", wt: "—", hometown: "—" },
-      { number: "3", name: "Van Easter", pos: "—", year: "2028", bats: "—", throws: "—", ht: "—", wt: "—", hometown: "—" },
-      { number: "5", name: "Jack Alexandrov", pos: "—", year: "2029", bats: "—", throws: "—", ht: "—", wt: "—", hometown: "—" },
-      { number: "6", name: "Colin Picardo", pos: "—", year: "2030", bats: "—", throws: "—", ht: "—", wt: "—", hometown: "—" },
-      { number: "7", name: "Linus Henke", pos: "—", year: "2029", bats: "—", throws: "—", ht: "—", wt: "—", hometown: "—" },
-      { number: "8", name: "Noah Sterman", pos: "—", year: "2030", bats: "—", throws: "—", ht: "—", wt: "—", hometown: "—" },
-      { number: "14", name: "Luke Wood", pos: "—", year: "2029", bats: "—", throws: "—", ht: "—", wt: "—", hometown: "—" },
-      { number: "17", name: "Asa Brown", pos: "—", year: "2029", bats: "—", throws: "—", ht: "—", wt: "—", hometown: "—" },
-      { number: "23", name: "Justin Beerbohm", pos: "—", year: "2029", bats: "—", throws: "—", ht: "—", wt: "—", hometown: "—" },
-      { number: "30", name: "Bobby Wolfe", pos: "—", year: "2028", bats: "—", throws: "—", ht: "—", wt: "—", hometown: "—" },
-    ],
+    roster: [], // New roster coming — previous list is in git history (before this commit).
     coaches: [
       { name: "Gary Meskell", role: "Head Coach", bio: "" },
       { name: "Brandon McMahon", role: "Assistant Coach", bio: "" },

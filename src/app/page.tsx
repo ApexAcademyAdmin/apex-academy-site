@@ -7,6 +7,7 @@ import { ALL_TEAMS } from "@/lib/team-data";
 import { getGames } from "@/lib/game-store";
 import type { Game } from "@/lib/scoring-types";
 import { Badge, Button, Card, CardArrow, Container, Eyebrow, LiveDot, Section, SectionHeading, cn } from "@/components/ui";
+import { LIVE_ENABLED } from "@/lib/constants";
 
 const PATHWAY = [
   { label: "10U", tier: "Youth", href: "/teams/10u" },
@@ -89,7 +90,7 @@ export default function Home() {
       </section>
 
       {/* ══════════ LIVE BANNER (conditional) ══════════ */}
-      {liveGames.length > 0 && (
+      {LIVE_ENABLED && liveGames.length > 0 && (
         <div className="border-y border-apex/25 bg-apex/[0.04]">
           <Container className="divide-y divide-line py-1">
             {liveGames.map((g) => (
@@ -287,6 +288,8 @@ export default function Home() {
 
       </Section>
 
+      {LIVE_ENABLED && (
+        <>
       {/* ══════════ 6 · APEX LIVE ══════════ */}
       <Section tone="glow" divider>
         <div className="grid gap-8 lg:grid-cols-12 lg:items-stretch">
@@ -314,6 +317,8 @@ export default function Home() {
           </ul>
         </div>
       </Section>
+        </>
+      )}
 
       {/* ══════════ FINAL CTA ══════════ */}
       <section className="relative overflow-hidden border-t border-line">

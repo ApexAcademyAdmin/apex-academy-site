@@ -11,6 +11,7 @@ import { resultLabel } from "@/lib/scoring-utils";
 import { Linescore } from "@/components/scoring/Linescore";
 import { BattingBoxScore, PitchingBoxScore } from "@/components/scoring/BoxScore";
 import { StreamPlayer, StreamSetupModal } from "@/components/scoring/StreamPlayer";
+import { LIVE_ENABLED } from "@/lib/constants";
 import { Button } from "@/components/Button";
 
 export default function GameViewPage() {
@@ -126,7 +127,7 @@ export default function GameViewPage() {
               {t.label}
             </button>
           ))}
-          {isLive && isCoach && (
+          {LIVE_ENABLED && isLive && isCoach && (
             <div className="ml-auto flex items-center gap-2">
               <button onClick={() => setShowStreamSetup(true)} className="px-3 py-1.5 text-[9px] font-bold uppercase tracking-wider border border-[#171717] text-white/65 cursor-pointer bg-transparent hover:text-white/90">
                 {game.streamUrl ? "Edit Stream" : "Add Stream"}
@@ -138,7 +139,7 @@ export default function GameViewPage() {
       </div>
 
       {/* ══════ STREAM ══════ */}
-      {game.streamUrl && (tab === "game") && (
+      {LIVE_ENABLED && game.streamUrl && (tab === "game") && (
         <div className="max-w-[1120px] mx-auto px-4 pt-4">
           <StreamPlayer
             streamUrl={game.streamUrl}

@@ -1,5 +1,6 @@
 "use client";
 
+import { LIVE_ENABLED } from "@/lib/constants";
 import { useState } from "react";
 import { Section } from "@/components/Section";
 import { Button } from "@/components/Button";
@@ -165,7 +166,7 @@ function ScheduleRow({ event }: { event: ScheduleEvent }) {
             <p className="text-[12px] text-white/70 leading-relaxed mb-2">{event.detail.description}</p>
             {event.detail.items && (
               <div className="flex flex-wrap gap-1.5 mb-2">
-                {event.detail.items.map(item => (
+                {event.detail.items.filter(item => LIVE_ENABLED || item !== "Apex Live Broadcast").map(item => (
                   <span key={item} className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.06] text-white/90">{item}</span>
                 ))}
               </div>
@@ -402,7 +403,7 @@ function FAQ() {
           <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#17FC13]/50 mb-3">Questions</div>
           <h2 className="text-2xl md:text-3xl uppercase font-bold mb-6">FAQ</h2>
 
-          {faqs.map((f, i) => (
+          {faqs.filter((f) => LIVE_ENABLED || !f.a.includes("Apex Live")).map((f, i) => (
             <div key={i} className="border-b border-white/[0.04]">
               <button onClick={() => setOpen(open === i ? null : i)} className="w-full flex items-center justify-between py-3.5 text-left group">
                 <span className="text-[13px] font-bold text-white/80 group-hover:text-[#17FC13] transition-colors pr-4">{f.q}</span>

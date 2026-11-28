@@ -1,3 +1,7 @@
+// Apex Live (streaming, live scores, /live page). Off for now — flip to true to restore
+// the nav link, home section, /live page, live banners and Apex Live copy everywhere.
+export const LIVE_ENABLED = false;
+
 export type NavLink = {
   title: string;
   href: string;
@@ -5,7 +9,7 @@ export type NavLink = {
   children?: { title: string; href: string }[];
 };
 
-export const NAV_LINKS: NavLink[] = [
+const ALL_NAV_LINKS: NavLink[] = [
   { title: "Home", href: "/" },
   { title: "About", href: "/about" },
   {
@@ -38,6 +42,8 @@ export const NAV_LINKS: NavLink[] = [
   { title: "Store", href: "/shop" },
   { title: "Apex Live", href: "/live", live: true },
 ];
+
+export const NAV_LINKS: NavLink[] = ALL_NAV_LINKS.filter((n) => LIVE_ENABLED || !n.live);
 
 export const CONTACT = {
   email: "admin@apexacademy.gg",

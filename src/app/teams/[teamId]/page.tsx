@@ -1,5 +1,6 @@
 "use client";
 
+import { LIVE_ENABLED } from "@/lib/constants";
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { ALL_TEAMS } from "@/lib/team-data";
@@ -50,7 +51,7 @@ export default function TeamPage() {
   return (
     <>
       {/* ══════ LIVE BANNER ══════ */}
-      {liveGames.length > 0 && (
+      {LIVE_ENABLED && liveGames.length > 0 && (
         <div className="border-y border-[#17FC13]/20 bg-[#17FC13]/[0.02]">
           <div className="max-w-[1120px] mx-auto px-6 py-3">
             {liveGames.map((g) => (

@@ -1,5 +1,6 @@
 "use client";
 
+import { LIVE_ENABLED } from "@/lib/constants";
 import { useState } from "react";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
@@ -83,7 +84,9 @@ export default function SignUpPage() {
             Join The <span className="accent-text">Movement</span>
           </h1>
           <p className="text-[14px] text-white/70 leading-[1.7]">
-            Create your account to access Apex Live, team pages, player profiles, and the full Apex Academy ecosystem.
+            {LIVE_ENABLED
+              ? "Create your account to access Apex Live, team pages, player profiles, and the full Apex Academy ecosystem."
+              : "Create your account to access team pages, player profiles, and the full Apex Academy ecosystem."}
           </p>
           <div className="w-12 h-[2px] bg-[#17FC13]/30 mt-8" />
         </div>

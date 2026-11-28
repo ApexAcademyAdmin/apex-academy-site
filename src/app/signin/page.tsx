@@ -1,5 +1,6 @@
 "use client";
 
+import { LIVE_ENABLED } from "@/lib/constants";
 import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -73,7 +74,9 @@ export default function SignInPage() {
             Enter The <span className="accent-text">Standard</span>
           </h1>
           <p className="text-[14px] text-white/70 leading-[1.7]">
-            Access Apex Live, team pages, player profiles, stats, streaming, and the full Apex Academy ecosystem.
+            {LIVE_ENABLED
+              ? "Access Apex Live, team pages, player profiles, stats, streaming, and the full Apex Academy ecosystem."
+              : "Access team pages, player profiles, stats, and the full Apex Academy ecosystem."}
           </p>
           <div className="w-12 h-[2px] bg-[#17FC13]/30 mt-8" />
         </div>

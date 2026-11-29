@@ -1,15 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ALUMNI } from "@/lib/alumni-data";
 import { Backdrop } from "@/components/ui/Backdrop";
 import { Eyebrow } from "@/components/ui/SectionHeading";
 import { cn } from "@/components/ui/cn";
-
-/* Real alumni headshots, shown as a leaning strip under the headline. */
-const STRIP = ["oliveira-christian", "clark-kevin", "salerno-max", "flaherty-cameron"]
-  .map((slug) => ALUMNI.find((a) => a.slug === slug))
-  .filter((a): a is NonNullable<typeof a> => !!a?.photo);
 
 /** Sign In / Create Account switch: two slanted tabs joined as one control. */
 function AuthSwitch({ mode }: { mode: "signin" | "signup" }) {
@@ -77,18 +70,6 @@ export function AuthLayout({
             {title} <span className="accent-text">{accent}</span>
           </h1>
           <p className="mt-6 max-w-[46ch] text-body-lg text-fg-muted">{intro}</p>
-
-          {/* Alumni strip */}
-          <ul aria-label="Apex Academy alumni" className="mt-12 hidden max-w-[34rem] list-none grid-cols-4 gap-3 lg:grid">
-            {STRIP.map((a, i) => (
-              <li key={a.slug} className={cn(i % 2 === 1 && "translate-y-5")}>
-                <div className={cn("slant relative aspect-[4/5] overflow-hidden rounded-apex border bg-ink", i === 0 ? "border-apex/60 shadow-[0_0_0_1px_rgb(23_252_19/0.2),0_20px_50px_-20px_rgb(23_252_19/0.35)]" : "border-line-strong/60 opacity-70")}>
-                  <Image src={a.photo!} alt={a.name} fill sizes="9rem" className="unslant scale-[1.14] object-cover object-top" />
-                  <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/80 to-transparent" />
-                </div>
-              </li>
-            ))}
-          </ul>
         </div>
 
         {/* Form card */}

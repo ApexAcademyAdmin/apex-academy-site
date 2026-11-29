@@ -53,6 +53,8 @@ export function HighlightVideo({ url, children }: { url: string; children?: Reac
     </span>
   );
 
+  // A YouTube/Vimeo address that isn't a specific video: show nothing rather than a dead button.
+  if (source.kind === "link" && /(^|\.)(youtube\.com|youtu\.be|vimeo\.com)$/.test(new URL(source.src).hostname.replace(/^www\.|^m\./, ""))) return null;
   // Links we can't embed (Hudl, Google Drive, etc.) open in a new tab.
   if (source.kind === "link") {
     return (
@@ -90,23 +92,41 @@ export function HighlightVideo({ url, children }: { url: string; children?: Reac
   );
 }
 
-/** Live preview under the Highlight Video field while editing (no autoplay). */
+/** Live preview under the Highlight Video field while editing (no autoplay). Always visible. */
 export function VideoPreview({ url }: { url: string }) {
-  const source = url.trim() ? videoSource(url) : null;
-  if (!url.trim()) return null;
-  if (!source) return <p className="mt-2 text-body-sm text-red-300">That doesn&apos;t look like a valid link.</p>;
-  if (source.kind === "link") {
-    return <p className="mt-2 text-body-sm text-fg-muted">This link can&apos;t play on your profile; it will open in a new tab. YouTube or Vimeo links play right on the page.</p>;
-  }
-  const src = source.src.replace("autoplay=1", "autoplay=0");
+  const raw = url.trim();
+  const source = raw ? videoSource(raw) : null;
+  const host = (() => {
+    try { return new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`).hostname.replace(/^www\.|^m\./, ""); } catch { return ""; }
+  })();
+  // A YouTube/Vimeo address that isn't a specific video (e.g. the homepage or a channel)
+  const notAVideo = source?.kind === "link" && /(^|\.)(youtube\.com|youtu\.be|vimeo\.com)$/.test(host);
+
+  let message: React.ReactNode = null;
+  if (!raw) message = <>Paste a YouTube or Vimeo link above and your video will appear here.</>;
+  else if (!source) message = <span className="text-red-300">That doesn&apos;t look like a valid link. Copy the full address of your video.</span>;
+  else if (notAVideo) message = <span className="text-amber-300">That&apos;s not a specific video. Open your highlight video, then copy its link (it looks like youtube.com/watch?v=… or youtu.be/…).</span>;
+  else if (source.kind === "link") message = <>This link can&apos;t play on your profile, so it will open in a new tab. YouTube or Vimeo links play right on the page.</>;
+
+  const playable = source && source.kind !== "link";
+  const src = playable ? source.src.replace("autoplay=1", "autoplay=0") : "";
   return (
     <div className="mt-3 max-w-xl">
-      <p className="mb-2 font-display text-micro font-bold uppercase tracking-eyebrow text-apex">Preview · this is the video coaches will see on your profile</p>
+      <p className="mb-2 font-display text-micro font-bold uppercase tracking-eyebrow text-apex">Preview · the video coaches will see on your profile</p>
       <div className="relative aspect-video overflow-hidden rounded-apex border border-line-strong bg-ink">
-        {source.kind === "iframe" ? (
-          <iframe key={src} src={src} title="Highlight video preview" className="absolute inset-0 size-full" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+        {playable ? (
+          source.kind === "iframe" ? (
+            <iframe key={src} src={src} title="Highlight video preview" className="absolute inset-0 size-full" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+          ) : (
+            <video key={src} src={src} controls playsInline preload="metadata" className="absolute inset-0 size-full object-contain" />
+          )
         ) : (
-          <video key={src} src={src} controls playsInline preload="metadata" className="absolute inset-0 size-full object-contain" />
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[radial-gradient(ellipse_at_50%_40%,var(--color-raised),var(--color-ink)_75%)] px-6 text-center">
+            <span className="flex size-14 items-center justify-center rounded-full border border-line-strong text-fg-subtle">
+              <svg aria-hidden viewBox="0 0 20 20" fill="currentColor" className="ml-0.5 size-6"><path d="M6 4l10 6-10 6V4z" /></svg>
+            </span>
+            <p className="max-w-[42ch] text-body-sm text-fg-muted">{message}</p>
+          </div>
         )}
       </div>
     </div>

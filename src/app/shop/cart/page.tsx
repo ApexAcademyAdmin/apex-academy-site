@@ -34,7 +34,7 @@ export default function CartPage() {
                   <li key={key} className="flex gap-4 p-4 md:gap-5 md:p-5">
                     <div className="relative size-20 shrink-0 overflow-hidden rounded-apex border border-line bg-product md:size-24">
                       {item.image ? (
-                        <Image src={item.image} alt={item.name} width={96} height={96} className="absolute inset-[8%] size-[84%] object-contain" />
+                        <Image src={item.image} alt={item.name} width={96} height={96} className="absolute inset-0 size-full object-contain" />
                       ) : (
                         <div className="absolute inset-0 flex items-center justify-center">
                           <Image src="/logos/a-mark-sm.png" alt="" width={40} height={40} className="object-contain opacity-20" />

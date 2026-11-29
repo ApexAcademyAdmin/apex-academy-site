@@ -176,7 +176,7 @@
 
 /* Product spotlight — light enough to show black cutouts, dark enough for white ones */
 @utility bg-product {
-  background-image: radial-gradient(ellipse at center 44%, #3b3b3b 0%, #0b0b0b 62%);
+  background-image: radial-gradient(ellipse 75% 70% at 50% 42%, #444 0%, #1a1a1a 55%, #0b0b0b 100%);
 }
 
 /* Display type (Exo 2) — headlines, section titles, names, nav, CTAs */

@@ -104,7 +104,7 @@ export default function ShopPage() {
               <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-10 h-0.5 origin-left scale-x-0 bg-apex transition-transform duration-(--dur-slow) ease-apex group-hover:scale-x-100 group-focus-within:scale-x-100" />
               <div className="relative aspect-square overflow-hidden border-b border-line bg-product">
                 {product.image ? (
-                  <div className="absolute inset-[8%]">
+                  <div className="absolute inset-0">
                     <Image src={product.image} alt={product.name} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" className="object-contain transition-transform duration-(--dur-slow) ease-apex group-hover:scale-105" />
                   </div>
                 ) : (
@@ -147,7 +147,7 @@ export default function ShopPage() {
 
             <div className="relative aspect-[4/3] border-b border-line bg-product md:aspect-auto md:min-h-[32rem] md:border-b-0 md:border-r">
               {selected.image ? (
-                <div className="absolute inset-[8%]">
+                <div className="absolute inset-0">
                   <Image src={selected.image} alt={selected.name} fill sizes="(max-width: 768px) 100vw, 448px" className="object-contain" />
                 </div>
               ) : (

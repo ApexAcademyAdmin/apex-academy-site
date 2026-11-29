@@ -68,15 +68,23 @@ export function Navbar() {
     <>
       <header
         className={cn(
-          "fixed inset-x-0 top-0 z-50 flex h-(--spacing-nav) items-center border-b transition-[background-color,border-color,backdrop-filter] duration-(--dur-base) ease-apex",
-          solid ? "border-line/80 bg-ink/85 backdrop-blur-md" : "border-transparent bg-transparent",
+          "fixed inset-x-0 top-0 z-50 flex h-(--spacing-nav) items-center transition-[background-color] duration-(--dur-base) ease-apex",
+          solid ? "bg-gradient-to-b from-ink via-ink/80 to-transparent" : "bg-transparent",
         )}
       >
-        <span aria-hidden className={cn("absolute bottom-[-1px] left-0 h-0.5 w-24 bg-apex transition-opacity duration-(--dur-base) md:w-40", solid ? "opacity-100" : "opacity-0")} />
-        <div className="container-page flex items-center justify-between gap-6">
+        <div className="container-page">
+          {/* One rail: logo + menu + actions, presented as a single piece */}
+          <div
+            className={cn(
+              "relative flex h-14 items-center justify-between gap-4 rounded-apex border pl-3 pr-1.5 backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-(--dur-base) ease-apex lg:h-16 lg:pl-4 lg:pr-2",
+              solid ? "border-line-strong/70 bg-surface/90 shadow-panel" : "border-line-strong/50 bg-surface/60",
+            )}
+          >
+          <span aria-hidden className="pointer-events-none absolute -bottom-px left-3 h-0.5 w-20 bg-apex lg:left-4 lg:w-28" />
           {/* Logo */}
-          <Link href="/" className="-m-1 shrink-0 p-1 no-underline" aria-label="Apex Academy home">
-            <Image src="/logos/decal-nav.png" alt="Apex Academy" width={316} height={156} className={cn("w-auto object-contain transition-[height] duration-(--dur-base) ease-apex", scrolled ? "h-12 lg:h-14" : "h-12 md:h-14 lg:h-16")} priority />
+          <Link href="/" className="flex shrink-0 items-center gap-4 no-underline" aria-label="Apex Academy home">
+            <Image src="/logos/decal-nav.png" alt="Apex Academy" width={316} height={156} className="h-11 w-auto object-contain lg:h-[3.25rem]" priority />
+            <span aria-hidden className="slant hidden h-8 w-px bg-line-strong lg:block" />
           </Link>
 
           {/* Desktop nav */}
@@ -127,7 +135,7 @@ export function Navbar() {
                     {n.children && (
                       <div
                         className={cn(
-                          "absolute left-1/2 top-full -translate-x-1/2 pt-2 transition-[opacity,transform,visibility] duration-(--dur-base) ease-apex",
+                          "absolute left-1/2 top-full -translate-x-1/2 pt-4 transition-[opacity,transform,visibility] duration-(--dur-base) ease-apex",
                           showMenu ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1 opacity-0",
                           "group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100",
                         )}
@@ -158,7 +166,7 @@ export function Navbar() {
               })}
 
               {/* Divider — groups the account actions */}
-              <li aria-hidden className="mx-3 h-6 w-px bg-line-strong" />
+              <li aria-hidden className="slant mx-2 h-8 w-px bg-line-strong" />
 
               {/* Secondary action */}
               <li>
@@ -171,7 +179,7 @@ export function Navbar() {
               </li>
 
               {/* Primary CTA */}
-              <li className="ml-2">
+              <li className="ml-1">
                 <Button href="/join">Join Apex</Button>
               </li>
             </ul>
@@ -180,7 +188,7 @@ export function Navbar() {
           {/* Mobile toggle */}
           <button
             onClick={() => setOpen(!open)}
-            className="relative -mr-2 flex size-12 cursor-pointer items-center justify-center border-none bg-transparent text-fg lg:hidden"
+            className="relative flex size-11 cursor-pointer items-center justify-center border-none bg-transparent text-fg lg:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -189,6 +197,7 @@ export function Navbar() {
             <span className={cn("absolute h-0.5 bg-current transition-[opacity,width] duration-(--dur-base) ease-apex", open ? "w-0 opacity-0" : "w-6 opacity-100 translate-x-0")} />
             <span className={cn("absolute h-0.5 w-6 bg-current transition-transform duration-(--dur-base) ease-apex", open ? "-rotate-45" : "translate-y-[7px]")} />
           </button>
+          </div>
         </div>
       </header>
 

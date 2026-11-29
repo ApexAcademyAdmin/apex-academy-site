@@ -79,8 +79,7 @@ export function Navbar() {
         <div className="container-page relative flex h-full items-stretch">
           {/* Logo plate: hangs from the top edge down through the bar */}
           <Link href="/" aria-label="Apex Academy home" className="group/logo relative z-10 ml-1 flex shrink-0 items-center px-5 no-underline lg:-ml-4 lg:px-7">
-            <span aria-hidden className="slant absolute inset-x-0 -bottom-3 top-0 border border-line-strong bg-[linear-gradient(180deg,#1c1c1c,var(--color-surface)_80%)] shadow-[0_18px_36px_-16px_rgb(0_0_0/0.9),0_24px_44px_-26px_rgb(23_252_19/0.5)] lg:-bottom-5">
-              <span className="pointer-events-none absolute -inset-x-[6px] top-0 -bottom-[6px] border border-t-0 border-line-strong/80" />
+            <span aria-hidden className="slant absolute inset-x-0 -bottom-3 top-0 border border-apex/80 bg-[linear-gradient(180deg,#1c1c1c,var(--color-surface)_80%)] shadow-[0_18px_36px_-16px_rgb(0_0_0/0.9),0_24px_44px_-26px_rgb(23_252_19/0.5)] lg:-bottom-5">
               <span className="absolute -inset-x-px -bottom-px h-[3px] bg-apex shadow-glow-sm transition-[height] duration-(--dur-base) ease-apex group-hover/logo:h-1" />
             </span>
             <Image

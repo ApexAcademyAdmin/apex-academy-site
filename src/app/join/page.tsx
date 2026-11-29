@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import Image from "next/image";
-import { Button, Eyebrow, Field, Input, Label, Select, Textarea, cn } from "@/components/ui";
+import { Backdrop, Button, Eyebrow, Field, Input, Label, Select, Textarea, cn } from "@/components/ui";
 import { CONTACT } from "@/lib/constants";
 
 /* ═══════════════════════════════════════════════
@@ -113,7 +113,7 @@ export default function JoinPage() {
       {/* ── Mobile progress (sticky under the nav) ── */}
       {step > 0 && (
         <div className="sticky top-(--spacing-nav) z-30 mt-(--spacing-nav) border-b border-line bg-ink/95 backdrop-blur lg:hidden">
-          <div className="container-page py-3">
+          <div className="container-page pb-3 pt-5">
             <p className="font-display text-micro font-bold uppercase text-fg-subtle" aria-live="polite">
               Step {step} of {STEPS.length - 1}
             </p>
@@ -127,56 +127,66 @@ export default function JoinPage() {
       )}
 
       {/* ── Content ── */}
-      <div className={cn("flex-1 pb-section", step === 0 ? "pt-(--spacing-nav)" : "pt-8 lg:pt-[calc(var(--spacing-nav)+3rem)]")}>
-        <div className="container-page">
+      <div className={cn("relative flex-1 overflow-x-clip pb-section", step === 0 ? "pt-(--spacing-nav)" : "pt-8 lg:pt-[calc(var(--spacing-nav)+3rem)]")}>
+        <Backdrop light="left" markClassName="hidden lg:block -left-40 top-1/3 w-[40rem] -translate-y-1/2 opacity-[0.035]" />
+        <div className="container-page relative">
           {step === 0 ? (
             <div className="mx-auto max-w-2xl">
               <WelcomeStep onStart={() => setStep(1)} />
             </div>
           ) : (
             <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-              {/* ── Desktop step rail ── */}
-              <aside className="hidden lg:col-span-3 lg:block">
-                <div className="sticky top-[calc(var(--spacing-nav)+3rem)]">
-                  <p className="font-display text-label font-bold uppercase text-fg-subtle">
-                    Step {step} of {STEPS.length - 1}
+              {/* ── Left: headline + steps ── */}
+              <aside className="lg:col-span-5">
+                <div className="lg:sticky lg:top-[calc(var(--spacing-nav)+3rem)]">
+                  <Eyebrow className="mb-5">Apex Academy Tryouts</Eyebrow>
+                  <h1 className="text-h1 font-extrabold uppercase">
+                    Earn Your <span className="accent-text">Spot</span>
+                  </h1>
+                  <p className="mt-5 max-w-[46ch] text-body text-fg-muted lg:text-body-lg">
+                    Apply to become part of one of New England&apos;s premier baseball development programs. Complete the registration below to be evaluated for the upcoming season.
                   </p>
-                  <div aria-hidden className="mt-4 h-0.5 bg-line">
-                    <div
-                      className="h-full bg-apex transition-[width] duration-(--dur-slow) ease-apex"
-                      style={{ width: `${(step / (STEPS.length - 1)) * 100}%` }}
-                    />
-                  </div>
-                  <ol className="mt-6 list-none space-y-1 border-l border-line">
-                    {STEPS.slice(1).map((s, i) => {
-                      const done = i + 1 < step;
-                      const current = i + 1 === step;
-                      return (
-                        <li
-                          key={s}
-                          aria-current={current ? "step" : undefined}
-                          className={cn(
-                            "-ml-px flex items-center gap-3 border-l-2 py-2.5 pl-4 font-display text-label font-bold uppercase transition-colors duration-(--dur-base) ease-apex",
-                            current ? "border-apex text-fg" : done ? "border-apex/40 text-apex" : "border-transparent text-fg-subtle",
-                          )}
-                        >
-                          <span
-                            aria-hidden
-                            className={cn(
-                              "slant inline-block h-3 w-1.5 shrink-0",
-                              current ? "bg-apex shadow-glow-sm" : done ? "bg-apex/60" : "bg-line-strong",
+                  <p className="mt-3 hidden max-w-[46ch] text-body-sm text-fg-subtle lg:block">
+                    Registration takes approximately 3-5 minutes. Have your baseball metrics and parent/guardian contact information ready.
+                  </p>
+
+                  {/* Steps */}
+                  <div className="mt-10 hidden max-w-[24rem] lg:block">
+                    <div className="flex items-center justify-between font-display text-micro font-bold uppercase text-fg-subtle">
+                      <span>Step {step} of {STEPS.length - 1}</span>
+                    </div>
+                    <div aria-hidden className="mt-3 h-1 overflow-hidden bg-line">
+                      <div
+                        className="slant h-full origin-left bg-apex transition-[width] duration-(--dur-slow) ease-apex"
+                        style={{ width: `${(step / (STEPS.length - 1)) * 100}%` }}
+                      />
+                    </div>
+                    <ol className="mt-5 list-none divide-y divide-line border-y border-line">
+                      {STEPS.slice(1).map((s, i) => {
+                        const done = i + 1 < step;
+                        const current = i + 1 === step;
+                        return (
+                          <li
+                            key={s}
+                            aria-current={current ? "step" : undefined}
+                            className="flex min-h-12 items-center gap-4 font-display text-label font-bold uppercase"
+                          >
+                            <span className={cn("w-7 font-perf text-body-sm", current || done ? "text-apex" : "text-fg-subtle")}>{String(i + 1).padStart(2, "0")}</span>
+                            <span className={cn("flex-1 transition-colors duration-(--dur-base)", current ? "text-fg" : done ? "text-fg-muted" : "text-fg-subtle")}>{s}</span>
+                            {current && <span aria-hidden className="slant h-4 w-1.5 bg-apex shadow-glow-sm" />}
+                            {done && (
+                              <svg aria-hidden viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={2} className="size-4 text-apex"><path d="M3.5 8.5l3 3 6-7" strokeLinecap="square" /></svg>
                             )}
-                          />
-                          {s}
-                        </li>
-                      );
-                    })}
-                  </ol>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  </div>
                 </div>
               </aside>
 
               {/* ── Form panel ── */}
-              <div className="lg:col-span-8 lg:col-start-5">
+              <div className="lg:col-span-7 lg:col-start-6">
                 <div className="md:rounded-apex md:border md:border-line md:bg-[linear-gradient(180deg,var(--color-raised),var(--color-surface)_60%)] md:shadow-card">
                   <div className="md:p-8 lg:p-10">
                     {step === 1 && <PlayerInfoStep form={form} update={update} />}

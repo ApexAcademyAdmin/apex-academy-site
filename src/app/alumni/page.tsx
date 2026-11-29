@@ -37,7 +37,7 @@ function Headshot({ photo, name, className }: { photo?: string; name: string; cl
         />
       ) : (
         <div className="flex size-full items-center justify-center">
-          <Image src="/logos/a-mark-sm.png" alt="" width={96} height={96} aria-hidden className="absolute w-1/2 opacity-[0.06] grayscale" />
+          <Image src="/logos/a-mark-sm.e84d8c.png" alt="" width={96} height={96} aria-hidden className="absolute w-1/2 opacity-[0.06] grayscale" />
           <span className="relative font-display text-h1 font-extrabold text-apex/40">{initials(name)}</span>
         </div>
       )}

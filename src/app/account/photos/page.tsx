@@ -34,9 +34,7 @@ export default function MyPhotosPage() {
           </DashEmpty>
         </DashCard>
       ) : (
-        <div className="-mx-4 sm:-mx-6 lg:-mx-10 [&_.container-page]:!px-4 sm:[&_.container-page]:!px-6 lg:[&_.container-page]:!px-10 [&_.container-page]:!pt-0 [&_nav]:hidden">
-          <GalleryGrid photos={photos} />
-        </div>
+        <GalleryGrid photos={photos} />
       )}
       <p className="mt-6 text-body-sm text-fg-subtle">
         Think you&apos;re missing from a photo? <Link href="/gallery" className="text-apex no-underline hover:underline">Browse the full gallery</Link> and let a coach know.

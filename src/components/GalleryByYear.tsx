@@ -46,7 +46,7 @@ export function GalleryByYear({ photos, initialYear }: { photos: GalleryPhoto[];
 
   const empty = (
     <div className="relative overflow-hidden rounded-apex border border-line bg-[linear-gradient(160deg,var(--color-raised),var(--color-surface)_70%)] px-6 py-16 text-center shadow-card md:py-24">
-      <Image src="/logos/apex-a-mark.png" alt="" aria-hidden width={340} height={340} className="pointer-events-none absolute left-1/2 top-1/2 w-56 -translate-x-1/2 -translate-y-1/2 opacity-[0.05]" />
+      <Image src="/logos/apex-a-mark.fcc03f.png" alt="" aria-hidden width={340} height={340} className="pointer-events-none absolute left-1/2 top-1/2 w-56 -translate-x-1/2 -translate-y-1/2 opacity-[0.05]" />
       <div className="relative">
         <span aria-hidden className="slant mx-auto mb-5 block h-1 w-12 bg-apex" />
         <p className="font-perf text-numeral font-bold leading-none text-apex/60 text-outline text-outline-fill">{year}</p>

@@ -32,7 +32,7 @@ export function Backdrop({
       <div className="absolute inset-0 opacity-40 [background-image:repeating-linear-gradient(-78deg,transparent_0_46px,rgb(255_255_255/0.025)_46px_47px)] [mask-image:linear-gradient(to_bottom,black,transparent_92%)]" />
       {mark && (
         <Image
-          src="/logos/apex-a-mark.png"
+          src="/logos/apex-a-mark.fcc03f.png"
           alt=""
           width={680}
           height={680}

@@ -62,7 +62,7 @@ export function Footer() {
       <div className="container-page relative flex flex-col gap-10 py-10 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <Link href="/" className="-m-1 inline-block p-1 no-underline" aria-label="Apex Academy home">
-            <Image src="/logos/decal-nav.png" alt="Apex Academy" width={316} height={156} className="h-14 w-auto object-contain" />
+            <Image src="/logos/decal-nav.f4a2ad.png" alt="Apex Academy" width={639} height={312} className="h-14 w-auto object-contain" />
           </Link>
           <p className="mt-3 font-display text-micro font-bold uppercase tracking-eyebrow text-fg-subtle">Est. 2020 · {CONTACT.location}</p>
           <div className="mt-5 flex gap-2">

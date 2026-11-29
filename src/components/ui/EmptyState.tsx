@@ -21,7 +21,7 @@ export function EmptyState({ title, children, action, compact, className }: Prop
       )}
     >
       {!compact && (
-        <Image src="/logos/a-mark-sm.png" alt="" width={48} height={48} className="mb-1 size-10 object-contain opacity-30 grayscale" />
+        <Image src="/logos/a-mark-sm.e84d8c.png" alt="" width={48} height={48} className="mb-1 size-10 object-contain opacity-30 grayscale" />
       )}
       {title && <h3 className="font-display text-h4 font-bold uppercase text-fg">{title}</h3>}
       {children && <div className="max-w-[48ch] text-body-sm text-fg-subtle">{children}</div>}

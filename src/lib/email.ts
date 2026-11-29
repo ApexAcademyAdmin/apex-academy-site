@@ -28,7 +28,7 @@ const C = {
 };
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://apex-academy-site.vercel.app").replace(/\/$/, "");
-const LOGO_URL = `${SITE_URL}/logos/decal-lg.png`;
+const LOGO_URL = `${SITE_URL}/logos/decal-lg.6fc83d.png`;
 const LEAGUE = "Apex Academy League";
 
 type Tone = "success" | "warning" | "info" | "error";

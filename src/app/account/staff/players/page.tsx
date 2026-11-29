@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { GALLERY, GALLERY_SECTIONS } from "@/lib/gallery";
+import { GALLERY, GALLERY_EVENT_ORDER } from "@/lib/gallery";
 import { DashCard, DashEmpty, DashHeader, StatusPill } from "@/components/dashboard/ui";
 import { StaffOnly } from "@/components/dashboard/StaffOnly";
 import { cn } from "@/components/ui/cn";
@@ -39,7 +39,7 @@ function StaffPlayers() {
   const shown = (players ?? []).filter((p) => name(p).toLowerCase().includes(q.toLowerCase()));
   const current = players?.find((p) => p.user_id === sel) ?? null;
   const mine = (sel && tags[sel]) || new Set<string>();
-  const photos = useMemo(() => GALLERY.filter((p) => cat === "all" || p.cat === cat), [cat]);
+  const photos = useMemo(() => GALLERY.filter((p) => cat === "all" || p.event === cat), [cat]);
 
   async function toggle(src: string) {
     if (!sel) return;
@@ -100,7 +100,7 @@ function StaffPlayers() {
                 <DashCard title="Tag Photos" action={
                   <select value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Filter photos" className="cursor-pointer rounded-apex border border-line-strong bg-ink px-2 py-1 text-body-sm text-fg">
                     <option value="all">All photos</option>
-                    {GALLERY_SECTIONS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+                    {GALLERY_EVENT_ORDER.map((e) => <option key={e} value={e}>{e}</option>)}
                   </select>
                 }>
                   <ul className="grid list-none grid-cols-3 gap-2 md:grid-cols-4">

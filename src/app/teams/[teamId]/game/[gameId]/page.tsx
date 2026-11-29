@@ -48,7 +48,7 @@ export default function GameViewPage() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_30%,_rgba(23,252,19,0.04)_0%,_transparent_60%)]" />
         <div className="relative max-w-[1120px] mx-auto px-6 pt-32 md:pt-40 pb-20 md:pb-28 text-center">
           <div className="text-[10px] font-bold uppercase tracking-[0.35em] text-white/60 mb-6">Upcoming Game</div>
-          <Image src="/logos/a-mark-sm.png" alt="" width={60} height={60} className="mx-auto mb-6 opacity-30" />
+          <Image src="/logos/a-mark-sm.e84d8c.png" alt="" width={60} height={60} className="mx-auto mb-6 opacity-30" />
           <h2 className="text-3xl md:text-4xl uppercase font-bold mb-3">{team.name} <span className="text-white/60">vs</span> {game.opponent}</h2>
           <p className="text-lg text-white/80 mb-1">{game.date} &middot; {game.time}</p>
           {game.eventName && <p className="text-xs text-[#17FC13]/40 uppercase tracking-wider mb-1">{game.eventName}</p>}

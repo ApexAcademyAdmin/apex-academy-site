@@ -78,7 +78,7 @@ export function DashboardLayout({ children, user, role, realRole }: Props) {
   const sidebar = (
     <div className="flex h-full flex-col">
       <Link href="/" aria-label="Apex Academy home" className="flex h-20 shrink-0 items-center border-b border-line px-5 no-underline">
-        <Image src="/logos/decal-nav.png" alt="Apex Academy" width={316} height={156} className="h-11 w-auto object-contain" />
+        <Image src="/logos/decal-nav.f4a2ad.png" alt="Apex Academy" width={639} height={312} className="h-11 w-auto object-contain" />
       </Link>
 
       <div className="flex items-center gap-3 border-b border-line px-5 py-4">
@@ -147,7 +147,7 @@ export function DashboardLayout({ children, user, role, realRole }: Props) {
     <div className="min-h-screen bg-ink">
       {/* Mobile top bar */}
       <div className="fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between border-b border-line bg-ink/95 px-4 backdrop-blur lg:hidden">
-        <Link href="/" aria-label="Apex Academy home"><Image src="/logos/decal-nav.png" alt="Apex Academy" width={316} height={156} className="h-9 w-auto" /></Link>
+        <Link href="/" aria-label="Apex Academy home"><Image src="/logos/decal-nav.f4a2ad.png" alt="Apex Academy" width={639} height={312} className="h-9 w-auto" /></Link>
         <button type="button" onClick={() => setOpen(!open)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} className="flex size-11 cursor-pointer items-center justify-center border-none bg-transparent text-fg">
           <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="size-6">{open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}</svg>
         </button>

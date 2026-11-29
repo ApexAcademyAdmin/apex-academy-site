@@ -211,7 +211,7 @@ function WelcomeStep({ onStart }: { onStart: () => void }) {
     <div className="relative flex min-h-[70svh] flex-col items-center justify-center py-section text-center">
       {/* Watermark */}
       <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-[0.03]">
-        <Image src="/logos/a-mark-lg.png" alt="" width={500} height={500} className="object-contain" />
+        <Image src="/logos/a-mark-lg.3ab1fa.png" alt="" width={500} height={500} className="object-contain" />
       </div>
 
       <div className="rise relative z-10 flex flex-col items-center">

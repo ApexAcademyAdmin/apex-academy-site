@@ -135,7 +135,7 @@ export default function LivePage() {
         {/* Empty state */}
         {allGames.length === 0 && (
           <div className="border border-[#171717] bg-radial p-8 text-center">
-            <Image src="/logos/a-mark-sm.png" alt="" width={40} height={40} className="mx-auto mb-4 opacity-15" />
+            <Image src="/logos/a-mark-sm.e84d8c.png" alt="" width={40} height={40} className="mx-auto mb-4 opacity-15" />
             <h2 className="text-xl uppercase font-bold mb-2">No Games <span className="accent-text">Yet</span></h2>
             <p className="text-[12px] text-white/65 mb-6">Games appear here once coaches start scheduling.</p>
             <Button href="/teams" size="small">View Teams</Button>

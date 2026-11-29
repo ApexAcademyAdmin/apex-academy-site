@@ -109,7 +109,7 @@ export default function ShopPage() {
                   </div>
                 ) : (
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <Image src="/logos/a-mark-sm.png" alt={product.name} width={120} height={120} className="w-1/3 object-contain opacity-15 transition-opacity duration-(--dur-slow) ease-apex group-hover:opacity-25" />
+                    <Image src="/logos/a-mark-sm.e84d8c.png" alt={product.name} width={120} height={120} className="w-1/3 object-contain opacity-15 transition-opacity duration-(--dur-slow) ease-apex group-hover:opacity-25" />
                   </div>
                 )}
               </div>
@@ -152,7 +152,7 @@ export default function ShopPage() {
                 </div>
               ) : (
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <Image src="/logos/a-mark-sm.png" alt={selected.name} width={160} height={160} className="w-1/3 object-contain opacity-15" />
+                  <Image src="/logos/a-mark-sm.e84d8c.png" alt={selected.name} width={160} height={160} className="w-1/3 object-contain opacity-15" />
                 </div>
               )}
             </div>

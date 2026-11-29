@@ -28,7 +28,7 @@ export function TeamShell({
       <header className="relative overflow-hidden border-b border-line pt-[calc(var(--spacing-nav)+2rem)] pb-10 md:pt-[calc(var(--spacing-nav)+3rem)] md:pb-12">
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_80%_at_15%_0%,rgb(23_252_19/0.07),transparent_70%)]" />
         <div aria-hidden className="pointer-events-none absolute -right-24 -top-10 hidden w-[34rem] opacity-[0.07] lg:block">
-          <Image src="/logos/apex-a-mark.png" alt="" width={500} height={500} className="w-full object-contain" />
+          <Image src="/logos/apex-a-mark.fcc03f.png" alt="" width={500} height={500} className="w-full object-contain" />
         </div>
 
         <Container className="relative">

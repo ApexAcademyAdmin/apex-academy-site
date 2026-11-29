@@ -29,7 +29,7 @@ function Placeholder({ slant }: { slant?: boolean }) {
     <div className={cn("absolute inset-y-0", slant ? "-inset-x-[15%] unslant" : "inset-x-0")}>
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_70%_at_50%_30%,var(--color-raised),var(--color-ink)_80%)]" />
       <div className="absolute inset-0 [background-image:repeating-linear-gradient(-78deg,transparent_0_22px,rgb(255_255_255/0.03)_22px_23px)]" />
-      <Image src="/logos/apex-a-mark.png" alt="" aria-hidden width={340} height={340} className="absolute left-1/2 top-[42%] w-[46%] max-w-48 -translate-x-1/2 -translate-y-1/2 opacity-[0.07]" />
+      <Image src="/logos/apex-a-mark.fcc03f.png" alt="" aria-hidden width={340} height={340} className="absolute left-1/2 top-[42%] w-[46%] max-w-48 -translate-x-1/2 -translate-y-1/2 opacity-[0.07]" />
       <div className="absolute inset-x-0 bottom-[14%] flex flex-col items-center gap-2 text-fg-subtle/70">
         <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="size-5">
           <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-9Z" strokeLinejoin="round" />

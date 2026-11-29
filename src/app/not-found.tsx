@@ -6,7 +6,7 @@ export default function NotFound() {
     <main className="relative flex flex-1 items-center overflow-hidden pt-(--spacing-nav)">
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_60%_at_50%_45%,rgb(23_252_19/0.08),transparent_70%)]" />
       <Image
-        src="/logos/apex-a-mark.png"
+        src="/logos/apex-a-mark.fcc03f.png"
         alt=""
         width={720}
         height={720}

@@ -83,7 +83,7 @@ export function Navbar() {
               <span className="absolute inset-x-0 bottom-0 h-[3px] bg-apex shadow-glow-sm transition-[height] duration-(--dur-base) ease-apex group-hover/logo:h-1" />
             </span>
             <Image
-              src="/logos/decal-nav.png"
+              src="/logos/decal-nav.f4a2ad.png"
               alt="Apex Academy"
               width={316}
               height={156}

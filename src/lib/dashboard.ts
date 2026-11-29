@@ -42,10 +42,11 @@ export async function loadDashboardContext(): Promise<DashboardContext | null> {
   if (!user) return null;
 
   // Run the independent lookups together.
-  const [adminRes, teamRes, profileRes] = await Promise.all([
+  const [adminRes, teamRes, profileRes, playerRes] = await Promise.all([
     supabase.from("admin_profiles").select("role").eq("user_id", user.id).maybeSingle(),
     supabase.from("teams").select("status").eq("user_id", user.id).maybeSingle(),
     supabase.from("user_profiles").select("display_name").eq("user_id", user.id).maybeSingle(),
+    supabase.from("player_profiles").select("first_name,last_name").eq("user_id", user.id).maybeSingle(),
   ]);
 
   let realRole: DashboardRole = "applicant";
@@ -64,6 +65,7 @@ export async function loadDashboardContext(): Promise<DashboardContext | null> {
 
   const displayName =
     profileRes.data?.display_name?.trim() ||
+    [playerRes.data?.first_name, playerRes.data?.last_name].filter(Boolean).join(" ").trim() ||
     user.email?.split("@")[0] ||
     "Member";
 

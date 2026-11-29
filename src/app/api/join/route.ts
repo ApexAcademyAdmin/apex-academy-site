@@ -1,4 +1,6 @@
 import { postReceipt } from "@/lib/discord";
+import { createServerSupabase } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 // Tryout registration → receipt in the private 📥│registrations staff channel.
 type Form = Record<string, string | undefined>;
@@ -19,6 +21,20 @@ export async function POST(request: Request) {
     return Response.json({ error: "A player or parent email is required." }, { status: 400 });
   }
 
+  // Save the registration (linked to the account when signed in) so the family can track its status.
+  const { data: { user } } = await (await createServerSupabase()).auth.getUser().catch(() => ({ data: { user: null } }));
+  const clean = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, s(v, 1000)]).filter(([, v]) => v));
+  const { error: dbError } = await createAdminClient().from("tryout_registrations").insert({
+    user_id: user?.id ?? null,
+    player_name: `${first} ${last}`,
+    grad_year: s(f.gradYear, 10) || null,
+    primary_position: s(f.primaryPosition, 40) || null,
+    email: email || null,
+    parent_email: parentEmail || null,
+    data: clean,
+  });
+  if (dbError) console.error("tryout_registrations insert", dbError);
+
   const line = (...parts: [string, string][]) => parts.filter(([, v]) => v).map(([k, v]) => `**${k}:** ${v}`).join("\n");
   const ok = await postReceipt(process.env.DISCORD_JOIN_WEBHOOK, {
     title: `New Registration · ${first} ${last}`,
@@ -34,6 +50,6 @@ export async function POST(request: Request) {
     footer: "apexacademy.gg/join",
   });
 
-  if (!ok) return Response.json({ error: "We couldn't submit your registration. Please try again, or email admin@apexacademy.gg." }, { status: 502 });
+  if (!ok && dbError) return Response.json({ error: "We couldn't submit your registration. Please try again, or email admin@apexacademy.gg." }, { status: 502 });
   return Response.json({ ok: true });
 }

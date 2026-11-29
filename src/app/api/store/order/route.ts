@@ -1,4 +1,6 @@
 import { postReceipt } from "@/lib/discord";
+import { createServerSupabase } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { formatPrice, getProduct, getShipping, TAX_RATE } from "@/lib/store-data";
 import { VENMO } from "@/lib/constants";
 
@@ -37,18 +39,40 @@ export async function POST(request: Request) {
 
   let subtotalCents = 0;
   const lines: string[] = [];
+  const lineItems: { id: string; name: string; size: string | null; color: string | null; qty: number; unitCents: number }[] = [];
   for (const it of items) {
     const p = getProduct(it.id);
     if (!p) return Response.json({ error: "A product in your cart is no longer available." }, { status: 400 });
     const qty = Math.max(1, Math.min(99, Math.floor(Number(it.qty) || 1)));
     if (p.sizes && (!it.size || !p.sizes.includes(it.size))) return Response.json({ error: `Please choose a valid size for ${p.name}.` }, { status: 400 });
     subtotalCents += p.priceCents * qty;
+    lineItems.push({ id: p.id, name: p.name, size: it.size ? s(it.size, 30) : null, color: it.color ? s(it.color, 30) : null, qty, unitCents: p.priceCents });
     lines.push(`${qty} × ${p.name}${[it.size, it.color && p.colors.length > 1 ? it.color : ""].filter(Boolean).map((x) => ` · ${s(x, 30)}`).join("")} — ${formatPrice(p.priceCents * qty)}`);
   }
   const shippingCents = ship.priceCents;
   const taxCents = Math.round(subtotalCents * TAX_RATE);
   const totalCents = subtotalCents + shippingCents + taxCents;
   const number = orderNumber();
+
+  // Save the order (linked to the account when signed in) so it appears in the dashboard.
+  const { data: { user } } = await (await createServerSupabase()).auth.getUser().catch(() => ({ data: { user: null } }));
+  const { error: dbError } = await createAdminClient().from("store_orders").insert({
+    order_number: number,
+    status: "pending",
+    user_id: user?.id ?? null,
+    payment_method: "venmo",
+    email,
+    customer_name: name,
+    phone: phone || null,
+    items: lineItems,
+    subtotal_cents: subtotalCents,
+    shipping_cents: shippingCents,
+    tax_cents: taxCents,
+    total_cents: totalCents,
+    shipping_method: method,
+    shipping_address: method === "pickup" ? null : address,
+  });
+  if (dbError) console.error("store_orders insert", dbError);
 
   const ok = await postReceipt(process.env.DISCORD_ORDERS_WEBHOOK, {
     title: `New Order ${number} · ${formatPrice(totalCents)}`,
@@ -62,6 +86,6 @@ export async function POST(request: Request) {
     footer: "apexacademy.gg/shop",
   });
 
-  if (!ok) return Response.json({ error: "We couldn't place your order. Please try again, or email admin@apexacademy.gg." }, { status: 502 });
+  if (!ok && dbError) return Response.json({ error: "We couldn't place your order. Please try again, or email admin@apexacademy.gg." }, { status: 502 });
   return Response.json({ orderNumber: number, totalCents });
 }

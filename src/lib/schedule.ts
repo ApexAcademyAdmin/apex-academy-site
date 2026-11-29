@@ -142,3 +142,14 @@ export function timeRange(e: { start?: string; end?: string }) {
   const sameHalf = a.slice(-2) === b.slice(-2);
   return sameHalf ? `${a.slice(0, -3)}–${b}` : `${a}–${b}`;
 }
+
+/** The next `count` entries on or after `from` (YYYY-MM-DD), looking up to `days` ahead. */
+export function upcomingEntries(from: string, count = 4, days = 400, team: TeamId = "all"): CalendarEntry[] {
+  const out: CalendarEntry[] = [];
+  const cursor = new Date(`${from}T12:00:00Z`);
+  for (let i = 0; i < days && out.length < count; i++) {
+    out.push(...entriesOn([cursor.toISOString().slice(0, 10)], team));
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  }
+  return out.slice(0, count);
+}

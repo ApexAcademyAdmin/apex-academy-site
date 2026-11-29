@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { CONTACT, LEAGUE_ENABLED } from "@/lib/constants";
-import { Button, Container, PageHero, Section, cn } from "@/components/ui";
+import { Backdrop, Button, Container, PageHero, PhotoFrame, PhotoStack, Section, cn } from "@/components/ui";
+import type { PhotoSlotId } from "@/lib/photos";
 
-type Chapter = { id: string; label: string; body: ReactNode };
+type Chapter = { id: string; label: string; body: ReactNode; photo?: PhotoSlotId };
 
 const CHAPTERS: Chapter[] = [
   {
@@ -27,6 +28,7 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: "development-first",
+    photo: "about-development",
     label: "Development First",
     body: (
       <>
@@ -38,6 +40,7 @@ const CHAPTERS: Chapter[] = [
   },
   {
     id: "opportunity",
+    photo: "about-opportunity",
     label: "Opportunity",
     body: (
       <>
@@ -65,6 +68,7 @@ const CHAPTERS: Chapter[] = [
     : []),
   {
     id: "what-success-looks-like",
+    photo: "about-success",
     label: "What Success Looks Like",
     body: (
       <>
@@ -98,6 +102,7 @@ function Chapter({ c, n, tone }: { c: Chapter; n: string; tone: "base" | "surfac
               <span aria-hidden className="-mt-3 block font-perf text-numeral font-bold text-apex/60 text-outline text-outline-fill">{n}</span>
               <h2 className="mt-2 text-h2 font-extrabold uppercase">{c.label}</h2>
               <span aria-hidden className="slant mt-4 block h-1 w-10 bg-apex" />
+              {c.photo && <PhotoFrame slot={c.photo} aspect="aspect-[4/3]" sizes="(min-width: 1024px) 22rem, 90vw" className="mt-8 hidden max-w-[22rem] lg:block" />}
             </div>
           </header>
           <div className="max-w-[66ch] space-y-4 text-body text-fg-muted lg:col-span-7 lg:col-start-6 lg:pt-3 [&>p:first-child]:text-body-lg [&>p:first-child]:text-fg">
@@ -118,15 +123,15 @@ export default function AboutPage() {
   return (
     <main>
       <PageHero
-        layout="split"
         current="About"
+        visual={<PhotoStack priority items={[{ slot: "about-hero-left" }, { slot: "about-hero-right" }, { slot: "about-hero-main" }]} />}
         eyebrow="Est. 2020 · Boston, Massachusetts"
         title="Built For"
         accent="The Players"
         intro={
           <>
             <p>Apex Academy is a player-first baseball organization in Greater Boston — built on development, opportunity, and the long-term growth of every athlete we work with.</p>
-            <p className="mt-3 text-body text-fg-subtle">What follows is where we started, what we stand for, and where we&apos;re going.</p>
+            <p className="mt-4 text-body text-fg-subtle">What follows is where we started, what we stand for, and where we&apos;re going.</p>
           </>
         }
       />
@@ -138,7 +143,7 @@ export default function AboutPage() {
 
       {/* ══════ STATEMENT — the line that closes "What Success Looks Like" ══════ */}
       <section className="relative overflow-hidden border-y border-line-strong/60 bg-surface">
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_100%_at_50%_100%,rgb(23_252_19/0.12),transparent_70%)]" />
+        <Backdrop light="bottom" markClassName="hidden md:block left-1/2 top-1/2 w-[30rem] -translate-x-1/2 -translate-y-1/2 opacity-[0.04]" />
         <Container className="relative py-12 text-center md:py-16">
           <span aria-hidden className="slant mx-auto mb-5 block h-1 w-12 bg-apex" />
           <p className="reveal mx-auto font-display text-h1 font-extrabold uppercase text-fg">

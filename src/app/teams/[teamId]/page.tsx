@@ -84,12 +84,30 @@ export default function TeamPage() {
       )}
 
       {/* ══════ ROSTER ══════ */}
-      <Section>
+      <Section atmosphere="left">
         <div className="reveal">
           <SectionHeading eyebrow={team.roster.length > 0 ? `${team.roster.length} Players` : undefined} title="Active" accent="Roster" />
         </div>
         {team.roster.length === 0 ? (
-          <EmptyState compact className="reveal">Roster coming soon.</EmptyState>
+          <div className="reveal relative overflow-hidden rounded-apex border border-line bg-[linear-gradient(110deg,var(--color-raised),var(--color-surface)_60%)] shadow-card">
+            <ul aria-hidden className="grid list-none grid-cols-2 gap-3 p-4 opacity-40 sm:grid-cols-4 md:gap-4 md:p-5">
+              {[0, 1, 2, 3].map((i) => (
+                <li key={i} className={cn(i > 1 && "hidden sm:block")}>
+                  <div className="flex aspect-[4/3] items-center justify-center rounded-apex border border-line bg-[radial-gradient(ellipse_at_50%_40%,var(--color-raised),var(--color-ink)_75%)]">
+                    <span className="font-perf text-h1 font-bold leading-none text-fg-subtle/50">00</span>
+                  </div>
+                  <span className="mt-3 block h-2 w-1/2 rounded-apex bg-line-strong" />
+                  <span className="mt-2 block h-2 w-3/4 rounded-apex bg-line" />
+                </li>
+              ))}
+            </ul>
+            <div className="absolute inset-0 flex items-center justify-center">
+              <p className="relative isolate px-5 py-2 font-display text-label font-extrabold uppercase text-fg">
+                <span aria-hidden className="slant absolute inset-0 -z-10 rounded-apex border border-apex/50 bg-ink/90 shadow-glow-sm" />
+                Roster coming soon.
+              </p>
+            </div>
+          </div>
         ) : (
         <ul className="grid list-none grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-4">
           {[...team.roster].sort((a, b) => a.name.split(" ").pop()!.localeCompare(b.name.split(" ").pop()!)).map((player, i) => (

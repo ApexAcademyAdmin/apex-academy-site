@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Backdrop } from "./Backdrop";
 import { Container } from "./Container";
 import { Eyebrow, Accent } from "./SectionHeading";
 import { cn } from "./cn";
@@ -22,6 +22,8 @@ type Props = {
   below?: ReactNode;
   /** split = title left, intro right on the 12-col grid (for pages laid out as title | text rows) */
   layout?: "stacked" | "split";
+  /** Home-hero composition: text left, this visual (e.g. a PhotoStack) right */
+  visual?: ReactNode;
   className?: string;
 };
 
@@ -30,31 +32,17 @@ type Props = {
  * language as the home hero: diagonal texture, green light, the A-mark,
  * and a slanted accent under the title.
  */
-export function PageHero({ title, accent, eyebrow, intro, breadcrumb = [], current, actions, aside, below, layout = "stacked", className }: Props) {
+export function PageHero({ title, accent, eyebrow, intro, breadcrumb = [], current, actions, aside, below, layout = "stacked", visual, className }: Props) {
   const here = current ?? (accent ? `${title} ${accent}` : title);
   return (
     <header
       className={cn(
         "relative overflow-hidden border-b border-line-strong/60 pt-[calc(var(--spacing-nav)+2.5rem)] md:pt-[calc(var(--spacing-nav)+3.5rem)]",
-        !below && "pb-12 md:pb-16",
+        !below && (visual ? "pb-14 md:pb-16" : "pb-12 md:pb-16"),
         className,
       )}
     >
-      {/* light + texture (matches the home hero) */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_90%_at_85%_10%,rgb(23_252_19/0.11),transparent_70%)]" />
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_70%_at_0%_0%,rgb(23_252_19/0.05),transparent_70%)]" />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-40 [background-image:repeating-linear-gradient(-78deg,transparent_0_46px,rgb(255_255_255/0.025)_46px_47px)] [mask-image:linear-gradient(to_bottom,black,transparent_95%)]"
-      />
-      <Image
-        src="/logos/apex-a-mark.png"
-        alt=""
-        aria-hidden
-        width={680}
-        height={680}
-        className="pointer-events-none absolute -right-16 top-1/2 hidden w-[30rem] -translate-y-[42%] opacity-[0.06] md:block lg:right-[4%]"
-      />
+      <Backdrop markClassName={visual ? "hidden lg:block -right-24 top-1/2 w-[44rem] -translate-y-1/2 opacity-[0.05]" : "hidden md:block -right-16 top-1/2 w-[30rem] -translate-y-[42%] opacity-[0.06] lg:right-[4%]"} />
       <span aria-hidden className="absolute bottom-0 left-0 h-0.5 w-24 bg-apex md:w-40" />
 
       <Container className="relative">
@@ -72,7 +60,19 @@ export function PageHero({ title, accent, eyebrow, intro, breadcrumb = [], curre
           </nav>
         )}
 
-        {layout === "split" ? (
+        {visual ? (
+          <div className="grid items-center gap-12 lg:min-h-[min(34rem,calc(100svh-var(--spacing-nav)-6rem))] lg:grid-cols-12 lg:gap-8">
+            <div className="rise lg:col-span-6">
+              {eyebrow && <Eyebrow className="mb-6">{eyebrow}</Eyebrow>}
+              <h1 className="text-display font-extrabold uppercase">
+                <Accent title={title} accent={accent} />
+              </h1>
+              {intro && <div className="mt-7 max-w-[54ch] text-body-lg text-fg-muted">{intro}</div>}
+              {actions && <div className="mt-9 grid gap-3 sm:flex sm:flex-wrap sm:items-center">{actions}</div>}
+            </div>
+            <div className="lg:col-span-6">{visual}</div>
+          </div>
+        ) : layout === "split" ? (
           <div className="rise grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-12">
             <div className="lg:col-span-5">
               {eyebrow && <Eyebrow className="mb-5">{eyebrow}</Eyebrow>}

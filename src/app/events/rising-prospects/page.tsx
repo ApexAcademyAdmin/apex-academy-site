@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Button, Eyebrow, PageHero, Section, SectionHeading } from "@/components/ui";
+import { Button, Eyebrow, PageHero, PhotoStack, Section, SectionHeading } from "@/components/ui";
 
 /** Small slanted tick used to lead list items. */
 function Tick() {
@@ -22,9 +22,10 @@ export default function RisingProspectsPage() {
         title="Rising Prospects"
         accent="Combine"
         current="Combine"
+        visual={<PhotoStack priority items={[{ slot: "events-hero" }, { slot: "team-premier" }, { slot: "combine-hero" }]} />}
         breadcrumb={[{ label: "Events", href: "/events" }]}
         intro="An annual prospect combine hosted by Apex Academy with guaranteed college coach attendance. Open to all players — free for Apex Academy athletes."
-        actions={<Button href="#register">Register</Button>}
+        actions={<Button href="#register" size="lg">Register</Button>}
       />
 
       {/* OVERVIEW */}

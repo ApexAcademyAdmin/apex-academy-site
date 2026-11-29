@@ -1,4 +1,5 @@
-import { Button, Card, CardArrow, Eyebrow, PageHero, Section, SectionHeading } from "@/components/ui";
+import { Backdrop, Button, Card, CardArrow, Eyebrow, PageHero, PhotoFrame, PhotoStack, Section, SectionHeading } from "@/components/ui";
+import type { PhotoSlotId } from "@/lib/photos";
 import { activeTeamItems, isTeamActive } from "@/lib/constants";
 import { PathSteps } from "@/components/ui/PathSteps";
 
@@ -33,6 +34,13 @@ export default function TeamsPage() {
       {/* ══════════ HEADER ══════════ */}
       <PageHero
         current="Teams"
+        visual={<PhotoStack priority items={[{ slot: "teams-hero-left" }, { slot: "teams-hero-right" }, { slot: "teams-hero-main" }]} />}
+        actions={
+          <>
+            <Button href="/join" size="lg">Join Apex</Button>
+            <Button href="/schedule" variant="outline" size="lg">View Schedule</Button>
+          </>
+        }
         title="Our"
         accent="Teams"
         intro={
@@ -57,7 +65,7 @@ export default function TeamsPage() {
       </Section>
 
       {/* ══════════ OUR PROGRAMS ══════════ */}
-      <Section tone="surface" divider>
+      <Section tone="surface" divider atmosphere="left">
         <div className="reveal">
           <SectionHeading
             eyebrow="The Roster"
@@ -70,6 +78,7 @@ export default function TeamsPage() {
           {TEAMS.filter((t) => isTeamActive(t.id)).map((t) => (
             <li key={t.id} className="reveal">
               <Card href={`/teams/${t.id}`} className="flex h-full flex-col">
+                <PhotoFrame slot={`team-${t.id}` as PhotoSlotId} slant={false} aspect="aspect-[16/9]" sizes="(min-width: 768px) 36rem, 90vw" className="mb-6" />
                 <div className="flex items-start justify-between gap-4">
                   <h3 className="text-h3 font-extrabold uppercase transition-colors duration-(--dur-fast) group-hover:text-apex">{t.name}</h3>
                   <CardArrow className="mt-0.5 shrink-0" />
@@ -127,7 +136,7 @@ export default function TeamsPage() {
       {/* ══════════ CTA ══════════ */}
       <Section divider>
         <div className="reveal relative overflow-hidden rounded-apex border border-line bg-[linear-gradient(110deg,var(--color-raised),var(--color-surface)_60%)] p-6 shadow-card md:p-10">
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_120%_at_100%_50%,rgb(23_252_19/0.10),transparent_70%)]" />
+          <Backdrop light="right" markClassName="hidden md:block -right-16 top-1/2 w-[24rem] -translate-y-1/2 opacity-[0.05]" />
           <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div>
               <Eyebrow className="mb-3">Join The Program</Eyebrow>

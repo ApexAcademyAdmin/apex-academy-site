@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { Button, Container, Eyebrow, Section, SectionHeading, cn } from "@/components/ui";
+import { Backdrop, Button, Container, Eyebrow, PhotoFrame, Section, SectionHeading, cn } from "@/components/ui";
+import type { PhotoSlotId } from "@/lib/photos";
 import { PathSteps } from "@/components/ui/PathSteps";
 import { HomeLiveBanner, HomeLiveSection } from "@/components/home/HomeLive";
 import { ALUMNI, type Alum } from "@/lib/alumni-data";
@@ -24,6 +25,8 @@ const PATHWAY = [
   },
   { label: "College", tier: "Next Level", href: "/alumni", dest: true, cta: "View Alumni" },
 ];
+
+const BAND: PhotoSlotId[] = ["home-band-1", "home-band-2", "home-band-3", "home-band-4"];
 
 const bySlug = (slug: string) => ALUMNI.find((a) => a.slug === slug);
 
@@ -69,20 +72,7 @@ export default function Home() {
     <main>
       {/* ══════════ HERO — headline + the players themselves ══════════ */}
       <section className="relative overflow-hidden pt-(--spacing-nav)">
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_70%_at_78%_45%,rgb(23_252_19/0.12),transparent_70%)]" />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-40 [background-image:repeating-linear-gradient(-78deg,transparent_0_46px,rgb(255_255_255/0.025)_46px_47px)] [mask-image:linear-gradient(to_bottom,black,transparent_90%)]"
-        />
-        <Image
-          src="/logos/apex-a-mark.png"
-          alt=""
-          aria-hidden
-          width={680}
-          height={680}
-          priority
-          className="pointer-events-none absolute -right-24 top-1/2 hidden w-[44rem] -translate-y-1/2 opacity-[0.05] lg:block"
-        />
+        <Backdrop markClassName="hidden lg:block -right-24 top-1/2 w-[44rem] -translate-y-1/2 opacity-[0.05]" />
 
         <Container className="relative grid items-center gap-12 py-12 md:py-16 lg:min-h-[min(46rem,calc(100svh-var(--spacing-nav)))] lg:grid-cols-12 lg:gap-8 lg:py-20">
           <div className="rise lg:col-span-6">
@@ -111,7 +101,7 @@ export default function Home() {
       <HomeLiveBanner />
 
       {/* ══════════ STATEMENT — who we are ══════════ */}
-      <Section tone="surface" divider>
+      <Section tone="surface" divider atmosphere="left">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
           <div className="reveal lg:col-span-7">
             <Eyebrow className="mb-5">Who We Are</Eyebrow>
@@ -134,6 +124,21 @@ export default function Home() {
         </div>
       </Section>
 
+
+      {/* ══════════ IN THE GAME — summer photo band ══════════ */}
+      <section aria-label="Apex Academy in action" className="relative overflow-hidden border-t border-line-strong/60 bg-ink py-10 md:py-14">
+        <Backdrop light="center" mark={false} />
+        <Container className="relative">
+          <ul className="reveal grid list-none grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
+            {BAND.map((slot, i) => (
+              <li key={slot} className={cn(i % 2 === 1 && "md:translate-y-8")}>
+                <PhotoFrame slot={slot} aspect="aspect-[4/5]" active={i === 1} sizes="(min-width: 768px) 18rem, 45vw" />
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </section>
+
       {/* ══════════ THE PATH ══════════ */}
       <Section divider>
         <div className="reveal">
@@ -154,8 +159,7 @@ export default function Home() {
 
       {/* ══════════ CLOSE ══════════ */}
       <section className="relative overflow-hidden border-t border-line-strong/60">
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_100%_at_50%_100%,rgb(23_252_19/0.14),transparent_70%)]" />
-        <Image src="/logos/apex-a-mark.png" alt="" aria-hidden width={680} height={680} className="pointer-events-none absolute left-1/2 top-1/2 w-[34rem] -translate-x-1/2 -translate-y-1/2 opacity-[0.04]" />
+        <Backdrop light="bottom" markClassName="left-1/2 top-1/2 w-[34rem] -translate-x-1/2 -translate-y-1/2 opacity-[0.04]" />
         <Container className="relative py-section md:py-24">
           <div className="reveal flex flex-col items-center text-center">
             <span aria-hidden className="slant mb-6 block h-1 w-12 bg-apex" />

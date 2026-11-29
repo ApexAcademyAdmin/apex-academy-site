@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardArrow, Eyebrow, PageHero, Section } from "@/components/ui";
+import { Badge, Button, Card, CardArrow, Eyebrow, PageHero, PhotoStack, Section } from "@/components/ui";
 
 export default function EventsPage() {
   return (
@@ -7,6 +7,7 @@ export default function EventsPage() {
         title="Apex"
         accent="Events"
         current="Events"
+        visual={<PhotoStack priority items={[{ slot: "combine-hero" }, { slot: "team-prospects" }, { slot: "events-hero" }]} />}
         intro="Annual events and programs hosted by Apex Academy."
       />
 

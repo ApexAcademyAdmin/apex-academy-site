@@ -10,3 +10,5 @@ export { Accent, Eyebrow, SectionHeading } from "./SectionHeading";
 export { LoadingState, Spinner } from "./Spinner";
 export { cn } from "./cn";
 export { PathSteps, type PathStep } from "./PathSteps";
+export { Backdrop } from "./Backdrop";
+export { PhotoFrame, PhotoStack } from "./Photo";

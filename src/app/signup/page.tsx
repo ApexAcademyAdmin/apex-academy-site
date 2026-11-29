@@ -24,7 +24,7 @@ export default function SignUpPage() {
     setError("");
 
     const supabase = createClient();
-    const { error: authError } = await supabase.auth.signUp({
+    const { data, error: authError } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -38,6 +38,8 @@ export default function SignUpPage() {
       return;
     }
 
+    // Email confirmation is off, so a session comes back: go straight to the account.
+    if (data.session) { window.location.href = "/account"; return; }
     setSuccess(true);
   }
 

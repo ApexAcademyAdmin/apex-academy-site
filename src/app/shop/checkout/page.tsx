@@ -1,19 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart";
 import { SHIPPING_OPTIONS, getShipping, TAX_RATE, formatPrice } from "@/lib/store-data";
+import { VENMO } from "@/lib/constants";
 import { Button, Container, EmptyState, Eyebrow, Input, Label, PageHero, Section, Select, Spinner, cn } from "@/components/ui";
-
-const PAYPAL_CLIENT_ID = process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID;
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
-declare global {
-  interface Window {
-    paypal?: any;
-  }
-}
 
 const US_STATES = ["AL","AK","AZ","AR","CA","CO","CT","DE","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY","DC"];
 
@@ -31,10 +23,7 @@ export default function CheckoutPage() {
   const [stateUS, setStateUS] = useState("MA");
   const [zip, setZip] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [sdkReady, setSdkReady] = useState(false);
-  const [venmoUnavailable, setVenmoUnavailable] = useState(false);
   const [processing, setProcessing] = useState(false);
-  const btnRef = useRef<HTMLDivElement>(null);
 
   const shippingCents = getShipping(method).priceCents;
   const taxCents = Math.round(subtotalCents * TAX_RATE);
@@ -45,80 +34,29 @@ export default function CheckoutPage() {
   const addressValid = isPickup || (line1.trim() && city.trim() && stateUS && /^\d{5}$/.test(zip.trim()));
   const formValid = !!(name.trim() && emailValid && addressValid && count > 0);
 
-  // Keep latest values for PayPal closures.
-  const dataRef = useRef({ items, name, email, phone, method, line1, line2, city, stateUS, zip });
-  dataRef.current = { items, name, email, phone, method, line1, line2, city, stateUS, zip };
-
-  // Load the PayPal SDK (Venmo-only).
-  useEffect(() => {
-    if (!PAYPAL_CLIENT_ID) return;
-    if (window.paypal) { setSdkReady(true); return; }
-    const s = document.createElement("script");
-    s.src = `https://www.paypal.com/sdk/js?client-id=${PAYPAL_CLIENT_ID}&components=buttons&enable-funding=venmo&disable-funding=card,credit,paylater&currency=USD`;
-    s.async = true;
-    s.onload = () => setSdkReady(true);
-    s.onerror = () => setError("Could not load the payment system. Please refresh.");
-    document.body.appendChild(s);
-  }, []);
-
-  // Render the Venmo button when ready + form valid.
-  useEffect(() => {
-    if (!sdkReady || !window.paypal || !btnRef.current) return;
-    btnRef.current.innerHTML = "";
-    if (!formValid) return;
-
-    let buttons: any;
+  async function placeOrder() {
+    if (!formValid || processing) return;
+    setError(null);
+    setProcessing(true);
     try {
-      buttons = window.paypal.Buttons({
-        fundingSource: window.paypal.FUNDING.VENMO,
-        style: { layout: "vertical", shape: "pill", height: 48, color: "blue", label: "pay" },
-        createOrder: async () => {
-          setError(null);
-          const d = dataRef.current;
-          const res = await fetch("/api/store/checkout", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              items: d.items.map((i) => ({ id: i.id, size: i.size, color: i.color, qty: i.qty })),
-              customer: { name: d.name, email: d.email, phone: d.phone },
-              shipping: { method: d.method, address: { line1: d.line1, line2: d.line2, city: d.city, state: d.stateUS, zip: d.zip } },
-            }),
-          });
-          const json = await res.json();
-          if (!res.ok) throw new Error(json.error || "Could not start checkout.");
-          return json.paypalOrderId;
-        },
-        onApprove: async (data: any) => {
-          setProcessing(true); // hide checkout UI behind a clean processing screen
-          try {
-            const res = await fetch("/api/store/capture", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ paypalOrderId: data.orderID }),
-            });
-            const json = await res.json();
-            if (!res.ok) { setProcessing(false); setError(json.error || "Payment could not be completed."); return; }
-            clear();
-            router.push(`/shop/success?order=${encodeURIComponent(json.orderNumber)}`);
-          } catch {
-            setProcessing(false);
-            setError("Payment could not be completed. Please try again.");
-          }
-        },
-        onError: (err: any) => {
-          console.error(err);
-          setError("Something went wrong with payment. Please try again.");
-        },
+      const res = await fetch("/api/store/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: items.map((i) => ({ id: i.id, size: i.size, color: i.color, qty: i.qty })),
+          customer: { name, email, phone },
+          shipping: { method, address: { line1, line2, city, state: stateUS, zip } },
+        }),
       });
-      if (buttons.isEligible && !buttons.isEligible()) { setVenmoUnavailable(true); return; }
-      setVenmoUnavailable(false);
-      buttons.render(btnRef.current);
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "We couldn't place your order. Please try again.");
+      clear();
+      router.push(`/shop/success?order=${encodeURIComponent(json.orderNumber)}&total=${json.totalCents}`);
     } catch (e) {
-      console.error(e);
-      setVenmoUnavailable(true);
+      setProcessing(false);
+      setError(e instanceof Error ? e.message : "We couldn't place your order. Please try again.");
     }
-    return () => { try { buttons?.close?.(); } catch { /* noop */ } };
-  }, [sdkReady, formValid, method, clear, router]);
+  }
 
   if (ready && count === 0) {
     return (
@@ -145,7 +83,7 @@ export default function CheckoutPage() {
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-ink/95 px-6 backdrop-blur-sm">
           <div className="flex flex-col items-center text-center">
             <Spinner size="lg" className="mb-6 text-apex" />
-            <div className="mb-2 font-display text-label font-bold uppercase tracking-eyebrow text-fg">Completing Your Order</div>
+            <div className="mb-2 font-display text-label font-bold uppercase tracking-eyebrow text-fg">Placing Your Order</div>
             <div className="text-body-sm text-fg-subtle">Please don&apos;t close this window…</div>
           </div>
         </div>
@@ -222,20 +160,18 @@ export default function CheckoutPage() {
             <div className={panel}>
               <Eyebrow className="mb-5">Payment — Venmo</Eyebrow>
               {error && <div role="alert" className="mb-4 rounded-apex border border-red-500/40 bg-red-500/[0.06] px-4 py-3 text-body-sm text-red-300">{error}</div>}
-              {!PAYPAL_CLIENT_ID ? (
-                <div className={note}>
-                  Venmo checkout is being set up. Once it&apos;s live you&apos;ll be able to pay here directly.
-                </div>
-              ) : !formValid ? (
-                <div className={note}>Complete your contact and {isPickup ? "details" : "shipping"} information above to pay with Venmo.</div>
-              ) : venmoUnavailable ? (
-                <div className={note}>Venmo isn&apos;t available for this device/account. Venmo works best on mobile in the U.S. — please try again on your phone, or contact us to complete your order.</div>
-              ) : (
-                <div ref={btnRef} className="min-h-[52px]" />
-              )}
+              <ol className="mb-5 list-none space-y-2 text-body-sm text-fg-muted">
+                <li className="flex gap-3"><span className="font-perf font-bold text-apex">01</span><span>Place your order below.</span></li>
+                <li className="flex gap-3"><span className="font-perf font-bold text-apex">02</span><span>Pay the total on Venmo to <span className="font-semibold text-fg">@{VENMO.handle}</span>. The next screen opens it with the amount and your order number filled in.</span></li>
+                <li className="flex gap-3"><span className="font-perf font-bold text-apex">03</span><span>We confirm your payment and follow up with {isPickup ? "pickup" : "shipping"} details.</span></li>
+              </ol>
+              {!formValid && <div className={cn(note, "mb-4")}>Complete your contact and {isPickup ? "details" : "shipping"} information above to place your order.</div>}
+              <Button onClick={placeOrder} disabled={!formValid || processing} loading={processing} size="lg" fullWidth>
+                {processing ? "Placing Order..." : `Place Order — ${formatPrice(totalCents)}`}
+              </Button>
               <p className="mt-4 flex items-start gap-2 text-body-sm text-fg-subtle">
                 <svg aria-hidden viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.75} className="mt-0.5 size-4 shrink-0 text-apex"><rect x="4" y="9" width="12" height="8" /><path d="M7 9V6a3 3 0 016 0v3" /></svg>
-                <span>Secure payment handled by Venmo / PayPal. Apex Academy never sees your payment details.</span>
+                <span>You pay directly in Venmo. Apex Academy never sees your payment details.</span>
               </p>
             </div>
           </div>

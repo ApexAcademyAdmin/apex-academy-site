@@ -70,40 +70,23 @@ export default function JoinPage() {
   function next() { if (step < STEPS.length - 1) setStep(step + 1); }
   function back() { if (step > 1) setStep(step - 1); }
 
-  function submit() {
-    // Build mailto link with form data as body
-    const subject = `Tryout Registration: ${form.firstName} ${form.lastName} — ${form.gradYear} ${form.primaryPosition}`;
-    const body = [
-      `PLAYER: ${form.firstName} ${form.lastName}`,
-      `DOB: ${form.dob} | Grad Year: ${form.gradYear}`,
-      `Email: ${form.email} | Phone: ${form.phone}`,
-      ``,
-      `PARENT/GUARDIAN: ${form.parentName}`,
-      `Email: ${form.parentEmail} | Phone: ${form.parentPhone}`,
-      ``,
-      `LOCATION: ${form.city}, ${form.state}`,
-      `School: ${form.school} | Current Team: ${form.currentTeam}`,
-      ``,
-      `BASEBALL INFO:`,
-      `Position: ${form.primaryPosition}${form.secondaryPosition ? ` / ${form.secondaryPosition}` : ""}`,
-      `Throws: ${form.throws} | Bats: ${form.bats}`,
-      `Height: ${form.height} | Weight: ${form.weight}`,
-      ``,
-      `METRICS:`,
-      form.exitVelo ? `Exit Velo: ${form.exitVelo}` : "",
-      form.pitchingVelo ? `Pitching Velo: ${form.pitchingVelo}` : "",
-      form.sixtyYard ? `60yd Dash: ${form.sixtyYard}` : "",
-      form.popTime ? `Pop Time: ${form.popTime}` : "",
-      form.gpa ? `GPA: ${form.gpa}` : "",
-      ``,
-      form.highlightUrl ? `Highlights: ${form.highlightUrl}` : "",
-      form.profileUrl ? `Profile: ${form.profileUrl}` : "",
-      form.instagram ? `Instagram: ${form.instagram}` : "",
-      form.notes ? `\nNotes: ${form.notes}` : "",
-    ].filter(Boolean).join("\n");
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
 
-    window.open(`mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
-    setSubmitted(true);
+  async function submit() {
+    if (sending) return;
+    setSending(true);
+    setSendError(null);
+    try {
+      const res = await fetch("/api/join", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || "We couldn't submit your registration. Please try again.");
+      setSubmitted(true);
+    } catch (e) {
+      setSendError(e instanceof Error ? e.message : `We couldn't submit your registration. Please try again, or email ${CONTACT.email}.`);
+    } finally {
+      setSending(false);
+    }
   }
 
   if (submitted) return <Confirmation name={form.firstName} />;
@@ -195,6 +178,9 @@ export default function JoinPage() {
                     {step === 4 && <ReviewStep form={form} />}
                   </div>
 
+                  {sendError && (
+                    <div role="alert" className="mt-6 rounded-apex border border-red-500/40 bg-red-500/[0.07] px-4 py-3 text-body-sm text-red-300 md:mx-8 lg:mx-10">{sendError}</div>
+                  )}
                   {/* ── Navigation ── */}
                   <div className="mt-8 flex items-center justify-between gap-4 border-t border-line pt-6 md:mt-0 md:px-8 md:py-5 lg:px-10">
                     <Button variant="ghost" onClick={back} className="-ml-7">
@@ -203,7 +189,7 @@ export default function JoinPage() {
                     {step < STEPS.length - 1 ? (
                       <Button onClick={() => next()}>Continue</Button>
                     ) : (
-                      <Button onClick={submit}>Submit Registration</Button>
+                      <Button onClick={submit} disabled={sending} loading={sending}>{sending ? "Submitting..." : "Submit Registration"}</Button>
                     )}
                   </div>
                 </div>
@@ -499,7 +485,7 @@ function Confirmation({ name }: { name: string }) {
         </p>
 
         <p className="mt-3 break-words text-body-sm text-fg-subtle">
-          Check your email for a confirmation. If you don&apos;t hear from us within 48 hours, contact us at {CONTACT.email}.
+          Your registration has been sent to our staff. If you don&apos;t hear from us within 48 hours, contact us at {CONTACT.email}.
         </p>
 
         <div className="mt-10 flex flex-wrap items-center justify-center gap-3">

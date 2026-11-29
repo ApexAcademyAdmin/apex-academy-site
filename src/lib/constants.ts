@@ -62,6 +62,15 @@ export function activeTeamItems<T extends { href: string }>(items: T[]): T[] {
   return items.filter((i) => teamHrefActive(i.href));
 }
 
+/** Store payments: customers pay the program's Venmo with the order number in the note. */
+export const VENMO = {
+  handle: "apex-baseball",
+  profile: "https://venmo.com/u/apex-baseball",
+  /** Opens Venmo (app on phones) with recipient, amount and note filled in. */
+  payLink: (totalCents: number, note: string) =>
+    `https://venmo.com/apex-baseball?txn=pay&amount=${(totalCents / 100).toFixed(2)}&note=${encodeURIComponent(note)}`,
+} as const;
+
 export const CONTACT = {
   email: "admin@apexacademy.gg",
   location: "Boston, Massachusetts",

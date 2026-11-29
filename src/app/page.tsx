@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Button, Container, Eyebrow, Section, SectionHeading, cn } from "@/components/ui";
 import { HomeLiveBanner, HomeLiveSection } from "@/components/home/HomeLive";
-import { ALUMNI, LOGO, sortedAlumni, type Alum } from "@/lib/alumni-data";
+import { ALUMNI, type Alum } from "@/lib/alumni-data";
 import { LEAGUE_ENABLED, activeTeamItems } from "@/lib/constants";
 
 /* Pathway copy is taken from the Teams page; College links to the alumni wall. */
@@ -62,39 +62,8 @@ function SlantFrame({ alum, className, priority, active }: { alum?: Alum; classN
   );
 }
 
-function AlumCard({ a }: { a: Alum }) {
-  return (
-    <li className="reveal group relative overflow-hidden rounded-apex border border-line bg-surface shadow-card transition-[border-color,transform,box-shadow] duration-(--dur-base) ease-apex hover:-translate-y-0.5 hover:border-apex/50 hover:shadow-card-hover">
-      <div className="relative aspect-[4/5] overflow-hidden bg-ink">
-        <Image
-          src={a.photo!}
-          alt={a.name}
-          width={880}
-          height={1100}
-          sizes="(min-width: 1024px) 18rem, 50vw"
-          className="size-full object-cover object-top transition-transform duration-(--dur-slow) ease-apex group-hover:scale-[1.03]"
-        />
-        <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-surface via-surface/40 to-transparent" />
-      </div>
-      <div className="relative -mt-8 px-4 pb-4 md:px-5 md:pb-5">
-        <h3 className="font-display text-body-sm font-extrabold uppercase leading-tight text-fg sm:text-h4">{a.name}</h3>
-        {a.school && (
-          <div className="mt-3 flex min-h-8 items-center gap-2.5 border-t border-line pt-3">
-            {LOGO[a.school] && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={LOGO[a.school]} alt="" className="size-6 shrink-0 object-contain" />
-            )}
-            <span className="min-w-0 font-display text-micro font-bold uppercase leading-tight text-fg-muted">{a.school}</span>
-          </div>
-        )}
-      </div>
-    </li>
-  );
-}
-
 export default function Home() {
   const steps = activeTeamItems(PATHWAY);
-  const proof = sortedAlumni().filter((a) => a.photo).slice(0, 8);
 
   return (
     <main>
@@ -201,25 +170,6 @@ export default function Home() {
             </li>
           ))}
         </ol>
-      </Section>
-
-      {/* ══════════ PROOF — where our players go ══════════ */}
-      <Section tone="surface" divider>
-        <div className="reveal">
-          <SectionHeading
-            align="split"
-            eyebrow="Alumni"
-            title="Where Our"
-            accent="Players Go"
-            intro={<p>Apex athletes have advanced to college programs across the Northeast and beyond — and one to the professional level.</p>}
-            action={<Button href="/alumni" variant="outline">View Alumni</Button>}
-          />
-        </div>
-        <ul className="grid list-none grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4 [&>li:nth-child(n+5)]:hidden lg:[&>li:nth-child(n+5)]:block">
-          {proof.map((a) => (
-            <AlumCard key={a.slug} a={a} />
-          ))}
-        </ul>
       </Section>
 
       <HomeLiveSection />

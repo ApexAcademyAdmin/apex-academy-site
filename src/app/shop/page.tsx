@@ -2,18 +2,58 @@
 
 import { useState, type ReactNode } from "react";
 import Image from "next/image";
-import { PRODUCTS, CATEGORIES, formatPrice, type StoreProduct } from "@/lib/store-data";
+import { PRODUCTS, formatPrice, type StoreProduct } from "@/lib/store-data";
 import { useCart } from "@/lib/cart";
 import { Button, PageHero, Section, cn } from "@/components/ui";
 
 function CartLink() {
   const { count } = useCart();
   return (
-    <Button href="/shop/cart" variant="outline" size="sm">
+    <Button href="/shop/cart" variant="outline" size="lg">
       <svg aria-hidden className="size-4 text-fg-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 4.6A1 1 0 005.6 19h12.8M9 22a1 1 0 100-2 1 1 0 000 2zm9 0a1 1 0 100-2 1 1 0 000 2z" /></svg>
       <span>Cart</span>
       {count > 0 && <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-apex bg-apex px-1.5 font-perf text-micro font-bold text-ink">{count}</span>}
     </Button>
+  );
+}
+
+/* Header visual: three leaning product tiles, the home-hero composition. */
+const FEATURED = ["hat", "jersey-away", "jersey-home"] as const;
+
+function ProductTile({ product, active, priority }: { product: StoreProduct; active?: boolean; priority?: boolean }) {
+  return (
+    <div
+      className={cn(
+        "slant relative aspect-[4/5] overflow-hidden rounded-apex border bg-product",
+        active ? "border-apex/60 shadow-[0_0_0_1px_rgb(23_252_19/0.25),0_30px_80px_-20px_rgb(23_252_19/0.35)]" : "border-line-strong/60",
+      )}
+    >
+      {product.image && (
+        <div className="unslant absolute inset-[10%]">
+          <Image src={product.image} alt={product.name} fill priority={priority} sizes="(min-width: 1024px) 20rem, 50vw" className="object-contain transition-transform duration-(--dur-slow) ease-apex group-hover:scale-105" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ProductStack({ onOpen }: { onOpen: (p: StoreProduct) => void }) {
+  const [left, right, main] = FEATURED.map((id) => PRODUCTS.find((p) => p.id === id)!);
+  return (
+    <div className="relative mx-auto h-[22rem] w-full max-w-[30rem] sm:h-[28rem] lg:h-[30rem] lg:max-w-none">
+      <div aria-hidden className="absolute left-0 top-[6%] w-[40%] opacity-60 lg:left-[6%]"><ProductTile product={left} /></div>
+      <div aria-hidden className="absolute right-0 top-0 w-[40%] opacity-60 lg:right-[4%]"><ProductTile product={right} /></div>
+      <button type="button" onClick={() => onOpen(main)} className="group absolute bottom-0 left-1/2 z-10 w-[52%] -translate-x-1/2 cursor-pointer text-left focus-visible:outline-none">
+        <ProductTile product={main} active priority />
+        <span className="mt-4 flex items-center gap-3 pl-3">
+          <span aria-hidden className="slant inline-block h-8 w-1 bg-apex" />
+          <span>
+            <span className="block font-display text-label font-extrabold uppercase text-fg transition-colors duration-(--dur-fast) group-hover:text-apex">{main.name}</span>
+            <span className="block font-display text-micro font-bold uppercase text-fg-subtle">{formatPrice(main.priceCents)}</span>
+          </span>
+        </span>
+      </button>
+    </div>
   );
 }
 
@@ -49,14 +89,12 @@ function OptionLabel({ children }: { children: ReactNode }) {
 
 export default function ShopPage() {
   const { add } = useCart();
-  const [activeCategory, setActiveCategory] = useState("All");
   const [selected, setSelected] = useState<StoreProduct | null>(null);
   const [size, setSize] = useState<string | null>(null);
   const [color, setColor] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
 
-  const filtered = activeCategory === "All" ? PRODUCTS : PRODUCTS.filter((p) => p.category === activeCategory);
 
   function openProduct(p: StoreProduct) {
     setSelected(p);
@@ -87,34 +125,14 @@ export default function ShopPage() {
         accent="Shop"
         current="Shop"
         intro={<p>Official Apex Academy apparel and gear.</p>}
-        aside={
-          <div className="flex lg:justify-end">
-            <CartLink />
-          </div>
-        }
+        actions={<CartLink />}
+        visual={<ProductStack onOpen={openProduct} />}
       />
-
-      {/* Category filter */}
-      <div className="border-b border-line bg-surface">
-        <div className="container-page">
-          <div
-            role="group"
-            aria-label="Filter products by category"
-            className="-mx-4 flex gap-1 overflow-x-auto px-4 py-3 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden"
-          >
-            {CATEGORIES.map((cat) => (
-              <Chip key={cat} active={activeCategory === cat} onClick={() => setActiveCategory(cat)}>
-                {cat}
-              </Chip>
-            ))}
-          </div>
-        </div>
-      </div>
 
       {/* Product grid */}
       <Section>
         <ul className="grid list-none grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-4">
-          {filtered.map((product) => (
+          {PRODUCTS.map((product) => (
             <li
               key={product.id}
               className="reveal group relative flex cursor-pointer flex-col overflow-hidden rounded-apex border border-line bg-surface shadow-card transition-[border-color,box-shadow,transform] duration-(--dur-base) ease-apex hover:-translate-y-0.5 hover:border-apex/60 hover:shadow-card-hover focus-within:border-apex/60"

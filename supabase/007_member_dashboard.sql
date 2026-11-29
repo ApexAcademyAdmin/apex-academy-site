@@ -103,3 +103,15 @@ create index if not exists idx_player_profiles_apex_team on public.player_profil
 
 -- Catcher throwing velocity (catchers only).
 alter table public.player_profiles add column if not exists catcher_velocity text;
+
+-- ── Saved photos: members save team-gallery photos to their private My Photos ──
+create table if not exists public.photo_saves (
+  user_id    uuid not null references auth.users(id) on delete cascade,
+  photo_src  text not null,
+  created_at timestamptz not null default now(),
+  primary key (user_id, photo_src)
+);
+alter table public.photo_saves enable row level security;
+drop policy if exists "Members manage their own saved photos" on public.photo_saves;
+create policy "Members manage their own saved photos" on public.photo_saves
+  for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());

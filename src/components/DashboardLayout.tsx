@@ -43,7 +43,7 @@ function navFor(role: string): { group: string; items: NavItem[] }[] {
   if (role === "admin") groups.push({ group: "Staff", items: [
     { label: "All Orders", href: "/account/staff/orders", icon: icons.orders },
     { label: "Registrations", href: "/account/staff/registrations", icon: icons.reg },
-    { label: "Players & Photos", href: "/account/staff/players", icon: icons.team },
+    { label: "Player Profiles", href: "/account/staff/players", icon: icons.team },
   ] });
   groups.push({ group: "Account", items: [{ label: "Settings", href: "/account/settings", icon: icons.settings }] });
   return groups;

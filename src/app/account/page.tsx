@@ -38,14 +38,14 @@ export default function DashboardHome() {
       setName(ctx.firstName);
       const sb = createClient();
       const uid = ctx.user.id;
-      const [prof, reg, orders, photos] = await Promise.all([
+      const [prof, reg, orders, saves] = await Promise.all([
         sb.from("player_profiles").select("*").eq("user_id", uid).maybeSingle(),
         sb.from("tryout_registrations").select("status").eq("user_id", uid).order("created_at", { ascending: false }).limit(1).maybeSingle(),
         sb.from("store_orders").select("id", { count: "exact", head: true }).eq("user_id", uid).eq("status", "pending"),
-        sb.from("photo_tags").select("id", { count: "exact", head: true }).eq("user_id", uid),
+        sb.from("photo_saves").select("photo_src", { count: "exact", head: true }).eq("user_id", uid),
       ]);
       const pv = Object.fromEntries(Object.entries((prof.data ?? {}) as Record<string, unknown>).map(([k, x]) => [k, x == null ? "" : String(x)])) as ProfileValues;
-      const s: Stats = { profilePct: prof.data ? profileCompletion(pv) : 0, reg: reg.data?.status ?? null, unpaid: orders.count ?? 0, photos: photos.count ?? 0 };
+      const s: Stats = { profilePct: prof.data ? profileCompletion(pv) : 0, reg: reg.data?.status ?? null, unpaid: orders.count ?? 0, photos: saves.count ?? 0 };
       if (ctx.role === "admin") {
         const [r, o] = await Promise.all([
           sb.from("tryout_registrations").select("id", { count: "exact", head: true }).in("status", ["received", "reviewing"]),
@@ -69,7 +69,7 @@ export default function DashboardHome() {
         <Tile label="Player Profile" value={stats ? `${stats.profilePct}%` : "—"} sub={stats && stats.profilePct < 100 ? "Finish your profile" : "Complete"} href="/account/profile" tone={stats && stats.profilePct === 100 ? "green" : undefined} />
         <Tile label="Registration" value={regInfo ? regInfo.label : "None"} sub={regInfo ? "Tryout status" : "Register for tryouts"} href="/account/registration" tone={stats?.reg === "accepted" ? "green" : stats?.reg ? "amber" : undefined} />
         <Tile label="Orders Due" value={stats ? String(stats.unpaid) : "—"} sub={stats?.unpaid ? "Awaiting Venmo payment" : "Nothing due"} href="/account/orders" tone={stats?.unpaid ? "amber" : undefined} />
-        <Tile label="My Photos" value={stats ? String(stats.photos) : "—"} sub="Tagged by staff" href="/account/photos" />
+        <Tile label="My Photos" value={stats ? String(stats.photos) : "—"} sub="Saved from the gallery" href="/account/photos" />
       </div>
 
       {role === "admin" && stats && (

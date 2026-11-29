@@ -4,13 +4,17 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { GalleryPhoto } from "@/lib/gallery";
 import { cn } from "@/components/ui/cn";
+import { useSavedPhotos } from "@/lib/use-saved-photos";
 
 /**
  * One clean grid: every tile the same 3:2 shape and size, ordered best to worst.
  * Optional sticky toolbar (the year tabs). Clicking a photo opens a full-screen viewer
  * (arrow keys, swipe, Esc).
  */
-export function GalleryGrid({ photos, toolbar, empty }: { photos: GalleryPhoto[]; toolbar?: ReactNode; empty?: ReactNode }) {
+export function GalleryGrid({ photos, toolbar, empty, saveable = true, saves }: { photos: GalleryPhoto[]; toolbar?: ReactNode; empty?: ReactNode; saveable?: boolean; saves?: ReturnType<typeof useSavedPhotos> }) {
+  const own = useSavedPhotos();
+  const { saved, toggle, signedIn } = saves ?? own;
+  const saveLabel = (on: boolean) => (on ? "Remove from My Photos" : signedIn ? "Save to My Photos" : "Sign in to save to My Photos");
   // Photos arrive already ranked best → worst (see src/lib/gallery.ts).
   const ordered = photos;
 
@@ -65,7 +69,7 @@ export function GalleryGrid({ photos, toolbar, empty }: { photos: GalleryPhoto[]
         ) : (
           <ul className="grid list-none grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {ordered.map((p, i) => (
-              <li key={p.src} className="reveal">
+              <li key={p.src} className="group/tile reveal relative">
                 <button
                   type="button"
                   onClick={() => show(i)}
@@ -79,6 +83,24 @@ export function GalleryGrid({ photos, toolbar, empty }: { photos: GalleryPhoto[]
                     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.75} className="size-4"><path d="M12 3h5v5M8 17H3v-5M17 3l-6 6M3 17l6-6" strokeLinecap="square" /></svg>
                   </span>
                 </button>
+                {saveable && (() => {
+                  const on = saved.has(p.src);
+                  return (
+                    <button
+                      type="button"
+                      onClick={() => toggle(p.src)}
+                      aria-pressed={on}
+                      aria-label={saveLabel(on)}
+                      title={saveLabel(on)}
+                      className={cn(
+                        "absolute right-3 top-3 z-10 flex size-10 cursor-pointer items-center justify-center rounded-full border backdrop-blur transition-[background-color,color,border-color,opacity] duration-(--dur-fast)",
+                        on ? "border-apex bg-apex text-ink opacity-100" : "border-white/30 bg-ink/60 text-fg opacity-90 hover:border-apex hover:text-apex md:opacity-0 md:group-hover/tile:opacity-100 md:focus-visible:opacity-100",
+                      )}
+                    >
+                      <svg aria-hidden viewBox="0 0 24 24" className="size-[18px]" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth={2}><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.6 4.5 7 4.5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.4 0 5.6 3.4 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" strokeLinejoin="round" /></svg>
+                    </button>
+                  );
+                })()}
               </li>
             ))}
           </ul>
@@ -107,6 +129,21 @@ export function GalleryGrid({ photos, toolbar, empty }: { photos: GalleryPhoto[]
               </span>
               {current.event && <span className="hidden font-display text-micro font-bold uppercase tracking-eyebrow text-fg-subtle sm:inline">{current.event}</span>}
             </div>
+            <div className="flex items-center gap-2">
+            {saveable && (() => {
+              const on = saved.has(current.src);
+              return (
+                <button
+                  type="button"
+                  onClick={() => toggle(current.src)}
+                  aria-pressed={on}
+                  className={cn("flex min-h-11 cursor-pointer items-center gap-2 rounded-apex border px-3 font-display text-micro font-bold uppercase transition-colors duration-(--dur-fast)", on ? "border-apex bg-apex text-ink" : "border-line-strong text-fg-muted hover:border-apex hover:text-fg")}
+                >
+                  <svg aria-hidden viewBox="0 0 24 24" className="size-[18px]" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth={2}><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.6 4.5 7 4.5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.4 0 5.6 3.4 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" strokeLinejoin="round" /></svg>
+                  <span className="hidden sm:inline">{on ? "Saved" : signedIn ? "Save" : "Sign in to save"}</span>
+                </button>
+              );
+            })()}
             <button
               ref={closeRef}
               type="button"
@@ -116,6 +153,7 @@ export function GalleryGrid({ photos, toolbar, empty }: { photos: GalleryPhoto[]
             >
               &times;
             </button>
+            </div>
           </div>
 
           <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-6 md:px-20">

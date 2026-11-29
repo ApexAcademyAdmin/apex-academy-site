@@ -1,5 +1,6 @@
 import { activeFields, optionLabel, PROFILE_FIELDS, TEAM_LABEL, type ProfileValues } from "@/lib/player-profile";
 import { cn } from "@/components/ui/cn";
+import { HighlightVideo } from "@/components/dashboard/HighlightVideo";
 
 const f = (key: string) => PROFILE_FIELDS.find((x) => x.key === key)!;
 
@@ -40,13 +41,7 @@ export function PlayerCard({ v, className }: { v: ProfileValues; className?: str
           </h2>
           <p className="mt-1 text-body-sm text-fg-muted">{[v.school, hometown].filter(Boolean).join("  ·  ") || "High school · Hometown"}</p>
         </div>
-        {v.highlight_url && (
-          <a href={v.highlight_url} target="_blank" rel="noopener noreferrer" className="group relative isolate inline-flex min-h-11 items-center gap-2 self-start px-5 font-display text-label font-bold uppercase text-ink no-underline">
-            <span aria-hidden className="slant absolute inset-0 -z-10 rounded-apex bg-apex transition-shadow group-hover:shadow-glow" />
-            <svg aria-hidden viewBox="0 0 20 20" fill="currentColor" className="size-4"><path d="M6 4l10 6-10 6V4z" /></svg>
-            Watch Video
-          </a>
-        )}
+        {v.highlight_url && <HighlightVideo url={v.highlight_url} />}
       </div>
 
       {/* Vitals strip */}

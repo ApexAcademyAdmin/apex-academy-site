@@ -72,7 +72,7 @@ export const PROFILE_FIELDS: ProfileField[] = [
   { key: "committed_school", label: "College", group: "Recruiting", when: (v) => v.recruiting_status === "committed" || v.recruiting_status === "signed" },
 
   // Media
-  { key: "highlight_url", label: "Highlight Video", group: "Media", type: "url", placeholder: "https://youtube.com/…" },
+  { key: "highlight_url", label: "Highlight Video", group: "Media", type: "url", placeholder: "https://youtube.com/…", hint: "YouTube or Vimeo links play right on your profile" },
   { key: "social_instagram", label: "Instagram", group: "Media", placeholder: "@handle", optional: true },
   { key: "social_twitter", label: "X / Twitter", group: "Media", placeholder: "@handle", optional: true },
 ];

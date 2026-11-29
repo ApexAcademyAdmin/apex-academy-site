@@ -1,7 +1,4 @@
 import type { ReactNode } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { ALUMNI } from "@/lib/alumni-data";
 import { CONTACT, LEAGUE_ENABLED } from "@/lib/constants";
 import { Button, Container, PageHero, Section, cn } from "@/components/ui";
 
@@ -90,35 +87,10 @@ const CHAPTERS: Chapter[] = [
   },
 ];
 
-/* Real players beside the chapter that talks about them. */
-const MOSAIC = ["oliveira-christian", "born-ian", "seeley-conner", "mcmahon-brandon"];
-function AlumniMosaic() {
-  const people = MOSAIC.map((slug) => ALUMNI.find((a) => a.slug === slug)).filter((a) => a?.photo);
-  return (
-    <Link href="/alumni" className="group mt-8 block max-w-[22rem] no-underline" aria-label="View Alumni">
-      <div className="grid grid-cols-2 gap-3 px-2">
-        {people.map((a, i) => (
-          <div key={a!.slug} className={cn("slant relative aspect-[4/5] overflow-hidden rounded-apex border border-line-strong/60 bg-ink transition-[border-color] duration-(--dur-base) ease-apex group-hover:border-apex/60", i % 2 === 1 && "translate-y-6")}>
-            <Image src={a!.photo!} alt={a!.name} width={440} height={550} sizes="11rem" className="unslant absolute inset-0 size-full scale-[1.14] object-cover object-top" />
-            <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/80 to-transparent" />
-          </div>
-        ))}
-      </div>
-      <span className="mt-10 flex items-center gap-2 font-display text-label font-bold uppercase text-apex">
-        View Alumni
-        <span aria-hidden className="transition-transform duration-(--dur-base) ease-apex group-hover:translate-x-1">→</span>
-      </span>
-    </Link>
-  );
-}
-
 /* One full-width band per chapter: outlined number + title (sticky) left, text right. */
 function Chapter({ c, n, tone }: { c: Chapter; n: string; tone: "base" | "surface" }) {
   return (
     <section id={c.id} className={cn("relative overflow-hidden border-t border-line", tone === "surface" ? "bg-surface" : "bg-ink")}>
-      {tone === "surface" && (
-        <Image src="/logos/apex-a-mark.png" alt="" aria-hidden width={680} height={680} className="pointer-events-none absolute -left-32 top-1/2 hidden w-[28rem] -translate-y-1/2 opacity-[0.035] lg:block" />
-      )}
       <Container className="relative">
         <article className="reveal grid gap-6 py-section lg:grid-cols-12 lg:gap-12">
           <header className="lg:col-span-4">
@@ -126,7 +98,6 @@ function Chapter({ c, n, tone }: { c: Chapter; n: string; tone: "base" | "surfac
               <span aria-hidden className="-mt-4 block font-perf text-numeral font-bold text-apex/60 text-outline text-outline-fill">{n}</span>
               <h2 className="mt-4 text-h2 font-extrabold uppercase">{c.label}</h2>
               <span aria-hidden className="slant mt-5 block h-1 w-10 bg-apex" />
-              {c.id === "what-success-looks-like" && <AlumniMosaic />}
             </div>
           </header>
           <div className="max-w-[66ch] space-y-5 text-body text-fg-muted lg:col-span-7 lg:col-start-6 lg:pt-3 [&>p:first-child]:text-body-lg [&>p:first-child]:text-fg">

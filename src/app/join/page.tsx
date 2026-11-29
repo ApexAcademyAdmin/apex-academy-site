@@ -128,7 +128,7 @@ export default function JoinPage() {
 
       {/* ── Content ── */}
       <div className={cn("relative flex-1 overflow-x-clip pb-section", step === 0 ? "pt-(--spacing-nav)" : "pt-8 lg:pt-[calc(var(--spacing-nav)+3rem)]")}>
-        <Backdrop light="left" markClassName="hidden lg:block -left-40 top-1/3 w-[40rem] -translate-y-1/2 opacity-[0.035]" />
+        <Backdrop light="left" mark={false} />
         <div className="container-page relative">
           {step === 0 ? (
             <div className="mx-auto max-w-2xl">

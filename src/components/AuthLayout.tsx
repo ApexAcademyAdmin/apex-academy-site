@@ -60,7 +60,7 @@ export function AuthLayout({
 }) {
   return (
     <main className="relative min-h-svh overflow-hidden">
-      <Backdrop light="left" markClassName="hidden lg:block -right-32 top-1/2 w-[46rem] -translate-y-1/2 opacity-[0.04]" />
+      <Backdrop light="left" mark={false} />
 
       <div className="container-page relative grid min-h-svh items-center gap-10 pb-section pt-[calc(var(--spacing-nav)+3rem)] lg:grid-cols-12 lg:gap-8 lg:pt-[calc(var(--spacing-nav)+2rem)]">
         {/* Headline */}

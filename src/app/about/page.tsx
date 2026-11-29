@@ -87,8 +87,31 @@ const CHAPTERS: Chapter[] = [
   },
 ];
 
+/* Title column stays in view while its text scrolls; first paragraph leads. */
+function Chapter({ c, n }: { c: Chapter; n: string }) {
+  return (
+    <article id={c.id} className="reveal grid gap-6 py-12 md:py-16 lg:grid-cols-12 lg:gap-12">
+      <header className="lg:col-span-4">
+        <div className="lg:sticky lg:top-[calc(var(--spacing-nav)+2.5rem)]">
+          <p className="flex items-center gap-3 font-display text-label font-bold uppercase tracking-eyebrow text-apex">
+            <span className="font-perf">{n}</span>
+            <span aria-hidden className="slant inline-block h-3.5 w-1 bg-apex" />
+          </p>
+          <h2 className="mt-4 text-h2 font-extrabold uppercase">{c.label}</h2>
+        </div>
+      </header>
+      <div className="max-w-[66ch] space-y-5 text-body text-fg-muted lg:col-span-7 lg:col-start-6 [&>p:first-child]:text-body-lg [&>p:first-child]:text-fg">
+        {c.body}
+      </div>
+    </article>
+  );
+}
+
 export default function AboutPage() {
   const pad = (n: number) => String(n + 1).padStart(2, "0");
+  const split = CHAPTERS.findIndex((c) => c.id === "what-success-looks-like") + 1;
+  const before = CHAPTERS.slice(0, split);
+  const after = CHAPTERS.slice(split);
 
   return (
     <main>
@@ -105,58 +128,36 @@ export default function AboutPage() {
         }
       />
 
-      {/* ══════ THE STORY ══════ */}
+      {/* ══════ THE STORY — one clean row per chapter ══════ */}
       <Section>
-        <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Chapter index — sticky on desktop */}
-          <nav aria-label="On this page" className="hidden lg:col-span-3 lg:block">
-            <ol className="sticky top-[calc(var(--spacing-nav)+2rem)] list-none space-y-1 border-l border-line">
-              {CHAPTERS.map((c, i) => (
-                <li key={c.id}>
-                  <a
-                    href={`#${c.id}`}
-                    className="group -ml-px flex items-baseline gap-3 border-l-2 border-transparent py-2 pl-4 no-underline transition-colors duration-(--dur-fast) ease-apex hover:border-apex"
-                  >
-                    <span className="font-perf text-micro text-fg-subtle transition-colors group-hover:text-apex">{pad(i)}</span>
-                    <span className="font-display text-label font-bold uppercase text-fg-subtle transition-colors group-hover:text-fg">{c.label}</span>
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-
-          {/* Chapters */}
-          <div className="lg:col-span-8 lg:col-start-5">
-            {CHAPTERS.map((c, i) => (
-              <article
-                key={c.id}
-                id={c.id}
-                className="reveal grid gap-4 border-t border-line py-10 first:border-t-0 first:pt-0 md:grid-cols-[5rem_1fr] md:gap-8 md:py-12"
-              >
-                <div className="flex items-center gap-3 md:block">
-                  <span className="font-perf text-h2 font-bold leading-none text-apex/80">{pad(i)}</span>
-                  <span aria-hidden className="slant inline-block h-1 w-8 bg-apex md:mt-4 md:block" />
-                </div>
-                <div className="max-w-[64ch]">
-                  <h2 className="text-h3 font-extrabold uppercase">{c.label}</h2>
-                  <div className="mt-5 space-y-4 text-body text-fg-muted">{c.body}</div>
-                </div>
-              </article>
-            ))}
-          </div>
+        <div className="divide-y divide-line [&>article:first-child]:pt-0 [&>article:last-child]:pb-0">
+          {before.map((c, i) => (
+            <Chapter key={c.id} c={c} n={pad(i)} />
+          ))}
         </div>
       </Section>
 
-      {/* ══════ STATEMENT ══════ */}
+      {/* ══════ STATEMENT — the line that closes "What Success Looks Like" ══════ */}
       <section className="relative overflow-hidden border-y border-line-strong/60 bg-surface">
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_100%_at_50%_100%,rgb(23_252_19/0.10),transparent_70%)]" />
-        <Container className="relative py-section text-center">
-          <span aria-hidden className="slant mx-auto mb-6 block h-1 w-12 bg-apex" />
-          <p className="reveal mx-auto max-w-[22ch] font-display text-h1 font-extrabold uppercase text-fg">
-            The game is the vehicle. <span className="accent-text">The person is the purpose.</span>
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_100%_at_50%_100%,rgb(23_252_19/0.12),transparent_70%)]" />
+        <Container className="relative py-section text-center md:py-24">
+          <span aria-hidden className="slant mx-auto mb-7 block h-1 w-12 bg-apex" />
+          <p className="reveal mx-auto font-display text-h1 font-extrabold uppercase text-fg">
+            <span className="block">The game is the vehicle.</span>
+            <span className="accent-text block">The person is the purpose.</span>
           </p>
         </Container>
       </section>
+
+      {after.length > 0 && (
+        <Section>
+          <div className="divide-y divide-line [&>article:first-child]:pt-0 [&>article:last-child]:pb-0">
+            {after.map((c, i) => (
+              <Chapter key={c.id} c={c} n={pad(before.length + i)} />
+            ))}
+          </div>
+        </Section>
+      )}
 
       {/* ══════ COACH'S WORD + JOIN ══════ */}
       <Section>

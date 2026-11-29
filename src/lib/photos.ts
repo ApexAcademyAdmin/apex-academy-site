@@ -11,6 +11,7 @@ export const PHOTOS = {
   "home-band-2": "/photos/home-band-2.a7ad9b33.jpg",
   "home-band-3": "/photos/home-band-3.3539c538.jpg",
   "home-band-4": "/photos/home-band-4.f1e319fa.jpg",
+  "home-join": "/photos/home-join.7d17996a.jpg",
 
   // About
   "about-hero-main": "/photos/about-hero-main.37a10c59.jpg",
@@ -18,7 +19,7 @@ export const PHOTOS = {
   "about-hero-right": "/photos/about-hero-right.80d0dc9d.jpg",
   "about-development": "/photos/about-development.695e4ac1.jpg",
   "about-opportunity": "/photos/about-opportunity.7652af10.jpg",
-  "about-success": "/photos/about-success.82b6190b.jpg",
+  "about-success": "/photos/about-success.f655f59c.jpg",
 
   // Teams
   "teams-hero-main": "/photos/teams-hero-main.0e1ac953.jpg",

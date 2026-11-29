@@ -160,15 +160,20 @@ export default function Home() {
       {/* ══════════ CLOSE ══════════ */}
       <section className="relative overflow-hidden border-t border-line-strong/60">
         <Backdrop light="bottom" markClassName="left-1/2 top-1/2 w-[34rem] -translate-x-1/2 -translate-y-1/2 opacity-[0.04]" />
-        <Container className="relative py-section md:py-24">
-          <div className="reveal flex flex-col items-center text-center">
-            <span aria-hidden className="slant mb-6 block h-1 w-12 bg-apex" />
-            <h2 className="text-h1 font-extrabold uppercase">
-              Ready To <span className="accent-text">Get Started?</span>
-            </h2>
-            <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-              <Button href="/join" size="lg">Join Apex</Button>
-              {LEAGUE_ENABLED && <Button href="/league/register" variant="outline" size="lg">Register A Team</Button>}
+        <Container className="relative py-section md:py-20">
+          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-8">
+            <div className="reveal flex flex-col items-center text-center lg:col-span-5 lg:items-start lg:text-left">
+              <span aria-hidden className="slant mb-6 block h-1 w-12 bg-apex" />
+              <h2 className="text-h1 font-extrabold uppercase">
+                Ready To <span className="accent-text">Get Started?</span>
+              </h2>
+              <div className="mt-9 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+                <Button href="/join" size="lg">Join Apex</Button>
+                {LEAGUE_ENABLED && <Button href="/league/register" variant="outline" size="lg">Register A Team</Button>}
+              </div>
+            </div>
+            <div className="reveal mx-auto w-full max-w-[40rem] px-6 lg:col-span-7 lg:max-w-none">
+              <PhotoFrame slot="home-join" aspect="aspect-[4/3]" active sizes="(min-width: 1024px) 46rem, 100vw" />
             </div>
           </div>
         </Container>

@@ -6,6 +6,7 @@ import { activeFields, PROFILE_FIELDS, PROFILE_GROUPS, profileCompletion, toValu
 import { Button, Input, Label, Select } from "@/components/ui";
 import { DashCard, DashHeader, StatusPill } from "@/components/dashboard/ui";
 import { PlayerCard } from "@/components/dashboard/PlayerCard";
+import { VideoPreview } from "@/components/dashboard/HighlightVideo";
 
 const GROUP_INTRO: Record<string, string> = {
   Metrics: "Only the numbers coaches ask for at your position. Use verified measurements from a showcase or Apex testing.",
@@ -117,6 +118,7 @@ export default function ProfilePage() {
                       />
                     )}
                     {f.hint && <p className="mt-1.5 text-micro text-fg-subtle">{f.hint}</p>}
+                    {f.key === "highlight_url" && <VideoPreview url={values.highlight_url ?? ""} />}
                   </div>
                 ))}
               </div>

@@ -89,3 +89,26 @@ export function HighlightVideo({ url, children }: { url: string; children?: Reac
     </>
   );
 }
+
+/** Live preview under the Highlight Video field while editing (no autoplay). */
+export function VideoPreview({ url }: { url: string }) {
+  const source = url.trim() ? videoSource(url) : null;
+  if (!url.trim()) return null;
+  if (!source) return <p className="mt-2 text-body-sm text-red-300">That doesn&apos;t look like a valid link.</p>;
+  if (source.kind === "link") {
+    return <p className="mt-2 text-body-sm text-fg-muted">This link can&apos;t play on your profile; it will open in a new tab. YouTube or Vimeo links play right on the page.</p>;
+  }
+  const src = source.src.replace("autoplay=1", "autoplay=0");
+  return (
+    <div className="mt-3 max-w-xl">
+      <p className="mb-2 font-display text-micro font-bold uppercase tracking-eyebrow text-apex">Preview · this is the video coaches will see on your profile</p>
+      <div className="relative aspect-video overflow-hidden rounded-apex border border-line-strong bg-ink">
+        {source.kind === "iframe" ? (
+          <iframe key={src} src={src} title="Highlight video preview" className="absolute inset-0 size-full" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+        ) : (
+          <video key={src} src={src} controls playsInline preload="metadata" className="absolute inset-0 size-full object-contain" />
+        )}
+      </div>
+    </div>
+  );
+}

@@ -102,7 +102,7 @@ function Chapter({ c, n, tone }: { c: Chapter; n: string; tone: "base" | "surfac
               <span aria-hidden className="-mt-3 block font-perf text-numeral font-bold text-apex/60 text-outline text-outline-fill">{n}</span>
               <h2 className="mt-2 text-h2 font-extrabold uppercase">{c.label}</h2>
               <span aria-hidden className="slant mt-4 block h-1 w-10 bg-apex" />
-              {c.photo && <PhotoFrame slot={c.photo} aspect="aspect-[4/3]" sizes="(min-width: 1024px) 22rem, 90vw" className="mt-8 hidden max-w-[22rem] lg:block" />}
+              {c.photo && <PhotoFrame slot={c.photo} aspect="aspect-[4/3]" sizes="(min-width: 1024px) 30rem, 100vw" className="mt-8 hidden max-w-[22rem] lg:block" />}
             </div>
           </header>
           <div className="max-w-[66ch] space-y-4 text-body text-fg-muted lg:col-span-7 lg:col-start-6 lg:pt-3 [&>p:first-child]:text-body-lg [&>p:first-child]:text-fg">

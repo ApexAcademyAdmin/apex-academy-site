@@ -132,7 +132,7 @@ export default function Home() {
           <ul className="reveal grid list-none grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
             {BAND.map((slot, i) => (
               <li key={slot} className={cn(i % 2 === 1 && "md:translate-y-8")}>
-                <PhotoFrame slot={slot} aspect="aspect-[4/5]" active={i === 1} sizes="(min-width: 768px) 18rem, 45vw" />
+                <PhotoFrame slot={slot} aspect="aspect-[4/5]" active={i === 1} sizes="(min-width: 768px) 24rem, 60vw" />
               </li>
             ))}
           </ul>

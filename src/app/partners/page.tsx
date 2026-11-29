@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Badge, Button, PageHero, PhotoStack, Section, cn } from "@/components/ui";
+import { Badge, Button, PageHero, PhotoFrame, Section, cn } from "@/components/ui";
 import { CONTACT } from "@/lib/constants";
 
 const PARTNERS = [
@@ -42,7 +42,7 @@ export default function PartnersPage() {
         title="Our"
         accent="Partners"
         current="Partners"
-        visual={<PhotoStack priority className="lg:h-[26rem]" items={[{ slot: "team-prospects" }, { slot: "team-premier" }, { slot: "partners-hero" }]} />}
+        visual={<div className="mx-auto w-full max-w-[22rem] lg:mr-[8%]"><PhotoFrame slot="partners-hero" active priority sizes="(min-width: 1024px) 30rem, 90vw" /></div>}
         intro={<p>The brands and organizations that power Apex Academy.</p>}
       />
 

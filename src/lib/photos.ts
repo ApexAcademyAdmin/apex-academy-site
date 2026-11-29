@@ -7,33 +7,33 @@
  */
 export const PHOTOS = {
   // Home
-  "home-band-1": null,
-  "home-band-2": null,
-  "home-band-3": null,
-  "home-band-4": null,
+  "home-band-1": "/photos/home-band-1.72c9954f.jpg",
+  "home-band-2": "/photos/home-band-2.a7ad9b33.jpg",
+  "home-band-3": "/photos/home-band-3.3539c538.jpg",
+  "home-band-4": "/photos/home-band-4.f1e319fa.jpg",
 
   // About
-  "about-hero-main": null,
-  "about-hero-left": null,
-  "about-hero-right": null,
-  "about-development": null,
-  "about-opportunity": null,
-  "about-success": null,
+  "about-hero-main": "/photos/about-hero-main.37a10c59.jpg",
+  "about-hero-left": "/photos/about-hero-left.1f71678b.jpg",
+  "about-hero-right": "/photos/about-hero-right.80d0dc9d.jpg",
+  "about-development": "/photos/about-development.695e4ac1.jpg",
+  "about-opportunity": "/photos/about-opportunity.7652af10.jpg",
+  "about-success": "/photos/about-success.82b6190b.jpg",
 
   // Teams
-  "teams-hero-main": null,
-  "teams-hero-left": null,
-  "teams-hero-right": null,
-  "team-premier": null,
-  "team-prospects": null,
+  "teams-hero-main": "/photos/teams-hero-main.0e1ac953.jpg",
+  "teams-hero-left": "/photos/teams-hero-left.7988084a.jpg",
+  "teams-hero-right": "/photos/teams-hero-right.b19a3589.jpg",
+  "team-premier": "/photos/team-premier.3c3776d5.jpg",
+  "team-prospects": "/photos/team-prospects.7c005906.jpg",
   "team-14u": null,
   "team-12u": null,
   "team-10u": null,
 
   // Events / partners / shop
-  "events-hero": null,
-  "combine-hero": null,
-  "partners-hero": null,
+  "events-hero": "/photos/events-hero.8b808066.jpg",
+  "combine-hero": "/photos/combine-hero.e0385558.jpg",
+  "partners-hero": "/photos/partners-hero.84b69bab.jpg",
 
 } satisfies Record<string, string | null>;
 

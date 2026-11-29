@@ -26,7 +26,7 @@ type FrameProps = {
 /** Placeholder: Apex texture, faint A-mark and a camera glyph. */
 function Placeholder({ slant }: { slant?: boolean }) {
   return (
-    <div className={cn("absolute inset-0", slant && "unslant scale-[1.14]")}>
+    <div className={cn("absolute inset-y-0", slant ? "-inset-x-[15%] unslant" : "inset-x-0")}>
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_70%_at_50%_30%,var(--color-raised),var(--color-ink)_80%)]" />
       <div className="absolute inset-0 [background-image:repeating-linear-gradient(-78deg,transparent_0_22px,rgb(255_255_255/0.03)_22px_23px)]" />
       <Image src="/logos/apex-a-mark.png" alt="" aria-hidden width={340} height={340} className="absolute left-1/2 top-[42%] w-[46%] max-w-48 -translate-x-1/2 -translate-y-1/2 opacity-[0.07]" />
@@ -45,7 +45,7 @@ function Placeholder({ slant }: { slant?: boolean }) {
  * A photo frame in the home-hero style. Shows the image when one is set,
  * otherwise a designed placeholder so the layout is final before photos land.
  */
-export function PhotoFrame({ slot, src, alt = "", aspect = "aspect-[4/5]", slant = true, active, priority, sizes = "(min-width: 1024px) 24rem, 80vw", position = "object-center", className, children }: FrameProps) {
+export function PhotoFrame({ slot, src, alt = "", aspect = "aspect-[4/5]", slant = true, active, priority, sizes = "(min-width: 1024px) 34rem, 100vw", position = "object-center", className, children }: FrameProps) {
   const image = src ?? (slot ? PHOTOS[slot] : null);
   return (
     <div
@@ -58,7 +58,10 @@ export function PhotoFrame({ slot, src, alt = "", aspect = "aspect-[4/5]", slant
       )}
     >
       {image ? (
-        <Image src={image} alt={alt} fill priority={priority} sizes={sizes} className={cn("object-cover", position, slant && "unslant scale-[1.14]")} />
+        // Leaning frames: the upright photo is widened so it covers the whole slanted shape (no corner gaps).
+        <div className={cn("absolute inset-y-0", slant ? "-inset-x-[15%] unslant" : "inset-x-0")}>
+          <Image src={image} alt={alt} fill priority={priority} sizes={sizes} className={cn("object-cover", position)} />
+        </div>
       ) : (
         <Placeholder slant={slant} />
       )}

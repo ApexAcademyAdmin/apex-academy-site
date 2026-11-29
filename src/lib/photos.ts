@@ -14,17 +14,17 @@ export const PHOTOS = {
   "home-join": "/photos/home-join.7d17996a.jpg",
 
   // About
-  "about-hero-main": "/photos/about-hero-main.37a10c59.jpg",
-  "about-hero-left": "/photos/about-hero-left.1f71678b.jpg",
+  "about-hero-main": "/photos/about-hero-main.2c5d6293.jpg",
+  "about-hero-left": "/photos/about-hero-left.534702af.jpg",
   "about-hero-right": "/photos/about-hero-right.80d0dc9d.jpg",
-  "about-development": "/photos/about-development.695e4ac1.jpg",
+  "about-development": "/photos/about-development.6738a432.jpg",
   "about-opportunity": "/photos/about-opportunity.7652af10.jpg",
   "about-success": "/photos/about-success.f655f59c.jpg",
 
   // Teams
   "teams-hero-main": "/photos/teams-hero-main.0e1ac953.jpg",
   "teams-hero-left": "/photos/teams-hero-left.7988084a.jpg",
-  "teams-hero-right": "/photos/teams-hero-right.b19a3589.jpg",
+  "teams-hero-right": "/photos/teams-hero-right.266c11bc.jpg",
   "team-premier": "/photos/team-premier.3c3776d5.jpg",
   "team-prospects": "/photos/team-prospects.7c005906.jpg",
   "team-14u": null,
@@ -33,8 +33,6 @@ export const PHOTOS = {
 
   // Events / partners / shop
   "events-hero": "/photos/events-hero.8b808066.jpg",
-  "combine-hero": "/photos/combine-hero.e0385558.jpg",
-  "partners-hero": "/photos/partners-hero.84b69bab.jpg",
 
 } satisfies Record<string, string | null>;
 

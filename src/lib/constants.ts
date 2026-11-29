@@ -34,6 +34,7 @@ const ALL_NAV_LINKS: NavLink[] = [
   },
   { title: "Schedule", href: "/schedule" },
   { title: "Alumni", href: "/alumni" },
+  { title: "Gallery", href: "/gallery" },
   {
     title: "League",
     href: "/league",

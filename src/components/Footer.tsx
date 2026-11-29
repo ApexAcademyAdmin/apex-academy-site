@@ -8,7 +8,7 @@ import { Backdrop } from "@/components/ui/Backdrop";
 import { Button } from "@/components/ui/Button";
 
 const GROUPS: { title: string; hrefs: string[] }[] = [
-  { title: "Academy", hrefs: ["/", "/about", "/alumni"] },
+  { title: "Academy", hrefs: ["/", "/about", "/alumni", "/gallery"] },
   { title: "Program", hrefs: ["/teams", "/schedule", "/league", "/live", "/shop"] },
 ];
 

@@ -134,7 +134,11 @@ export function clock(hhmm: string) {
   return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 }
 
+/** "6:00–8:00 PM" when both are PM/AM, otherwise "11:00 AM–1:00 PM". */
 export function timeRange(e: { start?: string; end?: string }) {
   if (!e.start) return null;
-  return e.end ? `${clock(e.start)}–${clock(e.end)}` : clock(e.start);
+  if (!e.end) return clock(e.start);
+  const [a, b] = [clock(e.start), clock(e.end)];
+  const sameHalf = a.slice(-2) === b.slice(-2);
+  return sameHalf ? `${a.slice(0, -3)}–${b}` : `${a}–${b}`;
 }

@@ -6,10 +6,10 @@ import { longDay, monthGrid, monthLabel, shiftMonth } from "@/lib/time";
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 /* Type colours — all shades of the brand: games lead in solid Apex green. */
-const TYPE_STYLE: Record<EntryType, { cell: string; dot: string; text: string }> = {
-  game: { cell: "border-apex/50 bg-apex/[0.09]", dot: "bg-apex", text: "text-apex" },
-  meeting: { cell: "border-fg/30 bg-white/[0.05]", dot: "bg-fg", text: "text-fg" },
-  practice: { cell: "border-apex-deep/60 bg-surface", dot: "bg-apex-deep", text: "text-apex-bright/80" },
+const TYPE_STYLE: Record<EntryType, { chip: string; bar: string; dot: string; text: string }> = {
+  game: { chip: "bg-apex/[0.12] border-apex/45", bar: "bg-apex", dot: "bg-apex", text: "text-apex" },
+  practice: { chip: "bg-apex-deep/[0.16] border-apex-deep/60", bar: "bg-apex-deep", dot: "bg-apex-deep", text: "text-apex-bright" },
+  meeting: { chip: "bg-white/[0.06] border-line-strong", bar: "bg-fg", dot: "bg-fg", text: "text-fg" },
 };
 
 /** Program-wide entries read as their title ("Program Practice"); team entries as "Premier · Game". */
@@ -107,8 +107,8 @@ export function ApexCalendar({
             const list = byDay.get(key) ?? [];
             const off = noPractice.find((n) => n.date === key);
             const isToday = key === today;
-            const lead = list[0]?.type;
             const label = `${longDay(key)}${list.length ? `, ${list.map((e) => (e.team === "all" ? e.title : `${TEAM_LABELS[e.team]} ${e.title}`)).join(", ")}` : ""}${off ? `, ${off.name}, no practice` : ""}`;
+            const weekend = [5, 6].includes(grid.findIndex((g) => g.key === key) % 7);
             return (
               <div
                 key={key}
@@ -116,49 +116,60 @@ export function ApexCalendar({
                 aria-label={label}
                 aria-current={isToday ? "date" : undefined}
                 className={cn(
-                  "relative flex min-h-14 flex-col rounded-apex border p-1.5 transition-colors duration-(--dur-fast) sm:min-h-32 sm:p-2.5",
-                  lead ? TYPE_STYLE[lead].cell : "border-line/70 bg-surface",
-                  !inMonth && "opacity-35",
+                  "relative flex min-h-16 flex-col rounded-apex border p-1.5 sm:min-h-36 sm:p-2",
+                  isToday ? "border-apex/70 shadow-[inset_0_0_0_1px_rgb(23_252_19/0.25)]" : "border-line",
+                  inMonth ? (weekend ? "bg-raised/40" : "bg-surface") : "bg-ink/60",
                 )}
               >
-                <span
-                  className={cn(
-                    "relative isolate flex size-6 items-center justify-center self-center font-display text-body-sm font-bold sm:self-start",
-                    isToday ? "text-ink" : list.length ? "text-fg" : "text-fg-subtle",
-                  )}
-                >
-                  {isToday && <span aria-hidden className="slant absolute inset-0 -z-10 rounded-apex bg-apex shadow-glow-sm" />}
-                  {Number(key.slice(8))}
-                </span>
+                {/* Date */}
+                <div className="flex items-center justify-center sm:justify-between">
+                  <span
+                    className={cn(
+                      "relative isolate flex h-6 min-w-6 items-center justify-center px-1 font-perf text-label font-bold",
+                      isToday ? "text-ink" : !inMonth ? "text-fg-subtle/40" : list.length ? "text-fg" : "text-fg-subtle",
+                    )}
+                  >
+                    {isToday && <span aria-hidden className="slant absolute inset-0 -z-10 rounded-apex bg-apex shadow-glow-sm" />}
+                    {Number(key.slice(8))}
+                  </span>
+                  {isToday && <span className="hidden font-display text-micro font-bold uppercase text-apex sm:block">Today</span>}
+                </div>
 
                 {/* Mobile: one slanted marker per entry */}
                 {list.length > 0 && (
-                  <span aria-hidden className="mt-1 flex justify-center gap-1 sm:hidden">
+                  <span aria-hidden className={cn("mt-1.5 flex justify-center gap-1 sm:hidden", !inMonth && "opacity-40")}>
                     {list.slice(0, 3).map((e, i) => (
                       <span key={i} className={cn("slant h-2.5 w-1.5", TYPE_STYLE[e.type].dot)} />
                     ))}
                   </span>
                 )}
-                {off && <span aria-hidden className="mx-auto mt-1 h-0.5 w-4 bg-line-strong sm:hidden" />}
+                {off && <span aria-hidden className="mx-auto mt-1.5 h-0.5 w-4 bg-line-strong sm:hidden" />}
 
-                {/* Desktop: details */}
-                <span className="mt-auto hidden space-y-2 pt-2 sm:block">
+                {/* Desktop: event cards — every card reserves a time line */}
+                <div className={cn("mt-2 hidden flex-col gap-1.5 sm:flex", !inMonth && "opacity-40")}>
                   {off && (
-                    <span className="block">
-                      <span className="block text-micro font-semibold leading-tight text-fg-muted">{off.name}</span>
-                      <span className="block font-display text-micro font-bold uppercase text-fg-subtle">No practice</span>
-                    </span>
+                    <div className="rounded-apex border border-dashed border-line-strong px-2 py-1.5">
+                      <div className="truncate text-micro font-semibold text-fg-muted">{off.name}</div>
+                      <div className="font-display text-micro font-bold uppercase text-fg-subtle">No practice</div>
+                    </div>
                   )}
                   {list.map((e, i) => (
-                    <span key={i} className={cn("block border-l-2 border-current pl-2 leading-tight", TYPE_STYLE[e.type].text)}>
-                      <span className={cn("block font-display text-micro font-bold uppercase", TYPE_STYLE[e.type].text)}>
-                        {kicker(e)}
-                      </span>
-                      {showTitle(e) && <span className="mt-0.5 block font-display text-label font-extrabold uppercase text-fg">{e.title}</span>}
-                      {timeRange(e) && <span className="mt-0.5 block whitespace-nowrap text-micro text-fg-muted">{timeRange(e)} ET</span>}
-                    </span>
+                    <div key={i} className={cn("relative overflow-hidden rounded-apex border py-1.5 pl-3 pr-2", TYPE_STYLE[e.type].chip)}>
+                      <span aria-hidden className={cn("absolute inset-y-0 left-0 w-[3px]", TYPE_STYLE[e.type].bar)} />
+                      <div className={cn("truncate font-display text-micro font-extrabold uppercase leading-tight", TYPE_STYLE[e.type].text)}>{kicker(e)}</div>
+                      {showTitle(e) && <div className="mt-0.5 truncate font-display text-micro font-bold uppercase leading-tight text-fg">{e.title}</div>}
+                      {timeRange(e) && (
+                        <div className="mt-1 flex items-start gap-1.5 text-micro leading-tight text-fg-muted">
+                          <svg aria-hidden viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.6} className="mt-px size-3 shrink-0">
+                            <circle cx="8" cy="8" r="6.25" />
+                            <path d="M8 4.75V8l2.25 1.5" strokeLinecap="round" />
+                          </svg>
+                          {timeRange(e)}
+                        </div>
+                      )}
+                    </div>
                   ))}
-                </span>
+                </div>
               </div>
             );
           })}
@@ -187,7 +198,13 @@ export function ApexCalendar({
                     {e.location && <div className="mt-0.5 text-body-sm text-fg-subtle">{e.location}</div>}
                   </div>
                   {timeRange(e) && (
-                    <div className="col-start-2 text-body-sm font-semibold text-fg-muted sm:col-start-auto sm:text-right">{timeRange(e)} ET</div>
+                    <div className="col-start-2 flex items-center gap-2 text-body-sm font-semibold text-fg-muted sm:col-start-auto sm:justify-end">
+                      <svg aria-hidden viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.6} className="size-4 shrink-0">
+                        <circle cx="8" cy="8" r="6.25" />
+                        <path d="M8 4.75V8l2.25 1.5" strokeLinecap="round" />
+                      </svg>
+                      {timeRange(e)} ET
+                    </div>
                   )}
                 </li>
               ))}

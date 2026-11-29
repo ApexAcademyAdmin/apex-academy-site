@@ -8,9 +8,9 @@
 export const PHOTOS = {
   // Home
   "home-band-1": "/photos/home-band-1.2c5d6293.jpg",
-  "home-band-2": "/photos/home-band-2.a7ad9b33.jpg",
-  "home-band-3": "/photos/home-band-3.3539c538.jpg",
-  "home-band-4": "/photos/home-band-4.56c12961.jpg",
+  "home-band-2": "/photos/home-band-4.56c12961.jpg",
+  "home-band-3": "/photos/home-band-2.a7ad9b33.jpg",
+  "home-band-4": "/photos/home-band-3.3539c538.jpg",
   "home-join": "/photos/home-join.7d17996a.jpg",
 
   // About

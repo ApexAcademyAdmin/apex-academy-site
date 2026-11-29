@@ -3,6 +3,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { formatPrice, getProduct, getShipping, TAX_RATE } from "@/lib/store-data";
 import { VENMO } from "@/lib/constants";
+import { orderButtons } from "@/lib/order-actions";
 
 // Store order (paid by Venmo) → receipt in the private 🧾│store-orders staff channel.
 // Totals are computed here from the catalog; client prices are never trusted.
@@ -74,7 +75,7 @@ export async function POST(request: Request) {
   });
   if (dbError) console.error("store_orders insert", dbError);
 
-  const ok = await postReceipt(process.env.DISCORD_ORDERS_WEBHOOK, {
+  const { ok, messageId } = await postReceipt(process.env.DISCORD_ORDERS_WEBHOOK, {
     title: `New Order ${number} · ${formatPrice(totalCents)}`,
     description: `**Awaiting Venmo payment** to @${VENMO.handle} with note **${number}**`,
     fields: [
@@ -84,7 +85,9 @@ export async function POST(request: Request) {
       { name: method === "pickup" ? "Delivery" : `Ship to · ${ship.label}`, value: method === "pickup" ? ship.label : [address.line1, address.line2, `${address.city}, ${address.state} ${address.zip}`].filter(Boolean).join("\n") },
     ],
     footer: "apexacademy.gg/shop",
+    components: orderButtons(number, "pending"),
   });
+  if (messageId && !dbError) await createAdminClient().from("store_orders").update({ discord_message_id: messageId }).eq("order_number", number);
 
   if (!ok && dbError) return Response.json({ error: "We couldn't place your order. Please try again, or email admin@apexacademy.gg." }, { status: 502 });
   return Response.json({ orderNumber: number, totalCents });

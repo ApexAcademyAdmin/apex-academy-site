@@ -92,3 +92,6 @@ create policy "Members read their own photos" on public.photo_tags
 drop policy if exists "Staff manage photo tags" on public.photo_tags;
 create policy "Staff manage photo tags" on public.photo_tags
   for all to authenticated using (public.is_staff()) with check (public.is_staff());
+
+-- Discord receipt message for each order (so status buttons can update it in place).
+alter table public.store_orders add column if not exists discord_message_id text;

@@ -36,7 +36,7 @@ export async function POST(request: Request) {
   if (dbError) console.error("tryout_registrations insert", dbError);
 
   const line = (...parts: [string, string][]) => parts.filter(([, v]) => v).map(([k, v]) => `**${k}:** ${v}`).join("\n");
-  const ok = await postReceipt(process.env.DISCORD_JOIN_WEBHOOK, {
+  const { ok } = await postReceipt(process.env.DISCORD_JOIN_WEBHOOK, {
     title: `New Registration · ${first} ${last}`,
     description: [s(f.gradYear, 10) && `Class of ${s(f.gradYear, 10)}`, s(f.primaryPosition, 40), [s(f.city, 60), s(f.state, 20)].filter(Boolean).join(", ")].filter(Boolean).join("  ·  "),
     fields: [

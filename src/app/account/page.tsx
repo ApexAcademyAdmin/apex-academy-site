@@ -8,7 +8,7 @@ import { upcomingEntries, timeRange, type CalendarEntry } from "@/lib/schedule";
 import { dateKey } from "@/lib/time";
 import { CONTACT } from "@/lib/constants";
 import { DashCard, DashHeader, DashLink, REG_STATUS, StatusPill } from "@/components/dashboard/ui";
-import { PROFILE_FIELDS } from "@/lib/player-profile";
+import { profileCompletion, type ProfileValues } from "@/lib/player-profile";
 import { cn } from "@/components/ui/cn";
 
 type Stats = { profilePct: number; reg: string | null; unpaid: number; photos: number; staffRegs?: number; staffUnpaid?: number };
@@ -44,8 +44,8 @@ export default function DashboardHome() {
         sb.from("store_orders").select("id", { count: "exact", head: true }).eq("user_id", uid).eq("status", "pending"),
         sb.from("photo_tags").select("id", { count: "exact", head: true }).eq("user_id", uid),
       ]);
-      const filled = prof.data ? PROFILE_FIELDS.filter((f) => (prof.data as Record<string, unknown>)[f.key]).length : 0;
-      const s: Stats = { profilePct: Math.round((filled / PROFILE_FIELDS.length) * 100), reg: reg.data?.status ?? null, unpaid: orders.count ?? 0, photos: photos.count ?? 0 };
+      const pv = Object.fromEntries(Object.entries((prof.data ?? {}) as Record<string, unknown>).map(([k, x]) => [k, x == null ? "" : String(x)])) as ProfileValues;
+      const s: Stats = { profilePct: prof.data ? profileCompletion(pv) : 0, reg: reg.data?.status ?? null, unpaid: orders.count ?? 0, photos: photos.count ?? 0 };
       if (ctx.role === "admin") {
         const [r, o] = await Promise.all([
           sb.from("tryout_registrations").select("id", { count: "exact", head: true }).in("status", ["received", "reviewing"]),

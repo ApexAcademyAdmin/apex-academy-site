@@ -10,6 +10,7 @@ import type { Game } from "@/lib/scoring-types";
 import { GAME_TYPE_LABELS } from "@/lib/scoring-types";
 import { Badge, Button, Card, Container, EmptyState, LiveDot, Section, SectionHeading, cn } from "@/components/ui";
 import { CONTACT } from "@/lib/constants";
+import { TeamRoster } from "@/components/TeamRoster";
 
 /* Small uppercase label above a list */
 function ListLabel({ children }: { children: React.ReactNode }) {
@@ -83,50 +84,35 @@ export default function TeamPage() {
         </div>
       )}
 
-      {/* ══════ ROSTER ══════ */}
+      {/* ══════ ROSTER (from players' public dashboard profiles) ══════ */}
       <Section atmosphere="left">
         <div className="reveal">
-          <SectionHeading eyebrow={team.roster.length > 0 ? `${team.roster.length} Players` : undefined} title="Active" accent="Roster" />
+          <SectionHeading title="Active" accent="Roster" />
         </div>
-        {team.roster.length === 0 ? (
-          <div className="reveal relative overflow-hidden rounded-apex border border-line bg-[linear-gradient(110deg,var(--color-raised),var(--color-surface)_60%)] shadow-card">
-            <ul aria-hidden className="grid list-none grid-cols-2 gap-3 p-4 opacity-40 sm:grid-cols-4 md:gap-4 md:p-5">
-              {[0, 1, 2, 3].map((i) => (
-                <li key={i} className={cn(i > 1 && "hidden sm:block")}>
-                  <div className="flex aspect-[4/3] items-center justify-center rounded-apex border border-line bg-[radial-gradient(ellipse_at_50%_40%,var(--color-raised),var(--color-ink)_75%)]">
-                    <span className="font-perf text-h1 font-bold leading-none text-fg-subtle/50">00</span>
-                  </div>
-                  <span className="mt-3 block h-2 w-1/2 rounded-apex bg-line-strong" />
-                  <span className="mt-2 block h-2 w-3/4 rounded-apex bg-line" />
-                </li>
-              ))}
-            </ul>
-            <div className="absolute inset-0 flex items-center justify-center">
-              <p className="relative isolate px-5 py-2 font-display text-label font-extrabold uppercase text-fg">
-                <span aria-hidden className="slant absolute inset-0 -z-10 rounded-apex border border-apex/50 bg-ink/90 shadow-glow-sm" />
-                Roster coming soon.
-              </p>
-            </div>
-          </div>
-        ) : (
-        <ul className="grid list-none grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-4">
-          {[...team.roster].sort((a, b) => a.name.split(" ").pop()!.localeCompare(b.name.split(" ").pop()!)).map((player, i) => (
-            <li key={i} className="reveal">
-              <Card href={`/teams/${teamId}/player/${player.number}`} padding="sm" className="flex h-full flex-col !p-0">
-                <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden border-b border-line bg-[radial-gradient(ellipse_at_50%_40%,var(--color-raised),var(--color-ink)_75%)]">
-                  <span className="font-perf text-display font-bold leading-none text-fg-subtle transition-colors duration-(--dur-base) ease-apex group-hover:text-apex">{player.number}</span>
-                  {player.committed && <Badge className="absolute left-2.5 top-2.5">Committed</Badge>}
+        <TeamRoster
+          teamId={teamId}
+          empty={
+              <div className="reveal relative overflow-hidden rounded-apex border border-line bg-[linear-gradient(110deg,var(--color-raised),var(--color-surface)_60%)] shadow-card">
+                <ul aria-hidden className="grid list-none grid-cols-2 gap-3 p-4 opacity-40 sm:grid-cols-4 md:gap-4 md:p-5">
+                  {[0, 1, 2, 3].map((i) => (
+                    <li key={i} className={cn(i > 1 && "hidden sm:block")}>
+                      <div className="flex aspect-[4/3] items-center justify-center rounded-apex border border-line bg-[radial-gradient(ellipse_at_50%_40%,var(--color-raised),var(--color-ink)_75%)]">
+                        <span className="font-perf text-h1 font-bold leading-none text-fg-subtle/50">00</span>
+                      </div>
+                      <span className="mt-3 block h-2 w-1/2 rounded-apex bg-line-strong" />
+                      <span className="mt-2 block h-2 w-3/4 rounded-apex bg-line" />
+                    </li>
+                  ))}
+                </ul>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <p className="relative isolate px-5 py-2 font-display text-label font-extrabold uppercase text-fg">
+                    <span aria-hidden className="slant absolute inset-0 -z-10 rounded-apex border border-apex/50 bg-ink/90 shadow-glow-sm" />
+                    Roster coming soon.
+                  </p>
                 </div>
-                <div className="flex flex-1 flex-col p-4 md:p-5">
-                  <p className="font-display text-micro font-bold uppercase text-apex">#{player.number} &middot; {player.pos}</p>
-                  <p className="mt-1.5 font-display text-body-sm font-extrabold uppercase leading-tight text-fg transition-colors duration-(--dur-fast) group-hover:text-apex sm:text-h4">{player.name}</p>
-                  <p className="mt-2 text-body-sm text-fg-subtle">{player.year} &middot; {player.hometown}</p>
-                </div>
-              </Card>
-            </li>
-          ))}
-        </ul>
-        )}
+              </div>
+          }
+        />
       </Section>
 
       {/* ══════ SCHEDULE & RESULTS ══════ */}

@@ -81,9 +81,9 @@ export function Navbar() {
           <Link href="/" aria-label="Apex Academy home" className="group/logo relative z-10 ml-1 flex shrink-0 items-center px-5 no-underline lg:-ml-4 lg:px-7">
             <span
               aria-hidden
-              className="slant absolute inset-x-0 -bottom-3 top-0 rounded-b-apex border-x border-b border-apex/40 bg-[linear-gradient(180deg,var(--color-raised),var(--color-surface)_75%)] shadow-[0_22px_40px_-22px_rgb(23_252_19/0.55)] transition-colors duration-(--dur-base) group-hover/logo:border-apex/70 lg:-bottom-5"
+              className="slant absolute inset-x-0 -bottom-3 top-0 bg-[linear-gradient(180deg,#1c1c1c,var(--color-surface)_80%)] shadow-[0_18px_36px_-16px_rgb(0_0_0/0.9),0_24px_44px_-26px_rgb(23_252_19/0.5)] lg:-bottom-5"
             />
-            <span aria-hidden className="slant absolute inset-x-0 -bottom-3 h-[3px] rounded-b-apex bg-apex shadow-glow-sm lg:-bottom-5" />
+            <span aria-hidden className="slant absolute inset-x-0 -bottom-3 h-[3px] bg-apex shadow-glow-sm transition-[height] duration-(--dur-base) ease-apex group-hover/logo:h-1 lg:-bottom-5" />
             <Image
               src="/logos/decal-nav.png"
               alt="Apex Academy"

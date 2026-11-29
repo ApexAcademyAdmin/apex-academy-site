@@ -1,7 +1,6 @@
-import type { CSSProperties } from "react";
-import Link from "next/link";
-import { Button, Card, CardArrow, Eyebrow, PageHero, Section, SectionHeading, cn } from "@/components/ui";
+import { Button, Card, CardArrow, Eyebrow, PageHero, Section, SectionHeading } from "@/components/ui";
 import { activeTeamItems, isTeamActive } from "@/lib/constants";
+import { PathSteps } from "@/components/ui/PathSteps";
 
 const TEAMS = [
   { id: "premier", age: "Premier", name: "Apex Premier", tagline: "The Flagship", desc: "The highest level of competition within the organization. College-ready athletes competing against elite competition throughout New England and beyond.", focus: ["Recruiting Exposure", "National Events", "Advanced Development", "College Preparation"] },
@@ -54,49 +53,7 @@ export default function TeamsPage() {
           />
         </div>
 
-        {/* Joined steps — one panel, thin dividers, climbing toward College */}
-        <ol
-          className="reveal grid list-none overflow-hidden rounded-apex border border-line bg-surface shadow-card max-md:divide-y max-md:divide-line md:grid-cols-[repeat(var(--steps),minmax(0,1fr))] md:divide-x md:divide-line"
-          style={{ "--steps": steps.length } as CSSProperties}
-        >
-          {steps.map((step, i) => (
-            <li key={step.label}>
-              <Link
-                href={step.href}
-                className={cn(
-                  "group relative flex h-full min-h-20 items-center justify-between gap-4 px-5 py-5 no-underline transition-colors duration-(--dur-base) ease-apex md:min-h-32 md:flex-col md:items-start md:justify-end md:px-6 md:py-6",
-                  step.dest ? "bg-apex/[0.06] hover:bg-apex/[0.1]" : "hover:bg-raised",
-                )}
-              >
-                {/* climb bar */}
-                <span
-                  aria-hidden
-                  className={cn("slant absolute left-5 top-0 hidden h-1 md:left-6 md:block", step.dest ? "bg-apex" : "bg-apex/50")}
-                  style={{ width: `${2 + (i / Math.max(1, steps.length - 1)) * 3}rem` }}
-                />
-                <span>
-                  <span
-                    className={cn(
-                      "block font-display text-h3 font-bold leading-none transition-colors duration-(--dur-fast)",
-                      step.dest ? "text-apex" : "text-fg group-hover:text-apex",
-                    )}
-                  >
-                    {step.label}
-                  </span>
-                  <span className="mt-2 block font-display text-micro font-extrabold uppercase text-fg-subtle">{step.sub}</span>
-                </span>
-                {i < steps.length - 1 && (
-                  <span
-                    aria-hidden
-                    className="font-display text-body text-fg-subtle transition-[transform,color] duration-(--dur-base) ease-apex group-hover:text-apex max-md:rotate-90 md:absolute md:right-6 md:top-6 md:group-hover:translate-x-1"
-                  >
-                    &rarr;
-                  </span>
-                )}
-              </Link>
-            </li>
-          ))}
-        </ol>
+        <PathSteps className="reveal" steps={steps.map((s) => ({ label: s.label, tier: s.sub, href: s.href, dest: s.dest }))} />
       </Section>
 
       {/* ══════════ OUR PROGRAMS ══════════ */}

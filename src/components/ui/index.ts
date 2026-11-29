@@ -9,3 +9,4 @@ export { Section } from "./Section";
 export { Accent, Eyebrow, SectionHeading } from "./SectionHeading";
 export { LoadingState, Spinner } from "./Spinner";
 export { cn } from "./cn";
+export { PathSteps, type PathStep } from "./PathSteps";

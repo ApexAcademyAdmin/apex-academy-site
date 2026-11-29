@@ -146,7 +146,7 @@ export function ApexCalendar({
                       <span className={cn("block font-display text-micro font-bold uppercase", TYPE_STYLE[e.type].text)}>
                         {team === "all" ? `${TEAM_LABELS[e.team]} · ` : ""}{TYPE_LABELS[e.type]}
                       </span>
-                      {e.type !== "practice" && <span className="mt-0.5 block font-display text-label font-extrabold uppercase text-fg">{e.title}</span>}
+                      {e.title !== TYPE_LABELS[e.type] && <span className="mt-0.5 block font-display text-label font-extrabold uppercase text-fg">{e.title}</span>}
                       {timeRange(e) && <span className="mt-0.5 block whitespace-nowrap text-micro text-fg-muted">{timeRange(e)} ET</span>}
                     </span>
                   ))}
@@ -175,7 +175,7 @@ export function ApexCalendar({
                       <span aria-hidden className={cn("slant inline-block h-3 w-1.5", TYPE_STYLE[e.type].dot)} />
                       {TEAM_LABELS[e.team]} · {TYPE_LABELS[e.type]}
                     </div>
-                    <div className="mt-1 font-display text-body font-extrabold uppercase text-fg">{e.title}</div>
+                    {e.title !== TYPE_LABELS[e.type] && <div className="mt-1 font-display text-body font-extrabold uppercase text-fg">{e.title}</div>}
                     {e.location && <div className="mt-0.5 text-body-sm text-fg-subtle">{e.location}</div>}
                   </div>
                   {timeRange(e) && (

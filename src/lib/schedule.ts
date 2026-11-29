@@ -13,17 +13,24 @@ import { weekdayOf } from "@/lib/time";
 export type TeamId = "10u" | "12u" | "14u" | "prospects" | "premier" | "all";
 export type EntryType = "practice" | "game" | "meeting";
 
-/** Weekly practices. They repeat every `weekday` (0 = Sun … 6 = Sat) from `from` to `to`. */
+/**
+ * Weekly recurring entries (practices by default, or meetings).
+ * They repeat every `weekday` (0 = Sun … 6 = Sat) from `from` to `to`.
+ */
 export const weeklyPractices: {
   team: TeamId;
+  type?: "practice" | "meeting"; // default "practice"
+  title?: string;
   weekday: number;
-  start: string;
+  start?: string;
   end?: string;
   location?: string;
   from: string;
   to: string;
 }[] = [
   // { team: "premier", weekday: 2, start: "18:00", end: "20:00", location: "…", from: "2027-01-05", to: "2027-03-30" },
+  // Program meetings — every Wednesday night, Jan 1 – Mar 31 (time TBD: add start: "19:00" etc.)
+  { team: "all", type: "meeting", weekday: 3, from: "2027-01-01", to: "2027-03-31" },
 ];
 
 /** One-off games, meetings, or extra practices. */
@@ -79,8 +86,11 @@ export function entriesOn(dates: string[], team: TeamId = "all"): CalendarEntry[
       const wd = weekdayOf(d);
       const practices = weeklyPractices
         .filter((p) => forTeam(p.team) && p.weekday === wd && d >= p.from && d <= p.to)
-        .filter((p) => !noPracticeDates.some((n) => n.date === d && (!n.team || n.team === p.team || n.team === "all")))
-        .map((p): CalendarEntry => ({ date: d, type: "practice", team: p.team, title: "Practice", start: p.start, end: p.end, location: p.location }));
+        .filter((p) => (p.type ?? "practice") !== "practice" || !noPracticeDates.some((n) => n.date === d && (!n.team || n.team === p.team || n.team === "all")))
+        .map((p): CalendarEntry => {
+          const type = p.type ?? "practice";
+          return { date: d, type, team: p.team, title: p.title ?? TYPE_LABELS[type], start: p.start, end: p.end, location: p.location };
+        });
       const oneOffs = scheduleEntries
         .filter((e) => e.date === d && forTeam(e.team))
         .map((e): CalendarEntry => ({

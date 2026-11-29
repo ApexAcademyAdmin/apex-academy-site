@@ -2,25 +2,52 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { GalleryPhoto } from "@/lib/gallery";
+import { GALLERY_SECTIONS, type GalleryPhoto } from "@/lib/gallery";
 import { cn } from "@/components/ui/cn";
 
-/** Masonry grid + full-screen viewer (arrow keys, swipe, Esc). */
+/**
+ * Organized gallery: a sticky section bar, then one section per category. Every tile is the same
+ * 3:2 shape and size on one spacing scale.
+ * Clicking any photo opens a full-screen viewer (arrow keys, swipe, Esc) across all sections.
+ */
 export function GalleryGrid({ photos }: { photos: GalleryPhoto[] }) {
+  const sections = GALLERY_SECTIONS.map((s) => ({ ...s, items: photos.filter((p) => p.cat === s.id) })).filter((s) => s.items.length);
+  const ordered = sections.flatMap((s) => s.items);
+
   const [open, setOpen] = useState<number | null>(null);
+  const [active, setActive] = useState<string | undefined>(sections[0]?.id);
   const touchX = useRef<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
 
-  const show = (i: number) => {
+  const show = (p: GalleryPhoto) => {
     lastFocus.current = document.activeElement as HTMLElement;
-    setOpen(i);
+    setOpen(ordered.indexOf(p));
   };
   const close = useCallback(() => {
     setOpen(null);
     lastFocus.current?.focus();
   }, []);
-  const step = useCallback((d: number) => setOpen((i) => (i === null ? i : (i + d + photos.length) % photos.length)), [photos.length]);
+  const total = ordered.length;
+  const step = useCallback((d: number) => setOpen((i) => (i === null ? i : (i + d + total) % total)), [total]);
+
+  // Highlight the section in view: the last section whose top has passed the line under the bar.
+  useEffect(() => {
+    const ids = sections.map((x) => x.id);
+    const onScroll = () => {
+      const line = window.innerHeight * 0.35;
+      let cur = ids[0];
+      for (const id of ids) {
+        const el = document.getElementById(`gallery-${id}`);
+        if (el && el.getBoundingClientRect().top <= line) cur = id;
+      }
+      setActive(cur);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [photos]);
 
   useEffect(() => {
     if (open === null) return;
@@ -38,34 +65,82 @@ export function GalleryGrid({ photos }: { photos: GalleryPhoto[] }) {
     };
   }, [open, close, step]);
 
-  const current = open === null ? null : photos[open];
+  const current = open === null ? null : ordered[open];
+  const currentSection = current ? sections.find((s) => s.id === current.cat) : null;
 
   return (
     <>
-      <ul className="columns-1 gap-4 sm:columns-2 lg:columns-3 [&>li]:mb-4">
-        {photos.map((p, i) => (
-          <li key={p.src} className="reveal break-inside-avoid">
-            <button
-              type="button"
-              onClick={() => show(i)}
-              aria-label={`Open photo: ${p.alt}`}
-              className="group relative block w-full cursor-zoom-in overflow-hidden rounded-apex border border-line bg-ink shadow-card transition-[border-color,box-shadow] duration-(--dur-base) ease-apex hover:border-apex/60 hover:shadow-card-hover focus-visible:border-apex focus-visible:outline-none"
-            >
-              <Image
-                src={p.thumb}
-                alt={p.alt}
-                width={p.w}
-                height={p.h}
-                sizes="(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw"
-                className="block h-auto w-full transition-transform duration-(--dur-slow) ease-apex group-hover:scale-[1.03]"
-              />
-              <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/70 to-transparent opacity-0 transition-opacity duration-(--dur-base) group-hover:opacity-100" />
-              <span aria-hidden className="slant pointer-events-none absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-apex transition-transform duration-(--dur-slow) ease-apex group-hover:scale-x-100" />
-            </button>
-          </li>
-        ))}
-      </ul>
+      {/* ── Section bar ── */}
+      <nav aria-label="Gallery sections" className="sticky top-(--spacing-nav) z-30 border-b border-line bg-ink/90 backdrop-blur-md">
+        <div className="container-page">
+          <ul className="-mx-4 flex list-none gap-1 overflow-x-auto px-4 py-3 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
+            {sections.map((s) => {
+              const on = active === s.id;
+              return (
+                <li key={s.id} className="shrink-0">
+                  <a
+                    href={`#gallery-${s.id}`}
+                    aria-current={on ? "true" : undefined}
+                    className={cn(
+                      "group relative isolate inline-flex min-h-11 items-center gap-2.5 px-5 font-display text-label font-bold uppercase tracking-button no-underline transition-colors duration-(--dur-fast) ease-apex",
+                      on ? "text-ink" : "text-fg-subtle hover:text-fg",
+                    )}
+                  >
+                    <span aria-hidden className={cn("slant absolute inset-y-0 inset-x-1 -z-10 rounded-apex border transition-[background-color,border-color] duration-(--dur-base) ease-apex", on ? "border-apex bg-apex shadow-glow-sm" : "border-line-strong bg-raised group-hover:border-apex/60")} />
+                    {s.label}
+                    <span className={cn("font-perf text-micro", on ? "text-ink/70" : "text-fg-subtle")}>{String(s.items.length).padStart(2, "0")}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </nav>
 
+      {/* ── Sections ── */}
+      <div className="container-page py-section">
+        <div className="space-y-16 md:space-y-20">
+          {sections.map((s, si) => (
+            <section key={s.id} id={`gallery-${s.id}`} aria-labelledby={`gallery-${s.id}-title`} className="scroll-mt-[calc(var(--spacing-nav)+5rem)]">
+              <header className="mb-6 flex items-end justify-between gap-6 border-b border-line pb-5 md:mb-8">
+                <div className="flex items-end gap-5">
+                  <span aria-hidden className="font-perf text-numeral font-bold leading-[0.8] text-apex/60 text-outline text-outline-fill">{String(si + 1).padStart(2, "0")}</span>
+                  <h2 id={`gallery-${s.id}-title`} className="text-h2 font-extrabold uppercase">{s.label}</h2>
+                </div>
+                <span className="shrink-0 font-display text-micro font-bold uppercase tracking-eyebrow text-fg-subtle">{s.items.length} Photos</span>
+              </header>
+
+              <ul className="grid list-none grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {s.items.map((p) => (
+                  <li key={p.src} className="reveal">
+                    <button
+                      type="button"
+                      onClick={() => show(p)}
+                      aria-label={`Open photo: ${p.alt}`}
+                      className="group relative block aspect-[3/2] w-full cursor-zoom-in overflow-hidden rounded-apex border border-line bg-ink shadow-card transition-[border-color,box-shadow] duration-(--dur-base) ease-apex hover:border-apex/60 hover:shadow-card-hover focus-visible:border-apex focus-visible:outline-none"
+                    >
+                      <Image
+                        src={p.thumb}
+                        alt={p.alt}
+                        fill
+                        sizes="(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw"
+                        className="object-cover transition-transform duration-(--dur-slow) ease-apex group-hover:scale-[1.04]"
+                      />
+                      <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent opacity-0 transition-opacity duration-(--dur-base) group-hover:opacity-100" />
+                      <span aria-hidden className="slant pointer-events-none absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-apex transition-transform duration-(--dur-slow) ease-apex group-hover:scale-x-100" />
+                      <span aria-hidden className="pointer-events-none absolute bottom-3 right-3 flex size-8 translate-y-1 items-center justify-center rounded-apex border border-line-strong bg-ink/80 text-fg opacity-0 transition-[opacity,transform] duration-(--dur-base) group-hover:translate-y-0 group-hover:opacity-100">
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.75} className="size-4"><path d="M12 3h5v5M8 17H3v-5M17 3l-6 6M3 17l6-6" strokeLinecap="square" /></svg>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </div>
+
+      {/* ── Viewer ── */}
       {current && open !== null && (
         <div
           role="dialog"
@@ -81,10 +156,13 @@ export function GalleryGrid({ photos }: { photos: GalleryPhoto[] }) {
             touchX.current = null;
           }}
         >
-          <div className="flex items-center justify-between px-4 py-3 md:px-6" onClick={(e) => e.stopPropagation()}>
-            <span className="font-perf text-body-sm font-bold text-fg-subtle">
-              <span className="text-apex">{String(open + 1).padStart(2, "0")}</span> / {String(photos.length).padStart(2, "0")}
-            </span>
+          <div className="flex items-center justify-between gap-4 px-4 py-3 md:px-6" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center gap-4">
+              <span className="font-perf text-body-sm font-bold text-fg-subtle">
+                <span className="text-apex">{String(open + 1).padStart(2, "0")}</span> / {String(ordered.length).padStart(2, "0")}
+              </span>
+              {currentSection && <span className="hidden font-display text-micro font-bold uppercase tracking-eyebrow text-fg-subtle sm:inline">{currentSection.label}</span>}
+            </div>
             <button
               ref={closeRef}
               type="button"
@@ -117,10 +195,7 @@ export function GalleryGrid({ photos }: { photos: GalleryPhoto[] }) {
                   e.stopPropagation();
                   step(dir === "prev" ? -1 : 1);
                 }}
-                className={cn(
-                  "group absolute top-1/2 hidden size-12 -translate-y-1/2 cursor-pointer items-center justify-center text-fg md:flex",
-                  dir === "prev" ? "left-4" : "right-4",
-                )}
+                className={cn("group absolute top-1/2 hidden size-12 -translate-y-1/2 cursor-pointer items-center justify-center text-fg md:flex", dir === "prev" ? "left-4" : "right-4")}
               >
                 <span aria-hidden className="slant absolute inset-0 rounded-apex border border-line-strong bg-raised transition-colors duration-(--dur-fast) group-hover:border-apex" />
                 <svg aria-hidden viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={2} className={cn("relative size-5", dir === "prev" && "rotate-180")}>

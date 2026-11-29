@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHero, Section } from "@/components/ui";
+import { PageHero } from "@/components/ui";
 import { GalleryGrid } from "@/components/GalleryGrid";
 import { GALLERY } from "@/lib/gallery";
 
@@ -11,10 +11,8 @@ export const metadata: Metadata = {
 export default function GalleryPage() {
   return (
     <main>
-      <PageHero eyebrow="Summer 2026" title="Apex" accent="Gallery" current="Gallery" />
-      <Section>
-        <GalleryGrid photos={GALLERY} />
-      </Section>
+      <PageHero eyebrow="Summer 2026" title="Apex" accent="Gallery" current="Gallery" className="!pb-10 md:!pb-12" />
+      <GalleryGrid photos={GALLERY} />
     </main>
   );
 }

@@ -62,6 +62,9 @@ export function activeTeamItems<T extends { href: string }>(items: T[]): T[] {
   return items.filter((i) => teamHrefActive(i.href));
 }
 
+/** Google sign-in button: turn on once the Google provider is enabled in Supabase. */
+export const GOOGLE_AUTH_ENABLED = false;
+
 /** Store payments: customers pay the program's Venmo with the order number in the note. */
 export const VENMO = {
   handle: "apex-baseball",

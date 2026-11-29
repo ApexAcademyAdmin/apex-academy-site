@@ -164,7 +164,7 @@ export function GalleryGrid({ photos, toolbar, empty }: { photos: GalleryPhoto[]
               <span className="font-perf text-body-sm font-bold text-fg-subtle">
                 <span className="text-apex">{String(open + 1).padStart(2, "0")}</span> / {String(ordered.length).padStart(2, "0")}
               </span>
-              {currentSection && <span className="hidden font-display text-micro font-bold uppercase tracking-eyebrow text-fg-subtle sm:inline">{currentSection.label}</span>}
+              {currentSection && <span className="hidden font-display text-micro font-bold uppercase tracking-eyebrow text-fg-subtle sm:inline">{currentSection.label}{current.event ? ` · ${current.event}` : ""}</span>}
             </div>
             <button
               ref={closeRef}

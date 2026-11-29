@@ -868,16 +868,6 @@ export const GALLERY: GalleryPhoto[] = [
     "event": "Florida"
   },
   {
-    "src": "/gallery/full/apex-summer-86.e8a7a9a9.jpg",
-    "thumb": "/gallery/thumb/apex-summer-86.e9856a7c.jpg",
-    "w": 2000,
-    "h": 1333,
-    "alt": "Apex coach and player in the dugout",
-    "cat": "team",
-    "year": 2026,
-    "event": "Florida"
-  },
-  {
     "src": "/gallery/full/apex-summer-87.3ea728e9.jpg",
     "thumb": "/gallery/thumb/apex-summer-87.63cd32ad.jpg",
     "w": 2000,

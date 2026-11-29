@@ -7,17 +7,17 @@
  */
 export const PHOTOS = {
   // Home
-  "home-band-1": "/photos/home-band-1.72c9954f.jpg",
+  "home-band-1": "/photos/home-band-1.2c5d6293.jpg",
   "home-band-2": "/photos/home-band-2.a7ad9b33.jpg",
-  "home-band-3": "/photos/home-band-3.3539c538.jpg",
+  "home-band-3": "/photos/home-band-3.27e10430.jpg",
   "home-band-4": "/photos/home-band-4.f1e319fa.jpg",
   "home-join": "/photos/home-join.7d17996a.jpg",
 
   // About
-  "about-hero-main": "/photos/about-hero-main.2c5d6293.jpg",
-  "about-hero-left": "/photos/about-hero-left.534702af.jpg",
-  "about-hero-right": "/photos/about-hero-right.80d0dc9d.jpg",
-  "about-development": "/photos/about-development.6738a432.jpg",
+  "about-hero-main": "/photos/about-hero-main.72c9954f.jpg",
+  "about-hero-left": "/photos/about-hero-left.549d34e5.jpg",
+  "about-hero-right": "/photos/about-hero-right.35e823ee.jpg",
+  "about-development": "/photos/about-development.49456c67.jpg",
   "about-opportunity": "/photos/about-opportunity.7652af10.jpg",
   "about-success": "/photos/about-success.f655f59c.jpg",
 

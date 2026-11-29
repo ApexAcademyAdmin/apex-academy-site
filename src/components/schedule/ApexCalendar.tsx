@@ -176,8 +176,8 @@ export function ApexCalendar({
         </div>
       </div>
 
-      {/* Agenda list — carries full details (and is the main view on phones) */}
-      <div className="mt-10">
+      {/* Agenda list — phones only, where day boxes are too small for details */}
+      <div className="mt-10 sm:hidden">
         <h3 className="font-display text-h4 font-extrabold uppercase">This Month</h3>
         {monthHasEntries ? (
           <ol className="mt-4 list-none divide-y divide-line rounded-apex border border-line bg-surface shadow-card">

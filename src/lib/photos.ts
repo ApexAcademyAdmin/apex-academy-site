@@ -30,16 +30,11 @@ export const PHOTOS = {
   "team-12u": null,
   "team-10u": null,
 
-  // Schedule
-  "schedule-hero": null,
-
   // Events / partners / shop
   "events-hero": null,
   "combine-hero": null,
   "partners-hero": null,
 
-  // Main menu
-  "menu-teams": null,
 } satisfies Record<string, string | null>;
 
 export type PhotoSlotId = keyof typeof PHOTOS;

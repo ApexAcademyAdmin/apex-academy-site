@@ -12,16 +12,7 @@ import { LiveDot } from "@/components/ui/Badge";
 import { cn } from "@/components/ui/cn";
 import { Backdrop } from "@/components/ui/Backdrop";
 import { Eyebrow } from "@/components/ui/SectionHeading";
-import { PhotoFrame } from "@/components/ui/Photo";
 
-/* Tier labels for the Teams panel — same words as the player pathway. */
-const TIER: Record<string, string> = {
-  "/teams/10u": "Youth",
-  "/teams/12u": "Youth",
-  "/teams/14u": "Youth",
-  "/teams/prospects": "Showcase",
-  "/teams/premier": "Flagship",
-};
 
 export function Navbar() {
   const pathname = usePathname();
@@ -136,44 +127,29 @@ export function Navbar() {
                     {n.children && (
                       <div
                         className={cn(
-                          "absolute left-0 top-full pt-2 transition-[opacity,transform,visibility] duration-(--dur-base) ease-apex",
+                          "absolute left-1/2 top-full -translate-x-1/2 pt-2 transition-[opacity,transform,visibility] duration-(--dur-base) ease-apex",
                           showMenu ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1 opacity-0",
                           "group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100",
                         )}
                       >
-                        <div className="relative grid w-[36rem] grid-cols-[13rem_1fr] gap-4 overflow-hidden rounded-apex border border-line bg-surface/95 p-4 shadow-panel backdrop-blur-md">
-                          <Backdrop light="right" mark={false} />
-                          <div className="relative px-6 py-1"><PhotoFrame slot="menu-teams" aspect="aspect-[4/5]" sizes="10rem" /></div>
-                          <div className="relative flex flex-col">
-                            <Eyebrow className="mb-3 mt-1">{n.title}</Eyebrow>
-                            <ul className="list-none divide-y divide-line border-y border-line">
-                              {n.children.map((child, ci) => {
-                                const childActive = isActive(child.href);
-                                return (
-                                  <li key={child.title}>
-                                    <Link
-                                      href={child.href}
-                                      aria-current={childActive ? "page" : undefined}
-                                      className="group/item flex min-h-14 items-center gap-4 no-underline"
-                                    >
-                                      <span className={cn("w-8 font-perf text-h4 font-bold leading-none", childActive ? "text-apex" : "text-fg-subtle")}>{String(ci + 1).padStart(2, "0")}</span>
-                                      <span className="flex-1">
-                                        <span className={cn("block font-display text-body font-extrabold uppercase leading-tight transition-colors duration-(--dur-fast)", childActive ? "text-apex" : "text-fg group-hover/item:text-apex")}>{child.title}</span>
-                                        {TIER[child.href] && <span className="block font-display text-micro font-bold uppercase text-fg-subtle">{TIER[child.href]}</span>}
-                                      </span>
-                                      <svg aria-hidden viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.75} className="size-4 text-apex transition-transform duration-(--dur-base) ease-apex group-hover/item:translate-x-1">
-                                        <path d="M4 10h11M11 5l5 5-5 5" strokeLinecap="square" />
-                                      </svg>
-                                    </Link>
-                                  </li>
-                                );
-                              })}
-                            </ul>
-                            <Link href={n.href} className="mt-auto flex items-center gap-2 pt-4 font-display text-micro font-bold uppercase text-fg-subtle no-underline transition-colors duration-(--dur-fast) hover:text-apex">
-                              All {n.title}
-                              <span aria-hidden>&rarr;</span>
-                            </Link>
-                          </div>
+                        <div className="min-w-[220px] rounded-apex border border-line bg-surface/95 p-1.5 shadow-panel backdrop-blur-md">
+                          <span aria-hidden className="mb-1 block h-0.5 w-10 slant bg-apex ml-3 mt-1" />
+                          {n.children.map((child) => {
+                            const childActive = isActive(child.href);
+                            return (
+                              <Link
+                                key={child.title}
+                                href={child.href}
+                                aria-current={childActive ? "page" : undefined}
+                                className={cn(
+                                  "flex min-h-10 items-center rounded-apex px-3.5 text-label font-semibold uppercase no-underline transition-colors duration-(--dur-fast) ease-apex",
+                                  childActive ? "bg-apex/[0.08] text-apex" : "text-fg-subtle hover:bg-white/[0.04] hover:text-fg",
+                                )}
+                              >
+                                {child.title}
+                              </Link>
+                            );
+                          })}
                         </div>
                       </div>
                     )}

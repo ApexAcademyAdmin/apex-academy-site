@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo } from "react";
-import { ALUMNI, LOGO, sortedAlumni, type Alum } from "@/lib/alumni-data";
+import { LOGO, sortedAlumni, type Alum } from "@/lib/alumni-data";
 import Image from "next/image";
 import { CONTACT } from "@/lib/constants";
-import { Button, Card, Eyebrow, PageHero, PhotoStack, Section, cn } from "@/components/ui";
+import { Button, Card, Eyebrow, PageHero, Section, cn } from "@/components/ui";
 
 function initials(name: string) {
   return name.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase();
@@ -81,20 +81,6 @@ export default function AlumniPage() {
         eyebrow="The Next Level"
         title="Apex Academy"
         accent="Alumni"
-        visual={(() => {
-          const pick = (slug: string) => {
-            const a = ALUMNI.find((x) => x.slug === slug);
-            return { src: a?.photo, alt: a?.name ?? "", position: "object-top" };
-          };
-          const main = ALUMNI.find((x) => x.slug === "flaherty-cameron");
-          return (
-            <PhotoStack
-              priority
-              items={[pick("sullivan-seth"), pick("salerno-max"), pick("flaherty-cameron")]}
-              caption={main ? { title: main.name, sub: main.school } : undefined}
-            />
-          );
-        })()}
       />
 
       {/* ══════════ ALUMNI GRID ══════════ */}

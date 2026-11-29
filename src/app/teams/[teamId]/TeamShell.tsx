@@ -1,11 +1,11 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
 import { ALL_TEAMS } from "@/lib/team-data";
 import { isTeamActive } from "@/lib/constants";
-import { Backdrop, Container, Eyebrow, PhotoStack, cn } from "@/components/ui";
-import type { PhotoSlotId } from "@/lib/photos";
+import { Container, Eyebrow, cn } from "@/components/ui";
 
 export function TeamShell({
   children,
@@ -25,9 +25,11 @@ export function TeamShell({
   return (
     <main>
       {/* ── HERO ── */}
-      <header className="relative overflow-hidden border-b border-line-strong/60 pt-[calc(var(--spacing-nav)+2.5rem)] pb-12 md:pt-[calc(var(--spacing-nav)+3.5rem)] md:pb-14">
-        <Backdrop markClassName="hidden lg:block -right-24 top-1/2 w-[44rem] -translate-y-1/2 opacity-[0.05]" />
-        <span aria-hidden className="absolute bottom-0 left-0 h-0.5 w-24 bg-apex md:w-40" />
+      <header className="relative overflow-hidden border-b border-line pt-[calc(var(--spacing-nav)+2rem)] pb-10 md:pt-[calc(var(--spacing-nav)+3rem)] md:pb-12">
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_80%_at_15%_0%,rgb(23_252_19/0.07),transparent_70%)]" />
+        <div aria-hidden className="pointer-events-none absolute -right-24 -top-10 hidden w-[34rem] opacity-[0.07] lg:block">
+          <Image src="/logos/apex-a-mark.png" alt="" width={500} height={500} className="w-full object-contain" />
+        </div>
 
         <Container className="relative">
           <nav aria-label="Breadcrumb" className="mb-6">
@@ -40,30 +42,28 @@ export function TeamShell({
             </ol>
           </nav>
 
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-8">
-            <div className="rise lg:col-span-6">
-              <Eyebrow className="mb-6">{team.age} Division</Eyebrow>
-              <h1 className="text-display font-extrabold uppercase">
+          <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-10">
+            <div className="rise lg:col-span-8">
+              <Eyebrow className="mb-4">{team.age} Division</Eyebrow>
+              <h1 className="text-h1 font-extrabold uppercase">
                 {team.name.split(" ").slice(0, -1).join(" ")}{" "}
                 <span className="accent-text">{team.name.split(" ").pop()}</span>
               </h1>
-              <p className="mt-7 max-w-[54ch] text-body-lg text-fg-muted">{team.description}</p>
-              {/* Stats — joined panels */}
-              <dl className={cn(
-                "mt-8 grid divide-x divide-line overflow-hidden rounded-apex border border-line bg-surface/80 shadow-card backdrop-blur-sm",
-                team.roster.length > 0 ? "grid-cols-2 sm:max-w-sm" : "w-fit min-w-40 grid-cols-1",
-              )}>
-                {[{ l: "Record", v: team.record }, ...(team.roster.length > 0 ? [{ l: "Roster", v: String(team.roster.length) }] : [])].map((s) => (
-                  <div key={s.l} className="flex flex-col gap-2 px-5 py-4">
-                    <dt className="font-display text-micro font-bold uppercase text-fg-subtle">{s.l}</dt>
-                    <dd className="font-perf text-h2 font-bold leading-none text-fg">{s.v}</dd>
-                  </div>
-                ))}
-              </dl>
+              <p className="mt-5 max-w-[62ch] text-body-lg text-fg-muted">{team.description}</p>
             </div>
-            <div className="lg:col-span-6">
-              <PhotoStack priority items={[{ slot: "teams-hero-left" }, { slot: "teams-hero-right" }, { slot: `team-${team.id}` as PhotoSlotId }]} />
-            </div>
+
+            {/* Stats — joined panels */}
+            <dl className={cn(
+              "rise grid divide-x divide-line overflow-hidden rounded-apex border border-line bg-surface/80 shadow-card backdrop-blur-sm lg:col-span-4 lg:ml-auto",
+              team.roster.length > 0 ? "grid-cols-2 sm:max-w-sm lg:w-full" : "w-fit min-w-40 grid-cols-1",
+            )}>
+              {[{ l: "Record", v: team.record }, ...(team.roster.length > 0 ? [{ l: "Roster", v: String(team.roster.length) }] : [])].map((s) => (
+                <div key={s.l} className="flex flex-col gap-2 px-5 py-4">
+                  <dt className="font-display text-micro font-bold uppercase text-fg-subtle">{s.l}</dt>
+                  <dd className="font-perf text-h2 font-bold leading-none text-fg">{s.v}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
 
           {/* Team selector */}

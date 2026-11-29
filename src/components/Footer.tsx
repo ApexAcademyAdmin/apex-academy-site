@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV_LINKS, CONTACT } from "@/lib/constants";
+import { Backdrop } from "@/components/ui/Backdrop";
+import { Button } from "@/components/ui/Button";
 
 const GROUPS: { title: string; hrefs: string[] }[] = [
   { title: "Academy", hrefs: ["/", "/about", "/alumni"] },
@@ -34,16 +36,35 @@ export function Footer() {
 
   const groups = GROUPS.map((g) => ({ ...g, links: g.hrefs.map((h) => NAV_LINKS.find((n) => n.href === h)).filter((n) => !!n) })).filter((g) => g.links.length);
 
+  const linkCls = "inline-flex min-h-8 items-center text-body-sm font-medium text-fg-muted no-underline transition-colors duration-(--dur-fast) ease-apex hover:text-apex";
+  const headCls = "flex items-center gap-2.5 font-display text-micro font-bold uppercase tracking-eyebrow text-apex";
+  const tick = <span aria-hidden className="slant inline-block h-3 w-1 bg-apex" />;
+
   return (
-    <footer className="relative border-t border-line bg-surface">
+    <footer className="relative overflow-hidden border-t border-line-strong/60 bg-surface">
+      <Backdrop light="left" mark={false} className="opacity-60" />
       <span aria-hidden className="absolute left-0 top-0 h-0.5 w-24 bg-apex md:w-40" />
 
-      <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8 lg:py-16">
-        {/* Brand */}
-        <div className="lg:col-span-4">
+      {/* ── Join strip ── */}
+      <div className="relative border-b border-line">
+        <div className="container-page flex flex-col gap-5 py-8 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p className="font-display text-h3 font-extrabold uppercase text-fg">
+              Join <span className="accent-text">Apex</span>
+            </p>
+            <p className="mt-1.5 text-body-sm text-fg-muted">Ready to be part of something built for the players? Start here.</p>
+          </div>
+          <Button href="/join" className="self-start md:self-auto">Register</Button>
+        </div>
+      </div>
+
+      {/* ── Brand + links ── */}
+      <div className="container-page relative flex flex-col gap-10 py-10 lg:flex-row lg:items-start lg:justify-between">
+        <div>
           <Link href="/" className="-m-1 inline-block p-1 no-underline" aria-label="Apex Academy home">
-            <Image src="/logos/decal-lg.png" alt="Apex Academy" width={480} height={320} className="h-14 w-auto object-contain" />
+            <Image src="/logos/decal-nav.png" alt="Apex Academy" width={316} height={156} className="h-14 w-auto object-contain" />
           </Link>
+          <p className="mt-3 font-display text-micro font-bold uppercase tracking-eyebrow text-fg-subtle">Est. 2020 · {CONTACT.location}</p>
           <div className="mt-5 flex gap-2">
             <Social href={CONTACT.instagram} label={`Instagram ${CONTACT.instagramHandle}`}>
               <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="size-[18px]">
@@ -60,40 +81,34 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Link groups */}
-        {groups.map((g) => (
-          <nav key={g.title} aria-label={g.title} className="lg:col-span-2">
-            <h2 className="font-display text-micro font-bold uppercase tracking-eyebrow text-apex">{g.title}</h2>
+        <div className="grid grid-cols-2 gap-x-8 gap-y-8 sm:flex sm:gap-16">
+          {groups.map((g) => (
+            <nav key={g.title} aria-label={g.title}>
+              <h2 className={headCls}>{tick}{g.title}</h2>
+              <ul className="mt-3 list-none">
+                {g.links.map((n) => (
+                  <li key={n.href}>
+                    <Link href={n.href} className={linkCls}>{n.title}</Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+          <div className="col-span-2 sm:col-span-1">
+            <h2 className={headCls}>{tick}Contact</h2>
             <ul className="mt-3 list-none">
-              {g.links.map((n) => (
-                <li key={n.href}>
-                  <Link
-                    href={n.href}
-                    className="flex min-h-10 items-center font-display text-label font-bold uppercase text-fg-muted no-underline transition-colors duration-(--dur-fast) ease-apex hover:text-apex"
-                  >
-                    {n.title}
-                  </Link>
-                </li>
-              ))}
+              <li><a href={`mailto:${CONTACT.email}`} className={linkCls}>{CONTACT.email}</a></li>
+              <li><a href={CONTACT.instagram} target="_blank" rel="noopener noreferrer" className={linkCls}>{CONTACT.instagramHandle}</a></li>
             </ul>
-          </nav>
-        ))}
-
-        {/* Join */}
-        <div className="sm:col-span-2 lg:col-span-4">
-          <h2 className="font-display text-micro font-bold uppercase tracking-eyebrow text-apex">Join Apex</h2>
-          <p className="mt-4 max-w-[36ch] text-body-sm text-fg-muted">Ready to be part of something built for the players? Start here.</p>
-          <Link href="/join" className="group mt-4 inline-flex min-h-11 items-center gap-2 font-display text-label font-bold uppercase text-apex no-underline">
-            Register
-            <span aria-hidden className="transition-transform duration-(--dur-base) ease-apex group-hover:translate-x-1">→</span>
-          </Link>
+          </div>
         </div>
       </div>
 
-      <div className="border-t border-line">
-        <div className="container-page flex flex-col gap-2 py-5 sm:flex-row sm:items-center sm:justify-between">
+      {/* ── Bottom bar ── */}
+      <div className="relative border-t border-line">
+        <div className="container-page flex flex-col gap-1 py-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="font-display text-micro font-bold uppercase text-fg-subtle">&copy; {new Date().getFullYear()} Apex Academy</p>
-          <p className="text-micro text-fg-subtle">{CONTACT.location}</p>
+          <p className="font-display text-micro font-bold uppercase text-fg-subtle">Built For The Players</p>
         </div>
       </div>
     </footer>

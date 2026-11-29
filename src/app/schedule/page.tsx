@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { PageHero, PhotoStack, Section } from "@/components/ui";
+import { PageHero, Section } from "@/components/ui";
 import { ApexCalendar } from "@/components/schedule/ApexCalendar";
 import { entriesOn, nextEntryDate, noPracticeOn, type TeamId } from "@/lib/schedule";
 import { dateKey, isValidMonth, monthGrid } from "@/lib/time";
@@ -21,7 +21,6 @@ export default function SchedulePage({ searchParams }: { searchParams: SearchPar
         title="Apex"
         accent="Schedule"
         current="Schedule"
-        visual={<PhotoStack priority className="lg:h-[26rem]" items={[{ slot: "team-prospects" }, { slot: "team-premier" }, { slot: "schedule-hero" }]} />}
       />
       <Section>
         <Suspense fallback={<div className="min-h-[40rem] rounded-apex bg-surface/60" aria-busy="true" />}>

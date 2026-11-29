@@ -94,13 +94,6 @@ export function Footer() {
               </ul>
             </nav>
           ))}
-          <div className="col-span-2 sm:col-span-1">
-            <h2 className={headCls}>{tick}Contact</h2>
-            <ul className="mt-3 list-none">
-              <li><a href={`mailto:${CONTACT.email}`} className={linkCls}>{CONTACT.email}</a></li>
-              <li><a href={CONTACT.instagram} target="_blank" rel="noopener noreferrer" className={linkCls}>{CONTACT.instagramHandle}</a></li>
-            </ul>
-          </div>
         </div>
       </div>
 

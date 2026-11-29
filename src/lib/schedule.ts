@@ -29,10 +29,14 @@ export const weeklyPractices: {
   to: string;
 }[] = [
   // { team: "premier", weekday: 2, start: "18:00", end: "20:00", location: "…", from: "2027-01-05", to: "2027-03-30" },
+  // Winter practices — every Friday, Saturday and Sunday, Jan 1 – Mar 31 (time TBD)
+  { team: "all", weekday: 5, from: "2027-01-01", to: "2027-03-31" },
+  { team: "all", weekday: 6, from: "2027-01-01", to: "2027-03-31" },
+  { team: "all", weekday: 0, from: "2027-01-01", to: "2027-03-31" },
   // Program meetings — every Wednesday night, Jan 1 – Mar 31 (time TBD: add start: "19:00" etc.)
-  { team: "all", type: "meeting", weekday: 3, from: "2027-01-01", to: "2027-03-31" },
+  { team: "all", type: "meeting", title: "Program Meeting", weekday: 3, from: "2027-01-01", to: "2027-03-31" },
   // Spring program meetings — every Sunday, April through June (time TBD)
-  { team: "all", type: "meeting", weekday: 0, from: "2027-04-01", to: "2027-06-30" },
+  { team: "all", type: "meeting", title: "Program Meeting", weekday: 0, from: "2027-04-01", to: "2027-06-30" },
 ];
 
 /** One-off games, meetings, or extra practices. */

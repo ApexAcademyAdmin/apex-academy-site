@@ -1,6 +1,5 @@
 "use client";
 
-import { LIVE_ENABLED } from "@/lib/constants";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Button, Input, Label } from "@/components/ui";
@@ -76,9 +75,7 @@ export default function SignUpPage() {
       mode="signup"
       title="Join The"
       accent="Movement"
-      intro={LIVE_ENABLED
-              ? "Create your account to access Apex Live, team pages, player profiles, and the full Apex Academy ecosystem."
-              : "Create your account to access team pages, player profiles, and the full Apex Academy ecosystem."}
+      intro="Create your account to register your team, manage your roster, and keep your details up to date — all from your own Apex Academy dashboard."
       footer={<>
         Already have an account?{" "}
             <a href="/signin" className="inline-flex min-h-11 items-center font-bold text-apex no-underline hover:underline">Sign In</a>

@@ -31,6 +31,8 @@
   --color-carbon-300: #000000;
 
   /* ── Type scale ────────────────────────────────────────── */
+  --text-numeral: clamp(4.5rem, 3.5rem + 3vw, 6rem);  /* outlined chapter numbers */
+  --text-numeral--line-height: 1;
   --text-mega: clamp(5rem, 3rem + 10vw, 10rem);
   --text-mega--line-height: 1;
   --text-display: clamp(2.5rem, 1.6rem + 3.8vw, 4rem);
@@ -187,6 +189,15 @@
   font-family: var(--font-perf), ui-monospace, monospace;
   font-feature-settings: "tnum" 1;
   letter-spacing: 0.01em;
+}
+
+/* Outlined display numerals (chapter numbers) */
+@utility text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px currentColor;
+}
+@utility text-outline-fill {
+  -webkit-text-fill-color: transparent;
 }
 
 /* Signature flourish: the forward lean of the Apex wordmark */

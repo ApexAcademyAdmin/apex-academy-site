@@ -66,37 +66,44 @@ export function Navbar() {
 
   return (
     <>
-      <header
-        className={cn(
-          "fixed inset-x-0 top-0 z-50 flex h-(--spacing-nav) items-center transition-[background-color] duration-(--dur-base) ease-apex",
-          solid ? "bg-gradient-to-b from-ink via-ink/80 to-transparent" : "bg-transparent",
-        )}
-      >
-        <div className="container-page">
-          {/* One rail: logo + menu + actions, presented as a single piece */}
-          <div
-            className={cn(
-              "relative flex h-14 items-center justify-between gap-4 rounded-apex border pl-3 pr-1.5 backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-(--dur-base) ease-apex lg:h-16 lg:pl-4 lg:pr-2",
-              solid ? "border-line-strong/70 bg-surface/90 shadow-panel" : "border-line-strong/50 bg-surface/60",
-            )}
-          >
-          <span aria-hidden className="pointer-events-none absolute -bottom-px left-3 h-0.5 w-20 bg-apex lg:left-4 lg:w-28" />
-          {/* Logo */}
-          <Link href="/" className="flex shrink-0 items-center gap-4 no-underline" aria-label="Apex Academy home">
-            <Image src="/logos/decal-nav.png" alt="Apex Academy" width={316} height={156} className="h-11 w-auto object-contain lg:h-[3.25rem]" priority />
-            <span aria-hidden className="slant hidden h-8 w-px bg-line-strong lg:block" />
+      <header className="fixed inset-x-0 top-0 z-50 h-(--spacing-nav)">
+        {/* Bar surface: full width. The logo plate and the Join block lock into it. */}
+        <div
+          aria-hidden
+          className={cn(
+            "absolute inset-0 border-b transition-[background-color,border-color] duration-(--dur-base) ease-apex",
+            solid ? "border-line-strong/80 bg-ink/90 backdrop-blur-md" : "border-line-strong/40 bg-ink/50 backdrop-blur-sm",
+          )}
+        />
+
+        <div className="container-page relative flex h-full items-stretch">
+          {/* Logo plate: hangs from the top edge down through the bar */}
+          <Link href="/" aria-label="Apex Academy home" className="group/logo relative z-10 ml-1 flex shrink-0 items-center px-5 no-underline lg:-ml-4 lg:px-7">
+            <span
+              aria-hidden
+              className="slant absolute inset-x-0 -bottom-3 top-0 rounded-b-apex border-x border-b border-apex/40 bg-[linear-gradient(180deg,var(--color-raised),var(--color-surface)_75%)] shadow-[0_22px_40px_-22px_rgb(23_252_19/0.55)] transition-colors duration-(--dur-base) group-hover/logo:border-apex/70 lg:-bottom-5"
+            />
+            <span aria-hidden className="slant absolute inset-x-0 -bottom-3 h-[3px] rounded-b-apex bg-apex shadow-glow-sm lg:-bottom-5" />
+            <Image
+              src="/logos/decal-nav.png"
+              alt="Apex Academy"
+              width={316}
+              height={156}
+              priority
+              className="relative h-12 w-auto translate-y-1.5 object-contain lg:h-[4.5rem] lg:translate-y-2.5"
+            />
           </Link>
 
-          {/* Desktop nav */}
-          <nav aria-label="Main" className="hidden lg:block">
-            <ul className="flex list-none items-center gap-1 font-display text-[0.9375rem] font-bold uppercase tracking-[0.05em]">
+          {/* Menu: runs off the plate along the bar */}
+          <nav aria-label="Main" className="ml-auto hidden h-full lg:flex">
+            <ul className="flex h-full list-none items-stretch font-display text-[0.9375rem] font-bold uppercase tracking-[0.05em]">
               {NAV_LINKS.map((n) => {
                 const active = isActive(n.href);
                 const showMenu = dropdown === n.title;
                 return (
                   <li
                     key={n.title}
-                    className="group relative"
+                    className="group relative flex"
                     onMouseEnter={() => n.children && openDropdown(n.title)}
                     onMouseLeave={() => n.children && closeDropdown()}
                   >
@@ -106,36 +113,31 @@ export function Navbar() {
                       aria-expanded={n.children ? showMenu : undefined}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "relative flex h-11 items-center gap-1.5 px-3 no-underline transition-colors duration-(--dur-fast) ease-apex",
+                        "relative flex items-center gap-1.5 whitespace-nowrap px-2.5 no-underline transition-colors duration-(--dur-fast) ease-apex xl:px-4",
                         active ? "text-fg" : "text-fg-subtle hover:text-fg",
                       )}
                     >
                       {n.title}
                       {n.live && <LiveDot />}
                       {n.children && (
-                        <svg
-                          aria-hidden
-                          className={cn("size-3 opacity-60 transition-transform duration-(--dur-base) ease-apex", showMenu && "rotate-180")}
-                          fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}
-                        >
+                        <svg aria-hidden className={cn("size-3 opacity-60 transition-transform duration-(--dur-base) ease-apex", showMenu && "rotate-180")} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                           <path d="M19 9l-7 7-7-7" />
                         </svg>
                       )}
-                      {/* Slanted underline — the Apex lean */}
+                      {/* Active marker sits on the bar edge, the same line the plate hangs through */}
                       <span
                         aria-hidden
                         className={cn(
-                          "slant pointer-events-none absolute inset-x-3 bottom-1 h-[3px] origin-left bg-apex transition-transform duration-(--dur-base) ease-apex",
-                          active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100",
+                          "slant pointer-events-none absolute inset-x-3 -bottom-px h-[3px] origin-left bg-apex transition-transform duration-(--dur-base) ease-apex",
+                          active ? "scale-x-100 shadow-glow-sm" : "scale-x-0 group-hover:scale-x-100",
                         )}
                       />
                     </Link>
 
-                    {/* Dropdown */}
                     {n.children && (
                       <div
                         className={cn(
-                          "absolute left-1/2 top-full -translate-x-1/2 pt-4 transition-[opacity,transform,visibility] duration-(--dur-base) ease-apex",
+                          "absolute left-1/2 top-full -translate-x-1/2 pt-2 transition-[opacity,transform,visibility] duration-(--dur-base) ease-apex",
                           showMenu ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1 opacity-0",
                           "group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100",
                         )}
@@ -165,30 +167,33 @@ export function Navbar() {
                 );
               })}
 
-              {/* Divider — groups the account actions */}
-              <li aria-hidden className="slant mx-2 h-8 w-px bg-line-strong" />
-
-              {/* Secondary action */}
-              <li>
+              <li aria-hidden className="flex items-center px-1 xl:px-2">
+                <span className="slant block h-8 w-px bg-line-strong" />
+              </li>
+              <li className="flex">
                 <Link
                   href={user ? "/account" : "/signin"}
-                  className="flex h-11 items-center px-3 text-fg-subtle no-underline transition-colors duration-(--dur-fast) ease-apex hover:text-fg"
+                  className="flex items-center whitespace-nowrap px-2.5 text-fg-subtle no-underline xl:px-3.5 transition-colors duration-(--dur-fast) ease-apex hover:text-fg"
                 >
                   {user ? "Account" : "Sign In"}
                 </Link>
               </li>
-
-              {/* Primary CTA */}
-              <li className="ml-1">
-                <Button href="/join">Join Apex</Button>
-              </li>
             </ul>
           </nav>
+
+          {/* Join block: closes the bar on the right, full height */}
+          <Link
+            href="/join"
+            className="group/join relative -mr-3 ml-2 hidden items-center whitespace-nowrap px-7 font-display xl:ml-3 xl:px-9 text-body-sm font-extrabold uppercase tracking-button text-ink no-underline focus-visible:outline-none lg:flex"
+          >
+            <span aria-hidden className="slant absolute inset-0 bg-apex transition-[background-color,box-shadow] duration-(--dur-base) ease-apex group-hover/join:bg-apex-bright group-hover/join:shadow-glow group-focus-visible/join:outline-2 group-focus-visible/join:outline-offset-2 group-focus-visible/join:outline-apex" />
+            <span className="relative">Join Apex</span>
+          </Link>
 
           {/* Mobile toggle */}
           <button
             onClick={() => setOpen(!open)}
-            className="relative flex size-11 cursor-pointer items-center justify-center border-none bg-transparent text-fg lg:hidden"
+            className="relative ml-auto flex size-12 cursor-pointer items-center justify-center self-center border-none bg-transparent text-fg lg:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -197,7 +202,6 @@ export function Navbar() {
             <span className={cn("absolute h-0.5 bg-current transition-[opacity,width] duration-(--dur-base) ease-apex", open ? "w-0 opacity-0" : "w-6 opacity-100 translate-x-0")} />
             <span className={cn("absolute h-0.5 w-6 bg-current transition-transform duration-(--dur-base) ease-apex", open ? "-rotate-45" : "translate-y-[7px]")} />
           </button>
-          </div>
         </div>
       </header>
 
@@ -213,7 +217,7 @@ export function Navbar() {
       >
         <Backdrop light="right" markClassName="-right-32 top-1/2 w-[28rem] -translate-y-1/2 opacity-[0.06]" />
         <nav aria-label="Mobile" className="relative flex-1 overflow-y-auto overscroll-contain">
-          <div className="container-page pt-6">
+          <div className="container-page pt-9">
             <Eyebrow>Est. 2020 · Boston, Massachusetts</Eyebrow>
           </div>
           <ul className="container-page list-none py-4">

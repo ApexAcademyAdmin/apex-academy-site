@@ -90,17 +90,17 @@ const CHAPTERS: Chapter[] = [
 /* One full-width band per chapter: outlined number + title (sticky) left, text right. */
 function Chapter({ c, n, tone }: { c: Chapter; n: string; tone: "base" | "surface" }) {
   return (
-    <section id={c.id} className={cn("relative overflow-hidden border-t border-line", tone === "surface" ? "bg-surface" : "bg-ink")}>
+    <section id={c.id} className={cn("relative border-t border-line", tone === "surface" ? "bg-surface" : "bg-ink")}>
       <Container className="relative">
-        <article className="reveal grid gap-6 py-section lg:grid-cols-12 lg:gap-12">
+        <article className="reveal grid gap-5 py-10 md:py-12 lg:grid-cols-12 lg:gap-12">
           <header className="lg:col-span-4">
             <div className="lg:sticky lg:top-[calc(var(--spacing-nav)+2.5rem)]">
-              <span aria-hidden className="-mt-4 block font-perf text-numeral font-bold text-apex/60 text-outline text-outline-fill">{n}</span>
-              <h2 className="mt-4 text-h2 font-extrabold uppercase">{c.label}</h2>
-              <span aria-hidden className="slant mt-5 block h-1 w-10 bg-apex" />
+              <span aria-hidden className="-mt-3 block font-perf text-numeral font-bold text-apex/60 text-outline text-outline-fill">{n}</span>
+              <h2 className="mt-2 text-h2 font-extrabold uppercase">{c.label}</h2>
+              <span aria-hidden className="slant mt-4 block h-1 w-10 bg-apex" />
             </div>
           </header>
-          <div className="max-w-[66ch] space-y-5 text-body text-fg-muted lg:col-span-7 lg:col-start-6 lg:pt-3 [&>p:first-child]:text-body-lg [&>p:first-child]:text-fg">
+          <div className="max-w-[66ch] space-y-4 text-body text-fg-muted lg:col-span-7 lg:col-start-6 lg:pt-3 [&>p:first-child]:text-body-lg [&>p:first-child]:text-fg">
             {c.body}
           </div>
         </article>
@@ -139,8 +139,8 @@ export default function AboutPage() {
       {/* ══════ STATEMENT — the line that closes "What Success Looks Like" ══════ */}
       <section className="relative overflow-hidden border-y border-line-strong/60 bg-surface">
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_100%_at_50%_100%,rgb(23_252_19/0.12),transparent_70%)]" />
-        <Container className="relative py-section text-center md:py-24">
-          <span aria-hidden className="slant mx-auto mb-7 block h-1 w-12 bg-apex" />
+        <Container className="relative py-12 text-center md:py-16">
+          <span aria-hidden className="slant mx-auto mb-5 block h-1 w-12 bg-apex" />
           <p className="reveal mx-auto font-display text-h1 font-extrabold uppercase text-fg">
             <span className="block">The game is the vehicle.</span>
             <span className="accent-text block">The person is the purpose.</span>
@@ -153,7 +153,7 @@ export default function AboutPage() {
       ))}
 
       {/* ══════ COACH'S WORD + JOIN ══════ */}
-      <Section>
+      <Section className="border-t border-line !py-12">
         <div className="grid gap-4 lg:grid-cols-12">
           <figure className="reveal relative flex flex-col justify-center overflow-hidden rounded-apex border border-line bg-[linear-gradient(160deg,var(--color-raised),var(--color-surface)_70%)] p-7 pt-14 shadow-card md:p-10 md:pt-16 lg:col-span-7">
             <span aria-hidden className="absolute -top-4 left-6 font-display text-[8rem] font-extrabold leading-none text-apex/15">&ldquo;</span>

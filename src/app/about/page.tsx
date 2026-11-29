@@ -116,6 +116,7 @@ export default function AboutPage() {
   return (
     <main>
       <PageHero
+        layout="split"
         current="About"
         eyebrow="Est. 2020 · Boston, Massachusetts"
         title="Built For"
@@ -129,8 +130,8 @@ export default function AboutPage() {
       />
 
       {/* ══════ THE STORY — one clean row per chapter ══════ */}
-      <Section>
-        <div className="divide-y divide-line [&>article:first-child]:pt-0 [&>article:last-child]:pb-0">
+      <Section className="!pt-0">
+        <div className="divide-y divide-line [&>article:last-child]:pb-0">
           {before.map((c, i) => (
             <Chapter key={c.id} c={c} n={pad(i)} />
           ))}

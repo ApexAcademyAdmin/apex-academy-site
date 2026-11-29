@@ -20,6 +20,8 @@ type Props = {
   aside?: ReactNode;
   /** Full-width band under the header content (e.g. a logo strip) */
   below?: ReactNode;
+  /** split = title left, intro right on the 12-col grid (for pages laid out as title | text rows) */
+  layout?: "stacked" | "split";
   className?: string;
 };
 
@@ -28,7 +30,7 @@ type Props = {
  * language as the home hero: diagonal texture, green light, the A-mark,
  * and a slanted accent under the title.
  */
-export function PageHero({ title, accent, eyebrow, intro, breadcrumb = [], current, actions, aside, below, className }: Props) {
+export function PageHero({ title, accent, eyebrow, intro, breadcrumb = [], current, actions, aside, below, layout = "stacked", className }: Props) {
   const here = current ?? (accent ? `${title} ${accent}` : title);
   return (
     <header
@@ -70,6 +72,23 @@ export function PageHero({ title, accent, eyebrow, intro, breadcrumb = [], curre
           </nav>
         )}
 
+        {layout === "split" ? (
+          <div className="rise grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-12">
+            <div className="lg:col-span-5">
+              {eyebrow && <Eyebrow className="mb-5">{eyebrow}</Eyebrow>}
+              <h1 className="text-page font-extrabold uppercase">
+                <Accent title={title} accent={accent} />
+              </h1>
+              <span aria-hidden className="slant mt-6 block h-1 w-14 bg-apex" />
+            </div>
+            {(intro || actions) && (
+              <div className="max-w-[66ch] lg:col-span-7 lg:col-start-6">
+                {intro && <div className="text-body-lg text-fg-muted">{intro}</div>}
+                {actions && <div className="mt-8 flex flex-wrap gap-3">{actions}</div>}
+              </div>
+            )}
+          </div>
+        ) : (
         <div className={cn("grid gap-10", aside && "lg:grid-cols-12 lg:items-end")}>
           <div className={cn("rise", aside && "lg:col-span-7")}>
             {eyebrow && <Eyebrow className="mb-5">{eyebrow}</Eyebrow>}
@@ -82,6 +101,7 @@ export function PageHero({ title, accent, eyebrow, intro, breadcrumb = [], curre
           </div>
           {aside && <div className="lg:col-span-5">{aside}</div>}
         </div>
+        )}
       </Container>
       {below && <div className="relative mt-12 border-t border-line md:mt-14">{below}</div>}
     </header>

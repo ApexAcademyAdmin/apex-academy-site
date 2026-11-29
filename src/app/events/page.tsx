@@ -7,7 +7,7 @@ export default function EventsPage() {
         title="Apex"
         accent="Events"
         current="Events"
-        visual={<div className="mx-auto w-full max-w-[22rem] lg:mr-[8%]"><PhotoFrame slot="events-hero" active priority sizes="(min-width: 1024px) 30rem, 90vw" /></div>}
+        visual={<div className="mx-auto w-full max-w-[30rem] px-6 lg:mr-[4%]"><PhotoFrame slot="events-hero" active priority sizes="(min-width: 1024px) 30rem, 90vw" /></div>}
         intro="Annual events and programs hosted by Apex Academy."
       />
 

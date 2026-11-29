@@ -91,10 +91,10 @@ export function PhotoStack({
   const [left, right, main] = items;
   return (
     <div role="group" aria-label="Apex Academy photos" className={cn("relative mx-auto h-[22rem] w-full max-w-[30rem] sm:h-[28rem] lg:h-[32rem] lg:max-w-none", className)}>
-      <figure className="absolute left-0 top-[6%] w-[42%] opacity-50 lg:left-[4%]">
+      <figure className="absolute left-0 top-[6%] w-[42%] opacity-80 lg:left-[4%]">
         <PhotoFrame {...left} />
       </figure>
-      <figure className="absolute right-0 top-0 w-[42%] opacity-50 lg:right-[2%]">
+      <figure className="absolute right-0 top-0 w-[42%] opacity-80 lg:right-[2%]">
         <PhotoFrame {...right} />
       </figure>
       <figure className="absolute bottom-0 left-1/2 z-10 w-[54%] -translate-x-1/2">

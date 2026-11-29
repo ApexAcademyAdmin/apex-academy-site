@@ -12,6 +12,14 @@ const TYPE_STYLE: Record<EntryType, { cell: string; dot: string; text: string }>
   practice: { cell: "border-apex-deep/60 bg-surface", dot: "bg-apex-deep", text: "text-apex-bright/80" },
 };
 
+/** Program-wide entries read as their title ("Program Practice"); team entries as "Premier · Game". */
+function kicker(e: CalendarEntry) {
+  return e.team === "all" ? e.title : `${TEAM_LABELS[e.team]} · ${TYPE_LABELS[e.type]}`;
+}
+function showTitle(e: CalendarEntry) {
+  return e.team !== "all" && e.title !== TYPE_LABELS[e.type];
+}
+
 function href(month: string, team: TeamId) {
   const q = new URLSearchParams({ month });
   if (team !== "all") q.set("team", team);
@@ -100,7 +108,7 @@ export function ApexCalendar({
             const off = noPractice.find((n) => n.date === key);
             const isToday = key === today;
             const lead = list[0]?.type;
-            const label = `${longDay(key)}${list.length ? `, ${list.map((e) => `${TEAM_LABELS[e.team]} ${e.title}`).join(", ")}` : ""}${off ? `, ${off.name}, no practice` : ""}`;
+            const label = `${longDay(key)}${list.length ? `, ${list.map((e) => (e.team === "all" ? e.title : `${TEAM_LABELS[e.team]} ${e.title}`)).join(", ")}` : ""}${off ? `, ${off.name}, no practice` : ""}`;
             return (
               <div
                 key={key}
@@ -144,9 +152,9 @@ export function ApexCalendar({
                   {list.map((e, i) => (
                     <span key={i} className={cn("block border-l-2 border-current pl-2 leading-tight", TYPE_STYLE[e.type].text)}>
                       <span className={cn("block font-display text-micro font-bold uppercase", TYPE_STYLE[e.type].text)}>
-                        {team === "all" ? `${TEAM_LABELS[e.team]} · ` : ""}{TYPE_LABELS[e.type]}
+                        {kicker(e)}
                       </span>
-                      {e.title !== TYPE_LABELS[e.type] && <span className="mt-0.5 block font-display text-label font-extrabold uppercase text-fg">{e.title}</span>}
+                      {showTitle(e) && <span className="mt-0.5 block font-display text-label font-extrabold uppercase text-fg">{e.title}</span>}
                       {timeRange(e) && <span className="mt-0.5 block whitespace-nowrap text-micro text-fg-muted">{timeRange(e)} ET</span>}
                     </span>
                   ))}
@@ -171,11 +179,11 @@ export function ApexCalendar({
                     <div className="font-perf text-h3 font-bold leading-none text-fg">{Number(e.date.slice(8))}</div>
                   </div>
                   <div className="min-w-0">
-                    <div className={cn("flex items-center gap-2 font-display text-micro font-bold uppercase", TYPE_STYLE[e.type].text)}>
-                      <span aria-hidden className={cn("slant inline-block h-3 w-1.5", TYPE_STYLE[e.type].dot)} />
-                      {TEAM_LABELS[e.team]} · {TYPE_LABELS[e.type]}
+                    <div className={cn("flex items-center gap-2 font-display font-bold uppercase", e.team === "all" ? "text-body font-extrabold" : "text-micro", TYPE_STYLE[e.type].text)}>
+                      <span aria-hidden className={cn("slant inline-block w-1.5", e.team === "all" ? "h-4" : "h-3", TYPE_STYLE[e.type].dot)} />
+                      {kicker(e)}
                     </div>
-                    {e.title !== TYPE_LABELS[e.type] && <div className="mt-1 font-display text-body font-extrabold uppercase text-fg">{e.title}</div>}
+                    {showTitle(e) && <div className="mt-1 font-display text-body font-extrabold uppercase text-fg">{e.title}</div>}
                     {e.location && <div className="mt-0.5 text-body-sm text-fg-subtle">{e.location}</div>}
                   </div>
                   {timeRange(e) && (

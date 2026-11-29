@@ -1,6 +1,12 @@
-// Summer 2026 gallery. Images live in /public/gallery (full = 2000px, thumb = 900px).
+// Photo gallery. Images live in /public/gallery (full = 2000px, thumb = 900px).
+// To add a season: add its year to GALLERY_YEARS, then add photos with that `year`.
 export type GalleryCategory = "plate" | "mound" | "field" | "team";
-export type GalleryPhoto = { src: string; thumb: string; w: number; h: number; alt: string; cat: GalleryCategory };
+export type GalleryPhoto = { src: string; thumb: string; w: number; h: number; alt: string; cat: GalleryCategory; year: number };
+
+/** Year tabs, newest first. A year with no photos shows a "coming soon" state. */
+export const GALLERY_YEARS = [2027, 2026];
+/** Tab that opens by default. */
+export const GALLERY_DEFAULT_YEAR = 2026;
 
 /** Section order and labels on the gallery page. */
 export const GALLERY_SECTIONS: { id: GalleryCategory; label: string }[] = [
@@ -17,7 +23,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex hitter driving through a swing",
-    "cat": "plate"
+    "cat": "plate",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-02.0af92879.jpg",
@@ -25,7 +32,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex hitter finishing a swing",
-    "cat": "plate"
+    "cat": "plate",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-03.92300c4e.jpg",
@@ -33,7 +41,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1334,
     "alt": "Apex hitter making contact",
-    "cat": "plate"
+    "cat": "plate",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-04.54aa502c.jpg",
@@ -41,7 +50,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex hitter number 33 swinging",
-    "cat": "plate"
+    "cat": "plate",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-05.21484489.jpg",
@@ -49,7 +59,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex hitter loading his swing",
-    "cat": "plate"
+    "cat": "plate",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-06.79966897.jpg",
@@ -57,7 +68,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex hitter swinging",
-    "cat": "plate"
+    "cat": "plate",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-07.aa403f54.jpg",
@@ -65,7 +77,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex hitter in the box",
-    "cat": "plate"
+    "cat": "plate",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-08.febb5785.jpg",
@@ -73,7 +86,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex hitter at the plate",
-    "cat": "plate"
+    "cat": "plate",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-09.7eb2d1ad.jpg",
@@ -81,7 +95,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex hitter with a pink bat",
-    "cat": "plate"
+    "cat": "plate",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-10.51135d0d.jpg",
@@ -89,7 +104,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex hitter in his stance",
-    "cat": "plate"
+    "cat": "plate",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-11.38b016a3.jpg",
@@ -97,7 +113,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex hitter loading",
-    "cat": "plate"
+    "cat": "plate",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-12.b485c054.jpg",
@@ -105,7 +122,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex hitter striding into the pitch",
-    "cat": "plate"
+    "cat": "plate",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-13.e21fb65f.jpg",
@@ -113,7 +131,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex hitter waiting on the pitch",
-    "cat": "plate"
+    "cat": "plate",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-14.5c77ed21.jpg",
@@ -121,7 +140,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex hitter at the plate",
-    "cat": "plate"
+    "cat": "plate",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-15.4b24a24c.jpg",
@@ -129,7 +149,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex hitter ready in the box",
-    "cat": "plate"
+    "cat": "plate",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-16.a3d44f27.jpg",
@@ -137,7 +158,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex hitter swinging through",
-    "cat": "plate"
+    "cat": "plate",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-17.a8992acd.jpg",
@@ -145,7 +167,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex pitcher delivering from the mound",
-    "cat": "mound"
+    "cat": "mound",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-18.4629a256.jpg",
@@ -153,7 +176,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 1736,
     "h": 1157,
     "alt": "Apex pitcher in stride",
-    "cat": "mound"
+    "cat": "mound",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-19.b10e97f2.jpg",
@@ -161,7 +185,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 1913,
     "h": 1275,
     "alt": "Apex pitcher driving toward the plate",
-    "cat": "mound"
+    "cat": "mound",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-20.ed382b0c.jpg",
@@ -169,7 +194,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex pitcher at the top of his leg lift",
-    "cat": "mound"
+    "cat": "mound",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-21.dcf682d1.jpg",
@@ -177,7 +203,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex pitcher following through",
-    "cat": "mound"
+    "cat": "mound",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-22.6599f106.jpg",
@@ -185,7 +212,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1334,
     "alt": "Apex pitcher lifting his leg",
-    "cat": "mound"
+    "cat": "mound",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-23.5bd95aa3.jpg",
@@ -193,7 +221,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex infielder tracking the ball at first base",
-    "cat": "field"
+    "cat": "field",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-24.ebbd69f2.jpg",
@@ -201,7 +230,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex catcher",
-    "cat": "field"
+    "cat": "field",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-25.1d72ccd9.jpg",
@@ -209,7 +239,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex baserunner rounding the bag",
-    "cat": "field"
+    "cat": "field",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-26.66021b8c.jpg",
@@ -217,7 +248,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1334,
     "alt": "Apex fielder charging a ground ball",
-    "cat": "field"
+    "cat": "field",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-27.c01feebb.jpg",
@@ -225,7 +257,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex catcher framing a pitch",
-    "cat": "field"
+    "cat": "field",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-28.d10dc1ef.jpg",
@@ -233,7 +266,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex players celebrating on the field",
-    "cat": "team"
+    "cat": "team",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-29.e8da6257.jpg",
@@ -241,7 +275,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex team coming off the field together",
-    "cat": "team"
+    "cat": "team",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-30.17c162bb.jpg",
@@ -249,7 +284,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex players by the dugout",
-    "cat": "team"
+    "cat": "team",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-31.ff3805cf.jpg",
@@ -257,7 +293,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex players heading in after an inning",
-    "cat": "team"
+    "cat": "team",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-32.62dac908.jpg",
@@ -265,7 +302,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex hitter in his stance",
-    "cat": "plate"
+    "cat": "plate",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-33.975f1703.jpg",
@@ -273,7 +311,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex hitter at the plate",
-    "cat": "plate"
+    "cat": "plate",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-34.3342bbca.jpg",
@@ -281,7 +320,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1334,
     "alt": "Apex hitter loading",
-    "cat": "plate"
+    "cat": "plate",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-35.4ce2ebd5.jpg",
@@ -289,7 +329,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex hitter in the box",
-    "cat": "plate"
+    "cat": "plate",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-36.9fe2fcba.jpg",
@@ -297,7 +338,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex hitter ready to hit",
-    "cat": "plate"
+    "cat": "plate",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-37.22529f94.jpg",
@@ -305,7 +347,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex hitter timing the pitch",
-    "cat": "plate"
+    "cat": "plate",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-38.c38e20a0.jpg",
@@ -313,7 +356,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex hitter with an orange bat",
-    "cat": "plate"
+    "cat": "plate",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-39.b22fb838.jpg",
@@ -321,7 +365,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex hitter in his stance",
-    "cat": "plate"
+    "cat": "plate",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-40.14d6b79c.jpg",
@@ -329,7 +374,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex pitcher set to deliver",
-    "cat": "mound"
+    "cat": "mound",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-41.78d7949c.jpg",
@@ -337,7 +383,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex pitcher at his leg lift",
-    "cat": "mound"
+    "cat": "mound",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-42.259dafa3.jpg",
@@ -345,7 +392,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex pitcher in his windup",
-    "cat": "mound"
+    "cat": "mound",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-43.11d633c5.jpg",
@@ -353,7 +401,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex pitcher lifting his leg",
-    "cat": "mound"
+    "cat": "mound",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-44.a7ffb033.jpg",
@@ -361,7 +410,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex pitcher at the balance point",
-    "cat": "mound"
+    "cat": "mound",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-45.7217bf6a.jpg",
@@ -369,7 +419,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex catcher receiving a pitch",
-    "cat": "field"
+    "cat": "field",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-46.d1b7925a.jpg",
@@ -377,7 +428,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex infielder ready for a ground ball",
-    "cat": "field"
+    "cat": "field",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-47.83a4be8c.jpg",
@@ -385,7 +437,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1334,
     "alt": "Apex fielder making a throw",
-    "cat": "field"
+    "cat": "field",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-48.3ff88f81.jpg",
@@ -393,7 +446,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex fielder throwing",
-    "cat": "field"
+    "cat": "field",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-49.a6a4e96e.jpg",
@@ -401,7 +455,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex infielder fielding",
-    "cat": "field"
+    "cat": "field",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-50.3f9e404b.jpg",
@@ -409,7 +464,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex infielder in the ready position",
-    "cat": "field"
+    "cat": "field",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-51.e6c21e1b.jpg",
@@ -417,7 +473,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex infielder ready",
-    "cat": "field"
+    "cat": "field",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-52.d309661f.jpg",
@@ -425,7 +482,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex fielder in motion",
-    "cat": "field"
+    "cat": "field",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-53.380cbafb.jpg",
@@ -433,7 +491,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex coaches and players",
-    "cat": "team"
+    "cat": "team",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-54.85fa4ef0.jpg",
@@ -441,7 +500,8 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex player in front of the dugout",
-    "cat": "team"
+    "cat": "team",
+    "year": 2026
   },
   {
     "src": "/gallery/full/apex-summer-55.3046adf5.jpg",
@@ -449,6 +509,7 @@ export const GALLERY: GalleryPhoto[] = [
     "w": 2000,
     "h": 1333,
     "alt": "Apex players in the dugout",
-    "cat": "team"
+    "cat": "team",
+    "year": 2026
   }
 ];

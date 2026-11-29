@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { GALLERY_SECTIONS, type GalleryPhoto } from "@/lib/gallery";
 import { cn } from "@/components/ui/cn";
 
@@ -10,7 +10,7 @@ import { cn } from "@/components/ui/cn";
  * 3:2 shape and size on one spacing scale.
  * Clicking any photo opens a full-screen viewer (arrow keys, swipe, Esc) across all sections.
  */
-export function GalleryGrid({ photos }: { photos: GalleryPhoto[] }) {
+export function GalleryGrid({ photos, toolbar, empty }: { photos: GalleryPhoto[]; toolbar?: ReactNode; empty?: ReactNode }) {
   const sections = GALLERY_SECTIONS.map((s) => ({ ...s, items: photos.filter((p) => p.cat === s.id) })).filter((s) => s.items.length);
   const ordered = sections.flatMap((s) => s.items);
 
@@ -72,8 +72,10 @@ export function GalleryGrid({ photos }: { photos: GalleryPhoto[] }) {
     <>
       {/* ── Section bar ── */}
       <nav aria-label="Gallery sections" className="sticky top-(--spacing-nav) z-30 border-b border-line bg-ink/90 backdrop-blur-md">
-        <div className="container-page">
-          <ul className="-mx-4 flex list-none gap-1 overflow-x-auto px-4 py-3 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
+        <div className="container-page flex items-center gap-3 md:gap-4">
+          {toolbar}
+          {toolbar && sections.length > 0 && <span aria-hidden className="slant h-8 w-px shrink-0 bg-line-strong" />}
+          <ul className="-mr-4 flex min-w-0 flex-1 list-none gap-1 overflow-x-auto py-3 pr-4 [scrollbar-width:none] md:mr-0 md:pr-0 [&::-webkit-scrollbar]:hidden">
             {sections.map((s) => {
               const on = active === s.id;
               return (
@@ -99,6 +101,7 @@ export function GalleryGrid({ photos }: { photos: GalleryPhoto[] }) {
 
       {/* ── Sections ── */}
       <div className="container-page py-section">
+        {sections.length === 0 && empty}
         <div className="space-y-16 md:space-y-20">
           {sections.map((s, si) => (
             <section key={s.id} id={`gallery-${s.id}`} aria-labelledby={`gallery-${s.id}-title`} className="scroll-mt-[calc(var(--spacing-nav)+5rem)]">

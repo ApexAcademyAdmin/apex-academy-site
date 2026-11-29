@@ -103,18 +103,16 @@ function Chapter({ c, n, tone }: { c: Chapter; n: string; tone: "base" | "surfac
               <span aria-hidden className="-mt-3 block font-perf text-numeral font-bold text-apex/60 text-outline text-outline-fill">{n}</span>
               <h2 className="mt-2 text-h2 font-extrabold uppercase">{c.label}</h2>
               <span aria-hidden className="slant mt-4 block h-1 w-10 bg-apex" />
+              {/* Chapter photo: fills the title column, beside the text */}
+              {c.photo && (
+                <div className="mt-7 max-w-[26rem] pl-2 pr-4 lg:max-w-none">
+                  <PhotoFrame slot={c.photo} aspect={c.photoAspect ?? "aspect-[4/3]"} sizes="(min-width: 1024px) 28rem, 90vw" />
+                </div>
+              )}
             </div>
           </header>
-          <div className="lg:col-span-7 lg:col-start-6 lg:pt-3">
-            <div className="max-w-[66ch] space-y-4 text-body text-fg-muted [&>p:first-child]:text-body-lg [&>p:first-child]:text-fg">
-              {c.body}
-            </div>
-            {/* Chapter photo: full width of the text column, visible on every screen size */}
-            {c.photo && (
-              <div className="mt-8 px-3 sm:px-5">
-                <PhotoFrame slot={c.photo} aspect={c.photoAspect ?? "aspect-[4/3]"} sizes="(min-width: 1024px) 44rem, 100vw" />
-              </div>
-            )}
+          <div className="max-w-[66ch] space-y-4 text-body text-fg-muted lg:col-span-7 lg:col-start-6 lg:pt-3 [&>p:first-child]:text-body-lg [&>p:first-child]:text-fg">
+            {c.body}
           </div>
         </article>
       </Container>

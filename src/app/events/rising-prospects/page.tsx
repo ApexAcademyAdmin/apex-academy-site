@@ -22,7 +22,7 @@ export default function RisingProspectsPage() {
         title="Rising Prospects"
         accent="Combine"
         current="Combine"
-        visual={<div className="mx-auto w-full max-w-[30rem] px-6 lg:mr-[4%]"><PhotoFrame slot="combine-hero" active priority sizes="(min-width: 1024px) 30rem, 90vw" /></div>}
+        visual={<div className="mx-auto w-full max-w-[24rem] px-4 lg:mr-[8%]"><PhotoFrame slot="combine-hero" active priority sizes="(min-width: 1024px) 30rem, 90vw" /></div>}
         breadcrumb={[{ label: "Events", href: "/events" }]}
         intro="An annual prospect combine hosted by Apex Academy with guaranteed college coach attendance. Open to all players — free for Apex Academy athletes."
         actions={<Button href="#register" size="lg">Register</Button>}

@@ -42,7 +42,7 @@ export default function PartnersPage() {
         title="Our"
         accent="Partners"
         current="Partners"
-        visual={<div className="mx-auto w-full max-w-[30rem] px-6 lg:mr-[4%]"><PhotoFrame slot="partners-hero" active priority sizes="(min-width: 1024px) 30rem, 90vw" /></div>}
+        visual={<div className="mx-auto w-full max-w-[24rem] px-4 lg:mr-[8%]"><PhotoFrame slot="partners-hero" active priority sizes="(min-width: 1024px) 30rem, 90vw" /></div>}
         intro={<p>The brands and organizations that power Apex Academy.</p>}
       />
 

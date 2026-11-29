@@ -24,7 +24,6 @@ export function PlayerCard({ v, className }: { v: ProfileValues; className?: str
   return (
     <section className={cn("relative overflow-hidden rounded-apex border border-line-strong/70 bg-[linear-gradient(135deg,var(--color-raised),var(--color-surface)_60%)] shadow-panel", className)}>
       <span aria-hidden className="slant absolute -top-px left-6 h-[3px] w-20 bg-apex shadow-glow-sm" />
-      <span aria-hidden className="pointer-events-none absolute -right-10 -top-16 font-perf text-[11rem] font-bold leading-none text-white/[0.03]">{v.graduation_year?.slice(-2) || "AA"}</span>
 
       <div className="relative grid gap-6 p-5 md:grid-cols-[1fr_auto] md:p-7">
         <div className="min-w-0">
@@ -62,9 +61,12 @@ export function PlayerCard({ v, className }: { v: ProfileValues; className?: str
 
       {/* Metrics */}
       {metrics.length > 0 && (
-        <dl className="relative grid border-t border-line bg-ink/40" style={{ gridTemplateColumns: `repeat(${Math.min(metrics.length, 4)}, minmax(0, 1fr))` }}>
+        <dl
+          className="relative grid grid-cols-2 border-t border-line bg-ink/40 sm:grid-cols-3 lg:[grid-template-columns:repeat(var(--n),minmax(0,1fr))]"
+          style={{ ["--n" as string]: metrics.length }}
+        >
           {metrics.map((m) => (
-            <div key={m.key} className="border-r border-line px-4 py-4 last:border-r-0">
+            <div key={m.key} className="border-b border-r border-line px-4 py-4 lg:border-b-0 lg:last:border-r-0">
               <dt className="font-display text-micro font-bold uppercase tracking-eyebrow text-apex">{m.label.replace(/ \(.*\)/, "")}</dt>
               <dd className="mt-1.5 font-perf text-h3 font-bold leading-none text-fg">
                 {v[m.key] || "—"}

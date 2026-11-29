@@ -60,6 +60,7 @@ export const PROFILE_FIELDS: ProfileField[] = [
   { key: "infield_velocity", label: "Infield Velo (mph)", short: "IF", group: "Metrics", placeholder: "80", hint: "Across-the-diamond throw", when: isInfielder },
   { key: "outfield_velocity", label: "Outfield Velo (mph)", short: "OF", group: "Metrics", placeholder: "85", hint: "Crow-hop throw", when: isOutfielder },
   { key: "pop_time", label: "Pop Time (sec)", short: "Pop", group: "Metrics", placeholder: "2.05", hint: "Catch to 2B", when: isCatcher },
+  { key: "catcher_velocity", label: "Catcher Velo (mph)", short: "C", group: "Metrics", placeholder: "76", hint: "Throw to 2B from the crouch", when: isCatcher },
 
   // Academics
   { key: "gpa", label: "GPA", group: "Academics", placeholder: "3.6" },

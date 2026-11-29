@@ -100,3 +100,6 @@ alter table public.store_orders add column if not exists discord_message_id text
 alter table public.player_profiles add column if not exists apex_team text
   check (apex_team in ('premier', 'prospects', '14u', '12u', '10u'));
 create index if not exists idx_player_profiles_apex_team on public.player_profiles (apex_team, status);
+
+-- Catcher throwing velocity (catchers only).
+alter table public.player_profiles add column if not exists catcher_velocity text;

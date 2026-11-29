@@ -76,12 +76,12 @@ export function Navbar() {
         <div className="container-page flex items-center justify-between gap-6">
           {/* Logo */}
           <Link href="/" className="-m-1 shrink-0 p-1 no-underline" aria-label="Apex Academy home">
-            <Image src="/logos/decal-nav.png" alt="Apex Academy" width={316} height={156} className="h-11 w-auto object-contain md:h-12" priority />
+            <Image src="/logos/decal-nav.png" alt="Apex Academy" width={316} height={156} className={cn("w-auto object-contain transition-[height] duration-(--dur-base) ease-apex", scrolled ? "h-12 lg:h-14" : "h-12 md:h-14 lg:h-16")} priority />
           </Link>
 
           {/* Desktop nav */}
           <nav aria-label="Main" className="hidden lg:block">
-            <ul className="flex list-none items-center gap-0.5 font-display text-body-sm font-semibold uppercase tracking-[0.04em]">
+            <ul className="flex list-none items-center gap-1 font-display text-[0.9375rem] font-bold uppercase tracking-[0.05em]">
               {NAV_LINKS.map((n) => {
                 const active = isActive(n.href);
                 const showMenu = dropdown === n.title;
@@ -157,8 +157,11 @@ export function Navbar() {
                 );
               })}
 
+              {/* Divider — groups the account actions */}
+              <li aria-hidden className="mx-3 h-6 w-px bg-line-strong" />
+
               {/* Secondary action */}
-              <li className="ml-3">
+              <li>
                 <Link
                   href={user ? "/account" : "/signin"}
                   className="flex h-11 items-center px-3 text-fg-subtle no-underline transition-colors duration-(--dur-fast) ease-apex hover:text-fg"
@@ -169,7 +172,7 @@ export function Navbar() {
 
               {/* Primary CTA */}
               <li className="ml-2">
-                <Button href="/join" size="sm">Join Apex</Button>
+                <Button href="/join">Join Apex</Button>
               </li>
             </ul>
           </nav>

@@ -18,6 +18,7 @@ const icons = {
   home: I("M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9z"),
   profile: I("M16 7a4 4 0 11-8 0 4 4 0 018 0zM4 21a8 8 0 0116 0"),
   photos: I("M4 7h3l2-3h6l2 3h3v12H4V7zM12 17a4 4 0 100-8 4 4 0 000 8z"),
+  tuition: I("M3 7h18v10H3zM7 12h.01M17 12h.01M12 14.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z"),
   orders: I("M5 7h14l-1.5 12h-11L5 7zM9 7V5a3 3 0 016 0v2"),
   reg: I("M9 4h6v3H9zM6 6h12v15H6zM9 12h6M9 16h4"),
   settings: I("M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"),
@@ -32,6 +33,7 @@ function navFor(role: string): { group: string; items: NavItem[] }[] {
     { label: "Overview", href: "/account", icon: icons.home },
     { label: "Player Profile", href: "/account/profile", icon: icons.profile },
     { label: "My Photos", href: "/account/photos", icon: icons.photos },
+    { label: "Tuition", href: "/account/tuition", icon: icons.tuition },
     { label: "Orders", href: "/account/orders", icon: icons.orders },
     { label: "Registration", href: "/account/registration", icon: icons.reg },
   ];
@@ -41,6 +43,7 @@ function navFor(role: string): { group: string; items: NavItem[] }[] {
     { label: "Roster", href: "/account/roster", icon: icons.list },
   ] });
   if (role === "admin") groups.push({ group: "Staff", items: [
+    { label: "Tuition Accounts", href: "/account/staff/tuition", icon: icons.tuition },
     { label: "All Orders", href: "/account/staff/orders", icon: icons.orders },
     { label: "Registrations", href: "/account/staff/registrations", icon: icons.reg },
     { label: "Player Profiles", href: "/account/staff/players", icon: icons.team },

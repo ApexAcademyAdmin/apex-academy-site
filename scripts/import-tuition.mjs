@@ -59,11 +59,15 @@ for (const f of families) {
   if (!user) {
     log(`create account ${email} (${name})`);
     if (APPLY) {
-      const { data, error } = await db.auth.admin.createUser({ email, password: PASSWORD, email_confirm: true, user_metadata: { must_change_password: true, player_name: name } });
+      const { data, error } = await db.auth.admin.createUser({ email, password: PASSWORD, email_confirm: true, user_metadata: { must_change_password: true, player_name: name }, app_metadata: { apex_verified: true } });
       if (error) { console.log(`  ✗ ${email}: ${error.message}`); problems++; continue; }
       user = data.user; existing.set(email, user);
     }
-  } else log(`account exists ${email}`);
+  } else {
+    log(`account exists ${email}`);
+    // Apex supplied this email, so mark it verified (lets the family see orders placed with it).
+    if (APPLY && !user.app_metadata?.apex_verified) await db.auth.admin.updateUserById(user.id, { app_metadata: { ...user.app_metadata, apex_verified: true } });
+  }
   const uid = user?.id;
 
   if (APPLY && uid) {

@@ -68,3 +68,13 @@ create policy "Staff manage tuition payments" on public.tuition_payments for all
 drop trigger if exists tuition_accounts_updated_at on public.tuition_accounts;
 create trigger tuition_accounts_updated_at before update on public.tuition_accounts
   for each row execute function public.update_updated_at();
+
+-- Accounts Apex creates (import) carry app_metadata.apex_verified = true. app_metadata can only be set
+-- server-side, so it proves Apex supplied this email. Those accounts see every store order placed with
+-- their email, signed in or not.
+drop policy if exists "Verified members read orders by email" on public.store_orders;
+create policy "Verified members read orders by email" on public.store_orders for select to authenticated
+  using (
+    coalesce((auth.jwt() -> 'app_metadata' ->> 'apex_verified')::boolean, false)
+    and lower(email) = lower(auth.jwt() ->> 'email')
+  );

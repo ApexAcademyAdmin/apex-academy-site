@@ -1,6 +1,7 @@
 import { postReceipt } from "@/lib/discord";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { ensurePlayerProfile } from "@/lib/family-server";
 
 // Tryout registration → receipt in the private 📥│registrations staff channel.
 type Form = Record<string, string | undefined>;
@@ -24,8 +25,14 @@ export async function POST(request: Request) {
   // Save the registration (linked to the account when signed in) so the family can track its status.
   const { data: { user } } = await (await createServerSupabase()).auth.getUser().catch(() => ({ data: { user: null } }));
   const clean = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, s(v, 1000)]).filter(([, v]) => v));
-  const { error: dbError } = await createAdminClient().from("tryout_registrations").insert({
+  const db = createAdminClient();
+  // Signed-in families: attach to this child's profile (created as a draft if it's a new player).
+  const playerProfileId = user
+    ? await ensurePlayerProfile(db, user.id, `${first} ${last}`, { graduation_year: s(f.gradYear, 10) || null, primary_position: s(f.primaryPosition, 40) || null }).catch(() => null)
+    : null;
+  const { error: dbError } = await db.from("tryout_registrations").insert({
     user_id: user?.id ?? null,
+    player_profile_id: playerProfileId,
     status: "reviewing",
     player_name: `${first} ${last}`,
     grad_year: s(f.gradYear, 10) || null,

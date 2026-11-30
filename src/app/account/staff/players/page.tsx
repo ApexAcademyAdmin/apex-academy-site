@@ -6,7 +6,7 @@ import { DashCard, DashEmpty, DashHeader } from "@/components/dashboard/ui";
 import { StaffOnly } from "@/components/dashboard/StaffOnly";
 import { cn } from "@/components/ui/cn";
 
-type Player = { user_id: string; first_name: string | null; last_name: string | null; graduation_year: string | null; primary_position: string | null; jersey_number: string | null; school: string | null; highlight_url: string | null; exit_velocity: string | null; pitching_velocity: string | null };
+type Player = { id: string; user_id: string; first_name: string | null; last_name: string | null; graduation_year: string | null; primary_position: string | null; jersey_number: string | null; school: string | null; highlight_url: string | null; exit_velocity: string | null; pitching_velocity: string | null };
 
 function StaffPlayers() {
   const [players, setPlayers] = useState<Player[] | null>(null);
@@ -15,7 +15,7 @@ function StaffPlayers() {
 
   async function load() {
     const sb = createClient();
-    const { data } = await sb.from("player_profiles").select("user_id,first_name,last_name,graduation_year,primary_position,jersey_number,school,highlight_url,exit_velocity,pitching_velocity").order("last_name");
+    const { data } = await sb.from("player_profiles").select("id,user_id,first_name,last_name,graduation_year,primary_position,jersey_number,school,highlight_url,exit_velocity,pitching_velocity").order("last_name");
     setPlayers((data as Player[]) ?? []);
   }
   useEffect(() => {
@@ -27,7 +27,7 @@ function StaffPlayers() {
 
   const name = (p: Player) => [p.first_name, p.last_name].filter(Boolean).join(" ") || "Unnamed player";
   const shown = (players ?? []).filter((p) => name(p).toLowerCase().includes(q.toLowerCase()));
-  const current = players?.find((p) => p.user_id === sel) ?? null;
+  const current = players?.find((p) => p.id === sel) ?? null;
   return (
     <>
       <DashHeader eyebrow="Staff" title="Player" accent="Profiles" intro="Every player with an account and a saved profile. Select a player to see their recruiting profile." />
@@ -41,11 +41,11 @@ function StaffPlayers() {
             </div>
             <ul className="max-h-[36rem] list-none divide-y divide-line overflow-y-auto">
               {shown.map((p) => (
-                <li key={p.user_id}>
-                  <button type="button" onClick={() => setSel(p.user_id)} aria-pressed={sel === p.user_id} className={cn("flex w-full cursor-pointer items-center gap-3 border-none px-4 py-3 text-left transition-colors", sel === p.user_id ? "bg-apex/[0.08]" : "bg-transparent hover:bg-white/[0.02]")}>
+                <li key={p.id}>
+                  <button type="button" onClick={() => setSel(p.id)} aria-pressed={sel === p.id} className={cn("flex w-full cursor-pointer items-center gap-3 border-none px-4 py-3 text-left transition-colors", sel === p.id ? "bg-apex/[0.08]" : "bg-transparent hover:bg-white/[0.02]")}>
                     <span className="w-8 shrink-0 font-perf text-body-sm font-bold text-apex">{p.jersey_number ? `#${p.jersey_number}` : "—"}</span>
                     <span className="min-w-0 flex-1">
-                      <span className={cn("block truncate font-display text-body-sm font-bold uppercase", sel === p.user_id ? "text-apex" : "text-fg")}>{name(p)}</span>
+                      <span className={cn("block truncate font-display text-body-sm font-bold uppercase", sel === p.id ? "text-apex" : "text-fg")}>{name(p)}</span>
                       <span className="block text-body-sm text-fg-subtle">{[p.graduation_year, p.primary_position].filter(Boolean).join(" · ") || "Profile incomplete"}</span>
                     </span>
                   </button>

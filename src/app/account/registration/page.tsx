@@ -8,10 +8,12 @@ import { Button } from "@/components/ui";
 import { DashCard, DashHeader, REG_STATUS, StatusPill, shortDate } from "@/components/dashboard/ui";
 import { cn } from "@/components/ui/cn";
 import { EVAL_METRICS, TEAM_OPTIONS } from "@/lib/evaluation";
+import { normName, readSelectedPlayer, writeSelectedPlayer } from "@/lib/family";
+import { PlayerTabs } from "@/components/dashboard/PlayerTabs";
 import { DOWN_PAYMENT_CENTS, DOWN_PAYMENT_LABEL, fmtDate, summarize, usd, type TuitionAccount, type TuitionInstallment, type TuitionPayment } from "@/lib/tuition";
 
 type Reg = {
-  id: string; status: string; player_name: string; grad_year: string | null; primary_position: string | null;
+  id: string; status: string; player_name: string; player_profile_id: string | null; grad_year: string | null; primary_position: string | null;
   email: string | null; parent_email: string | null; data: Record<string, string> | null; created_at: string; updated_at: string;
   assigned_team: string | null; evaluation: Record<string, string> | null; evaluated_at: string | null;
 };
@@ -305,9 +307,13 @@ function EmptyState() {
   );
 }
 
+/** One tab per player: the family's registrations grouped by player. */
+const regKey = (r: Reg) => r.player_profile_id ?? `name:${normName(r.player_name)}`;
+
 export default function RegistrationPage() {
   const [regs, setRegs] = useState<Reg[] | null>(null);
-  const [down, setDown] = useState<Down>(null);
+  const [active, setActive] = useState<string | null>(null);
+  const [downs, setDowns] = useState<Record<string, Down>>({});
 
   useEffect(() => {
     (async () => {
@@ -316,16 +322,30 @@ export default function RegistrationPage() {
       if (!user) return;
       const { data } = await sb
         .from("tryout_registrations")
-        .select("id,status,player_name,grad_year,primary_position,email,parent_email,data,created_at,updated_at,assigned_team,evaluation,evaluated_at")
+        .select("id,status,player_name,player_profile_id,grad_year,primary_position,email,parent_email,data,created_at,updated_at,assigned_team,evaluation,evaluated_at")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
       const list = (data as Reg[]) ?? [];
-      if (list[0]?.status === "accepted") setDown(await loadDown(list[0].id));
+      // Latest registration per player; down payments for each accepted one.
+      const latestByPlayer = new Map<string, Reg>();
+      for (const r of list) if (!latestByPlayer.has(regKey(r))) latestByPlayer.set(regKey(r), r);
+      const accepted = [...latestByPlayer.values()].filter((r) => r.status === "accepted");
+      const entries = await Promise.all(accepted.map(async (r) => [r.id, await loadDown(r.id)] as const));
+      setDowns(Object.fromEntries(entries));
+      const want = readSelectedPlayer();
+      const keys = [...latestByPlayer.keys()].reverse();
+      setActive(keys.find((k) => k === want) ?? keys[0] ?? null);
       setRegs(list);
     })();
   }, []);
 
-  const [latest, ...earlier] = regs ?? [];
+  const groups = new Map<string, Reg[]>();
+  for (const r of regs ?? []) groups.set(regKey(r), [...(groups.get(regKey(r)) ?? []), r]);
+  // Tabs in the order players were first registered (newest registration still shows first within a player).
+  const order = [...groups.entries()].sort((x, y) => x[1][x[1].length - 1].created_at.localeCompare(y[1][y[1].length - 1].created_at));
+  const tabs = order.map(([id, rs]) => ({ id, label: rs[0].player_name, sub: REG_STATUS[rs[0].status]?.label ?? rs[0].status }));
+  const [latest, ...earlier] = (active && groups.get(active)) || [];
+  const down = latest ? downs[latest.id] ?? null : null;
 
   return (
     <>
@@ -333,7 +353,7 @@ export default function RegistrationPage() {
         eyebrow="My Apex"
         title="Tryout"
         accent="Registration"
-        intro="Follow your player's tryout status and next steps."
+        intro={tabs.length > 1 ? "Each player's tryout status and next steps. Choose a player below." : "Follow your player's tryout status and next steps."}
         action={latest ? <Button href="/join" variant="outline" size="sm">Register Another Player</Button> : undefined}
       />
       {regs === null ? (
@@ -341,29 +361,32 @@ export default function RegistrationPage() {
       ) : !latest ? (
         <EmptyState />
       ) : (
-        <div className="space-y-4">
-          <StatusHero r={latest} down={down} />
-          <EvaluationCard r={latest} />
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            <div className="min-w-0 lg:col-span-5"><NextSteps status={latest.status} down={down} /></div>
-            <div className="min-w-0 lg:col-span-7"><Submitted r={latest} /></div>
+        <>
+          <PlayerTabs tabs={tabs} active={active} onSelect={(id) => { setActive(id); if (!id.startsWith("name:")) writeSelectedPlayer(id); }} />
+          <div className="space-y-4">
+            <StatusHero r={latest} down={down} />
+            <EvaluationCard r={latest} />
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+              <div className="min-w-0 lg:col-span-5"><NextSteps status={latest.status} down={down} /></div>
+              <div className="min-w-0 lg:col-span-7"><Submitted r={latest} /></div>
+            </div>
+            {earlier.length > 0 && (
+              <DashCard title="Earlier Registrations" pad={false}>
+                <ul className="list-none divide-y divide-line">
+                  {earlier.map((r) => (
+                    <li key={r.id} className="flex items-center justify-between gap-4 px-5 py-3.5">
+                      <span>
+                        <span className="block font-display text-body-sm font-bold uppercase text-fg">{r.player_name}</span>
+                        <span className="block text-body-sm text-fg-subtle">Submitted {shortDate(r.created_at)}</span>
+                      </span>
+                      <StatusPill tone={REG_STATUS[r.status]?.tone}>{REG_STATUS[r.status]?.label ?? r.status}</StatusPill>
+                    </li>
+                  ))}
+                </ul>
+              </DashCard>
+            )}
           </div>
-          {earlier.length > 0 && (
-            <DashCard title="Other Registrations" pad={false}>
-              <ul className="list-none divide-y divide-line">
-                {earlier.map((r) => (
-                  <li key={r.id} className="flex items-center justify-between gap-4 px-5 py-3.5">
-                    <span>
-                      <span className="block font-display text-body-sm font-bold uppercase text-fg">{r.player_name}</span>
-                      <span className="block text-body-sm text-fg-subtle">Submitted {shortDate(r.created_at)}</span>
-                    </span>
-                    <StatusPill tone={REG_STATUS[r.status]?.tone}>{REG_STATUS[r.status]?.label ?? r.status}</StatusPill>
-                  </li>
-                ))}
-              </ul>
-            </DashCard>
-          )}
-        </div>
+        </>
       )}
     </>
   );

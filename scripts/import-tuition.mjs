@@ -69,12 +69,21 @@ for (const f of families) {
     if (APPLY && !user.app_metadata?.apex_verified) await db.auth.admin.updateUserById(user.id, { app_metadata: { ...user.app_metadata, apex_verified: true } });
   }
   const uid = user?.id;
+  let profileId = null;
 
   if (APPLY && uid) {
     // 2. account name + player profile pre-filled with the player's name and team
-    await db.from("user_profiles").upsert({ user_id: uid, display_name: name, email }, { onConflict: "user_id" });
-    const { data: prof } = await db.from("player_profiles").select("id,first_name").eq("user_id", uid).maybeSingle();
-    if (!prof) await db.from("player_profiles").insert({ user_id: uid, first_name: first, last_name: rest.join(" "), apex_team: TEAM[String(f.team || "").toLowerCase()] ?? null, status: "draft" });
+    // Account name = the family's first player (siblings keep it); one profile per child.
+    const { data: up } = await db.from("user_profiles").select("display_name").eq("user_id", uid).maybeSingle();
+    if (!up?.display_name) await db.from("user_profiles").upsert({ user_id: uid, display_name: name, email }, { onConflict: "user_id" });
+    const { data: mine } = await db.from("player_profiles").select("id,first_name,last_name").eq("user_id", uid);
+    const norm = (x) => String(x ?? "").toLowerCase().replace(/\s+/g, " ").trim();
+    const hit = (mine ?? []).find((p) => norm(`${p.first_name} ${p.last_name}`) === norm(name));
+    if (hit) profileId = hit.id;
+    else {
+      const { data: np } = await db.from("player_profiles").insert({ user_id: uid, first_name: first, last_name: rest.join(" "), apex_team: TEAM[String(f.team || "").toLowerCase()] ?? null, status: "draft" }).select("id").single();
+      profileId = np?.id ?? null;
+    }
   }
 
   // 3. tuition (replace this player's record for the season so re-running an import is safe)
@@ -87,11 +96,11 @@ for (const f of families) {
     .or(uid ? `user_id.eq.${uid},email.eq.${email}` : `email.eq.${email}`).maybeSingle();
   let acct = found;
   if (acct) {
-    await db.from("tuition_accounts").update({ user_id: uid, email, team: f.team ?? null, total_cents: total }).eq("id", acct.id);
+    await db.from("tuition_accounts").update({ user_id: uid, player_profile_id: profileId, email, team: f.team ?? null, total_cents: total }).eq("id", acct.id);
     await db.from("tuition_installments").delete().eq("account_id", acct.id);
     await db.from("tuition_payments").delete().eq("account_id", acct.id).eq("source", "import");
   } else {
-    const { data, error: aerr } = await db.from("tuition_accounts").insert({ user_id: uid, email, player_name: name, team: f.team ?? null, season, total_cents: total }).select("id").single();
+    const { data, error: aerr } = await db.from("tuition_accounts").insert({ user_id: uid, player_profile_id: profileId, email, player_name: name, team: f.team ?? null, season, total_cents: total }).select("id").single();
     if (aerr) { console.log(`  ✗ ${name}: ${aerr.message}`); problems++; continue; }
     acct = data;
   }

@@ -46,7 +46,7 @@ export async function loadDashboardContext(): Promise<DashboardContext | null> {
     supabase.from("admin_profiles").select("role").eq("user_id", user.id).maybeSingle(),
     supabase.from("teams").select("status").eq("user_id", user.id).maybeSingle(),
     supabase.from("user_profiles").select("display_name").eq("user_id", user.id).maybeSingle(),
-    supabase.from("player_profiles").select("first_name,last_name").eq("user_id", user.id).maybeSingle(),
+    supabase.from("player_profiles").select("first_name,last_name").eq("user_id", user.id).order("created_at").limit(1).maybeSingle(),
   ]);
 
   let realRole: DashboardRole = "applicant";

@@ -7,14 +7,19 @@ import { Button, Input, Label, Select } from "@/components/ui";
 import { DashCard, DashHeader, StatusPill } from "@/components/dashboard/ui";
 import { PlayerCard } from "@/components/dashboard/PlayerCard";
 import { VideoPreview } from "@/components/dashboard/HighlightVideo";
+import { PlayerTabs } from "@/components/dashboard/PlayerTabs";
+import { playerName, readSelectedPlayer, writeSelectedPlayer, type FamilyPlayer } from "@/lib/family";
 
 const GROUP_INTRO: Record<string, string> = {
   Metrics: "Only the numbers coaches ask for at your position. Use verified measurements from a showcase or Apex testing.",
   Recruiting: "Let coaches know where you stand.",
 };
 
+const NEW = "new";
+
 export default function ProfilePage() {
   const [uid, setUid] = useState<string | null>(null);
+  const [players, setPlayers] = useState<FamilyPlayer[]>([]);
   const [profileId, setProfileId] = useState<string | null>(null);
   const [isPublic, setIsPublic] = useState(true);
   const [values, setValues] = useState<ProfileValues>({});
@@ -22,21 +27,41 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
+  function show(p: FamilyPlayer | null) {
+    setProfileId(p?.id ?? null);
+    setValues(toValues(p as Record<string, unknown> | null));
+    setIsPublic(p ? p.status === "published" : true);
+    setMsg(null);
+    writeSelectedPlayer(p?.id ?? null);
+  }
+
   useEffect(() => {
     (async () => {
       const sb = createClient();
       const { data: { user } } = await sb.auth.getUser();
       if (!user) return;
       setUid(user.id);
-      const { data } = await sb.from("player_profiles").select("*").eq("user_id", user.id).maybeSingle();
-      setValues(toValues(data as Record<string, unknown> | null));
-      if (data) {
-        setProfileId(data.id);
-        setIsPublic(data.status === "published");
-      }
+      const { data } = await sb.from("player_profiles").select("*").eq("user_id", user.id).order("created_at");
+      const list = (data ?? []) as FamilyPlayer[];
+      setPlayers(list);
+      const want = readSelectedPlayer();
+      const first = want === NEW ? null : list.find((p) => p.id === want) ?? list[0] ?? null;
+      setProfileId(first?.id ?? null);
+      setValues(toValues(first as Record<string, unknown> | null));
+      setIsPublic(first ? first.status === "published" : true);
       setLoaded(true);
     })();
   }, []);
+
+  async function remove() {
+    if (!profileId) return show(players[0] ?? null);
+    const p = players.find((x) => x.id === profileId);
+    if (!window.confirm(`Remove ${playerName(p) || "this player"} from your account? Their profile will be deleted.`)) return;
+    await createClient().from("player_profiles").delete().eq("id", profileId);
+    const rest = players.filter((x) => x.id !== profileId);
+    setPlayers(rest);
+    show(rest[0] ?? null);
+  }
 
   const set = (k: string, v: string) => {
     setMsg(null);
@@ -53,11 +78,28 @@ export default function ProfilePage() {
     const active = new Set(fields.map((f) => f.key));
     const row: Record<string, string | null> = { user_id: uid, status: isPublic ? "published" : "draft" };
     for (const f of PROFILE_FIELDS) row[f.key] = active.has(f.key) ? values[f.key]?.trim() || null : null;
-    const { data, error } = await createClient().from("player_profiles").upsert(row, { onConflict: "user_id" }).select("id").single();
-    if (data) setProfileId(data.id);
+    if (!row.first_name || !row.last_name) {
+      setSaving(false);
+      return setMsg({ ok: false, text: "Add the player's first and last name." });
+    }
+    const sb = createClient();
+    const { data, error } = profileId
+      ? await sb.from("player_profiles").update(row).eq("id", profileId).select("*").single()
+      : await sb.from("player_profiles").insert(row).select("*").single();
     setSaving(false);
-    setMsg(error ? { ok: false, text: error.message } : { ok: true, text: "Profile saved." });
+    if (error || !data) return setMsg({ ok: false, text: error?.message ?? "Couldn't save." });
+    const saved = data as FamilyPlayer;
+    setProfileId(saved.id);
+    writeSelectedPlayer(saved.id);
+    setPlayers((prev) => (prev.some((x) => x.id === saved.id) ? prev.map((x) => (x.id === saved.id ? saved : x)) : [...prev, saved]));
+    setMsg({ ok: true, text: "Profile saved." });
   }
+
+  const currentName = playerName(values as Record<string, unknown>);
+  const tabs = [
+    ...players.map((p) => ({ id: p.id, label: playerName(p) || "Unnamed Player", sub: [p.graduation_year && `Class of ${p.graduation_year}`, p.primary_position].filter(Boolean).join(" · ") || undefined })),
+    ...(profileId === null && players.length > 0 ? [{ id: NEW, label: currentName || "New Player", sub: "Not saved yet" }] : []),
+  ];
 
   return (
     <>
@@ -65,8 +107,16 @@ export default function ProfilePage() {
         eyebrow="My Apex"
         title="Player"
         accent="Profile"
-        intro="Your recruiting profile — what college coaches see first. Keep it accurate and up to date."
+        intro={players.length > 1 ? "Each of your players has their own recruiting profile. Choose a player to edit." : "Your recruiting profile — what college coaches see first. Keep it accurate and up to date."}
         action={<StatusPill tone={pct === 100 ? "green" : "amber"}>{pct}% Complete</StatusPill>}
+      />
+
+      <PlayerTabs
+        tabs={tabs}
+        active={profileId ?? (players.length ? NEW : null)}
+        onSelect={(id) => id !== NEW && show(players.find((p) => p.id === id) ?? null)}
+        onAdd={loaded && (profileId !== null || players.length === 0) ? () => { show(null); } : undefined}
+        addLabel={players.length ? "Add Another Player" : "Add Player"}
       />
 
       {/* Live preview: identical to the public profile page */}
@@ -137,9 +187,17 @@ export default function ProfilePage() {
         </label>
       </DashCard>
 
+      {(players.length > 1 || (profileId === null && players.length > 0)) && (
+        <div className="mt-4 flex justify-end">
+          <button type="button" onClick={remove} className="cursor-pointer border-none bg-transparent font-display text-micro font-bold uppercase text-fg-subtle hover:text-red-300">
+            {profileId ? `Remove ${currentName || "this player"}` : "Discard new player"}
+          </button>
+        </div>
+      )}
+
       <div className="sticky bottom-0 z-10 -mx-4 mt-6 flex items-center justify-end gap-4 border-t border-line bg-ink/90 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
         {msg && <p role={msg.ok ? "status" : "alert"} className={msg.ok ? "text-body-sm text-apex" : "text-body-sm text-red-300"}>{msg.text}</p>}
-        <Button onClick={save} disabled={!loaded || saving} loading={saving}>{saving ? "Saving..." : "Save Profile"}</Button>
+        <Button onClick={save} disabled={!loaded || saving} loading={saving}>{saving ? "Saving..." : profileId ? `Save ${values.first_name?.trim() || "Profile"}` : "Save New Player"}</Button>
       </div>
     </>
   );

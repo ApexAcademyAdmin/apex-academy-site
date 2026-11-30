@@ -126,6 +126,42 @@ function TuitionCard({ b, onPaid }: { b: Bundle; onPaid: () => void }) {
   );
 }
 
+/** Families with more than one player: what's owed overall, and a jump to each player. */
+function FamilySummary({ bundles }: { bundles: Bundle[] }) {
+  const rows = bundles.map((b) => ({ b, sum: summarize(b.account, b.installments, b.payments) }));
+  const balance = rows.reduce((n, r) => n + r.sum.balance, 0);
+  const total = rows.reduce((n, r) => n + r.b.account.total_cents, 0);
+  const paid = rows.reduce((n, r) => n + r.sum.paid, 0);
+  return (
+    <section className="mb-10 overflow-hidden rounded-apex border border-line bg-surface">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line px-5 py-5 md:px-7">
+        <div>
+          <p className="font-display text-micro font-bold uppercase tracking-eyebrow text-fg-subtle">Family Balance · {bundles.length} Players</p>
+          <p className={cn("mt-1 font-perf text-h1 font-bold leading-none", balance ? "text-fg" : "text-apex")}>{balance ? usd(balance) : "Paid In Full"}</p>
+        </div>
+        <p className="text-body-sm text-fg-muted">{usd(paid)} paid of {usd(total)}</p>
+      </div>
+      <ul className="list-none divide-y divide-line">
+        {rows.map(({ b, sum }) => (
+          <li key={b.account.id}>
+            <a href={`#t-${b.account.id}`} className="group flex items-center gap-4 px-5 py-3.5 no-underline transition-colors hover:bg-white/[0.03] md:px-7">
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-display text-body-sm font-bold uppercase text-fg group-hover:text-apex">{b.account.player_name}</span>
+                <span className="block truncate text-body-sm text-fg-subtle">
+                  {sum.balance === 0 ? "Paid in full" : sum.next ? `Next: ${sum.next.label} · ${usd(sum.nextAmount)}${sum.next.due_date ? ` due ${fmtDate(sum.next.due_date)}` : ""}` : `${usd(sum.balance)} remaining`}
+                </span>
+              </span>
+              <span className={cn("font-display text-body-sm font-bold", sum.balance ? "text-fg" : "text-apex")}>{sum.balance ? usd(sum.balance) : "Paid"}</span>
+              {sum.schedule.some((x) => x.state === "overdue") && <StatusPill tone="red">Overdue</StatusPill>}
+              {sum.pending > 0 && <StatusPill tone="amber">Confirming</StatusPill>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default function TuitionPage() {
   const [bundles, setBundles] = useState<Bundle[] | null>(null);
 
@@ -133,7 +169,7 @@ export default function TuitionPage() {
     const sb = createClient();
     const { data: { user } } = await sb.auth.getUser();
     if (!user) return;
-    const { data: accounts } = await sb.from("tuition_accounts").select("*").eq("user_id", user.id).order("created_at");
+    const { data: accounts } = await sb.from("tuition_accounts").select("*").eq("user_id", user.id).order("player_name");
     const ids = (accounts ?? []).map((a) => a.id);
     const [{ data: inst }, { data: pays }] = ids.length
       ? await Promise.all([
@@ -167,7 +203,10 @@ export default function TuitionPage() {
       ) : bundles.length === 0 ? (
         <DashCard><DashEmpty title="No Tuition On File">If you&apos;re expecting a tuition balance here, contact Apex staff at admin@apexacademy.gg.</DashEmpty></DashCard>
       ) : (
-        <div className="space-y-10">{bundles.map((b) => <TuitionCard key={b.account.id} b={b} onPaid={load} />)}</div>
+        <>
+          {bundles.length > 1 && <FamilySummary bundles={bundles} />}
+          <div className="space-y-10">{bundles.map((b) => <div key={b.account.id} id={`t-${b.account.id}`} className="scroll-mt-24"><TuitionCard b={b} onPaid={load} /></div>)}</div>
+        </>
       )}
     </>
   );

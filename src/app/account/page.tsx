@@ -139,13 +139,16 @@ export default function DashboardHome() {
   }, []);
 
 
-  // Families with several players are greeted as a family, not by one child's name.
+  // Families are greeted as a family (never by a child's name or an email handle); brand-new accounts get a welcome.
   const lastNames = [...new Set((stats?.kids ?? []).map((k) => k.name.split(/\s+/).slice(1).join(" ")).filter(Boolean))];
-  const greeting = stats && stats.kids.length > 1 ? (lastNames.length === 1 ? `${lastNames[0]} Family` : "Apex Family") : name;
+  const isNew = role !== "admin" && stats?.kids.length === 0;
+  const greeting = role === "admin"
+    ? name
+    : !stats ? "" : stats.kids.length === 0 ? "Apex" : lastNames.length === 1 ? `${lastNames[0]} Family` : "Apex Family";
 
   return (
     <>
-      <DashHeader eyebrow="Dashboard" title="Welcome Back," accent={greeting ? `${greeting}.` : ""} intro="Everything for your Apex season in one place." />
+      <DashHeader eyebrow="Dashboard" title={isNew ? "Welcome To" : "Welcome Back,"} accent={greeting ? `${greeting}.` : ""} intro="Everything for your Apex season in one place." />
 
       {/* Players */}
       <section aria-label="Your players" className="mb-6 md:mb-8">

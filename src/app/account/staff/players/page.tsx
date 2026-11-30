@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { DashCard, DashEmpty, DashHeader } from "@/components/dashboard/ui";
 import { StaffOnly } from "@/components/dashboard/StaffOnly";
+import { ResetPassword } from "@/components/dashboard/ResetPassword";
 import { cn } from "@/components/ui/cn";
 
 type Player = { id: string; user_id: string; first_name: string | null; last_name: string | null; graduation_year: string | null; primary_position: string | null; jersey_number: string | null; school: string | null; highlight_url: string | null; exit_velocity: string | null; pitching_velocity: string | null };
@@ -66,6 +67,7 @@ function StaffPlayers() {
                     ))}
                     {current.highlight_url && <div className="col-span-2"><dt className="font-display text-micro font-bold uppercase text-fg-subtle">Highlights</dt><dd><a href={current.highlight_url} target="_blank" rel="noopener noreferrer" className="break-all text-apex no-underline hover:underline">Watch video</a></dd></div>}
                   </dl>
+                  <div className="mt-5 border-t border-line pt-4"><ResetPassword userId={current.user_id} name={name(current)} /></div>
                 </DashCard>
               </>
             )}

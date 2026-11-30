@@ -95,7 +95,7 @@ export default function SignInPage() {
           <div>
             <div className="mb-2 flex items-center justify-between gap-4">
               <Label htmlFor="signin-password" className="!mb-0">Password</Label>
-              <a href="#" className="-my-3 inline-flex min-h-11 items-center font-display text-micro font-bold uppercase text-fg-subtle no-underline transition-colors duration-(--dur-fast) hover:text-apex">Forgot?</a>
+              <a href="/signin/forgot" className="-my-3 inline-flex min-h-11 items-center font-display text-micro font-bold uppercase text-fg-subtle no-underline transition-colors duration-(--dur-fast) hover:text-apex">Forgot?</a>
             </div>
             <div className="relative">
               <Input

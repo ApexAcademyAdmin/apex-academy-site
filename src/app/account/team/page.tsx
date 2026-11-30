@@ -61,7 +61,7 @@ export default function TeamEditPage() {
         .from("teams")
         .select("*")
         .eq("user_id", user.id)
-        .single();
+        .maybeSingle();
 
       if (!teamData) {
         setLoaded(true);

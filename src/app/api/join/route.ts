@@ -26,6 +26,7 @@ export async function POST(request: Request) {
   const clean = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, s(v, 1000)]).filter(([, v]) => v));
   const { error: dbError } = await createAdminClient().from("tryout_registrations").insert({
     user_id: user?.id ?? null,
+    status: "reviewing",
     player_name: `${first} ${last}`,
     grad_year: s(f.gradYear, 10) || null,
     primary_position: s(f.primaryPosition, 40) || null,

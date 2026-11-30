@@ -82,8 +82,9 @@ for (const f of families) {
   log(`tuition ${name}: total $${total / 100}, paid $${paidCents / 100}, balance $${(total - paidCents) / 100}, ${f.installments?.length ?? 0} installments, ${f.payments?.length ?? 0} past payments`);
   if (!APPLY) continue;
   await db.from("tuition_accounts").delete().eq("email", email).eq("player_name", name).eq("season", season);
-  const { data: acct, error: aerr } = await db.from("tuition_accounts").insert({ user_id: uid, email, player_name: name, team: f.team ?? null, season, total_cents: total, notes: f.notes ?? null }).select("id").single();
+  const { data: acct, error: aerr } = await db.from("tuition_accounts").insert({ user_id: uid, email, player_name: name, team: f.team ?? null, season, total_cents: total }).select("id").single();
   if (aerr) { console.log(`  ✗ ${name}: ${aerr.message}`); problems++; continue; }
+  if (f.notes) await db.from("staff_notes").upsert({ entity: "tuition", entity_id: acct.id, notes: String(f.notes) });
   if (f.installments?.length) {
     await db.from("tuition_installments").insert(f.installments.map((i, n) => ({ account_id: acct.id, label: i.label || `Payment ${n + 1}`, amount_cents: cents(i.amount), due_date: i.due || null, sort: n })));
   }

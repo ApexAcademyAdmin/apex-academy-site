@@ -7,16 +7,18 @@ import { CONTACT } from "@/lib/constants";
 import { Button } from "@/components/ui";
 import { DashCard, DashHeader, REG_STATUS, StatusPill, shortDate } from "@/components/dashboard/ui";
 import { cn } from "@/components/ui/cn";
+import { EVAL_METRICS, TEAM_OPTIONS } from "@/lib/evaluation";
 
 type Reg = {
   id: string; status: string; player_name: string; grad_year: string | null; primary_position: string | null;
   email: string | null; parent_email: string | null; data: Record<string, string> | null; created_at: string; updated_at: string;
+  assigned_team: string | null; evaluation: Record<string, string> | null; evaluated_at: string | null;
 };
 
 /** What the family should know at each stage. */
 const STAGE: Record<string, { headline: string; body: string; tone: "green" | "amber" | "red" | "neutral" }> = {
   received: { headline: "Registration Received", body: "Thanks for registering. Our staff has your information and will reach out with evaluation details.", tone: "neutral" },
-  reviewing: { headline: "Under Review", body: "Coaches are evaluating your player. You'll see the decision here as soon as it's made.", tone: "amber" },
+  reviewing: { headline: "Under Review", body: "Coaches are evaluating your player. Tryout results, team assignment and the decision will appear here as soon as they're entered.", tone: "amber" },
   accepted: { headline: "Welcome To Apex", body: "Congratulations! Your player has been selected. Complete the next steps below to get ready for the season.", tone: "green" },
   declined: { headline: "Not Selected This Time", body: "Thank you for trying out with Apex. Every player's path is different. Reach out to a coach for feedback or future opportunities.", tone: "red" },
 };
@@ -59,6 +61,12 @@ function StatusHero({ r }: { r: Reg }) {
         <h2 className="mt-3 text-h3 font-extrabold uppercase">{r.player_name}</h2>
         <p className={cn("mt-4 font-display text-h2 font-extrabold uppercase leading-none", accent)}>{stage.headline}</p>
         <p className="mt-3 max-w-[60ch] text-body text-fg-muted">{stage.body}</p>
+        {r.status === "accepted" && r.assigned_team && (
+          <p className="mt-4 inline-flex items-center gap-3 rounded-apex border border-apex/50 bg-apex/[0.08] px-4 py-2.5">
+            <span className="font-display text-micro font-bold uppercase tracking-eyebrow text-fg-subtle">Team</span>
+            <span className="font-display text-h4 font-extrabold uppercase text-apex">{TEAM_OPTIONS.find((t) => t.value === r.assigned_team)?.label ?? r.assigned_team}</span>
+          </p>
+        )}
       </div>
 
       {/* Progress */}
@@ -68,8 +76,8 @@ function StatusHero({ r }: { r: Reg }) {
           const current = i === idx && !decided;
           const label = s.id === "decision" && decided ? (r.status === "accepted" ? "Accepted" : "Not selected") : s.label;
           return (
-            <li key={s.id} className={cn("border-r border-line px-4 py-4 last:border-r-0 md:px-6", current && "bg-apex/[0.04]")}>
-              <div className="flex items-center gap-2">
+            <li key={s.id} className={cn("min-w-0 border-r border-line px-2.5 py-3.5 last:border-r-0 sm:px-4 sm:py-4 md:px-6", current && "bg-apex/[0.04]")}>
+              <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-2">
                 <span
                   className={cn(
                     "relative isolate flex size-7 shrink-0 items-center justify-center font-perf text-micro font-bold",
@@ -83,10 +91,10 @@ function StatusHero({ r }: { r: Reg }) {
                     String(i + 1).padStart(2, "0")
                   )}
                 </span>
-                <span className={cn("font-display text-body-sm font-bold uppercase", done || current ? "text-fg" : "text-fg-subtle")}>{label}</span>
+                <span className={cn("min-w-0 font-display text-micro font-bold uppercase leading-tight sm:text-body-sm", done || current ? "text-fg" : "text-fg-subtle")}>{label}</span>
               </div>
               <p className="mt-1.5 hidden text-body-sm text-fg-subtle sm:block">
-                {i === 0 ? `Sent ${shortDate(r.created_at)}` : current ? "In progress" : done && i === 2 ? `Updated ${shortDate(r.updated_at)}` : s.detail}
+                {i === 0 ? `Sent ${shortDate(r.created_at)}` : current ? "In progress" : done && i === 1 && r.evaluated_at ? `Evaluated ${shortDate(r.evaluated_at)}` : done && i === 1 ? "Complete" : done && i === 2 ? `Updated ${shortDate(r.updated_at)}` : s.detail}
               </p>
             </li>
           );
@@ -131,6 +139,36 @@ function NextSteps({ status }: { status: string }) {
           </li>
         ))}
       </ul>
+    </DashCard>
+  );
+}
+
+function EvaluationCard({ r }: { r: Reg }) {
+  const ev = r.evaluation ?? {};
+  const measured = EVAL_METRICS.filter((m) => ev[m.key]);
+  if (!measured.length && !ev.summary) return null;
+  return (
+    <DashCard title="Tryout Results">
+      {measured.length > 0 && (
+        <div className="flex flex-wrap gap-px overflow-hidden rounded-apex border border-line bg-line">
+          {measured.map((m) => (
+            <div key={m.key} className="min-w-0 flex-1 basis-[9rem] bg-surface px-4 py-4">
+              <p className="font-display text-micro font-bold uppercase tracking-eyebrow text-fg-subtle">{m.label}</p>
+              <p className="mt-1 font-perf text-h3 font-bold text-fg">
+                {ev[m.key]}
+                <span className="ml-1 font-display text-micro font-bold uppercase text-apex">{m.unit}</span>
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+      {ev.summary && (
+        <div className={cn(measured.length > 0 && "mt-5")}>
+          <p className="mb-1.5 font-display text-micro font-bold uppercase tracking-eyebrow text-apex">Coach&apos;s Summary</p>
+          <p className="max-w-[75ch] whitespace-pre-line text-body text-fg-muted">{ev.summary}</p>
+        </div>
+      )}
+      {r.evaluated_at && <p className="mt-4 text-body-sm text-fg-subtle">Evaluated {shortDate(r.evaluated_at)}</p>}
     </DashCard>
   );
 }
@@ -210,7 +248,7 @@ export default function RegistrationPage() {
       if (!user) return;
       const { data } = await sb
         .from("tryout_registrations")
-        .select("id,status,player_name,grad_year,primary_position,email,parent_email,data,created_at,updated_at")
+        .select("id,status,player_name,grad_year,primary_position,email,parent_email,data,created_at,updated_at,assigned_team,evaluation,evaluated_at")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
       setRegs((data as Reg[]) ?? []);
@@ -235,9 +273,10 @@ export default function RegistrationPage() {
       ) : (
         <div className="space-y-4">
           <StatusHero r={latest} />
-          <div className="grid gap-4 lg:grid-cols-12">
-            <div className="lg:col-span-5"><NextSteps status={latest.status} /></div>
-            <div className="lg:col-span-7"><Submitted r={latest} /></div>
+          <EvaluationCard r={latest} />
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            <div className="min-w-0 lg:col-span-5"><NextSteps status={latest.status} /></div>
+            <div className="min-w-0 lg:col-span-7"><Submitted r={latest} /></div>
           </div>
           {earlier.length > 0 && (
             <DashCard title="Other Registrations" pad={false}>

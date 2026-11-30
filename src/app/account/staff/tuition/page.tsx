@@ -22,10 +22,12 @@ function StaffTuition() {
       sb.from("tuition_installments").select("*"),
       sb.from("tuition_payments").select("*"),
     ]);
+    const { data: n } = await sb.from("staff_notes").select("entity_id,notes").eq("entity", "tuition");
+    const noteMap = Object.fromEntries((n ?? []).map((x) => [x.entity_id, x.notes]));
     setRows(((a ?? []) as TuitionAccount[]).map((account) => {
       const installments = ((i ?? []) as TuitionInstallment[]).filter((x) => x.account_id === account.id);
       const payments = ((p ?? []) as TuitionPayment[]).filter((x) => x.account_id === account.id);
-      return { account, installments, payments, sum: summarize(account, installments, payments) };
+      return { account: { ...account, notes: noteMap[account.id] ?? null }, installments, payments, sum: summarize(account, installments, payments) };
     }));
   }, []);
   useEffect(() => {

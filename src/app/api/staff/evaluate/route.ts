@@ -1,0 +1,59 @@
+import { createServerSupabase } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { EVAL_METRICS } from "@/lib/evaluation";
+
+/**
+ * Staff save a tryout evaluation: measured metrics, team assignment, decision and private notes.
+ * The family's registration page updates; when accepted, the team and any metrics the player
+ * hasn't filled in yet are copied into their player profile.
+ */
+export async function POST(request: Request) {
+  const sb = await createServerSupabase();
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) return Response.json({ error: "Sign in required." }, { status: 401 });
+  const { data: staff } = await sb.from("admin_profiles").select("user_id").eq("user_id", user.id).maybeSingle();
+  if (!staff) return Response.json({ error: "Staff only." }, { status: 403 });
+
+  let b: { id?: string; status?: string; team?: string | null; metrics?: Record<string, string>; summary?: string; notes?: string };
+  try {
+    b = await request.json();
+  } catch {
+    return Response.json({ error: "Invalid request." }, { status: 400 });
+  }
+  if (!b.id) return Response.json({ error: "Missing registration." }, { status: 400 });
+  const status = ["reviewing", "accepted", "declined"].includes(String(b.status)) ? String(b.status) : "reviewing";
+  const team = b.team === "premier" || b.team === "prospects" ? b.team : null;
+  const metrics: Record<string, string> = {};
+  for (const m of EVAL_METRICS) {
+    const v = String(b.metrics?.[m.key] ?? "").trim().slice(0, 10);
+    if (v) metrics[m.key] = v;
+  }
+  const summary = String(b.summary ?? "").trim().slice(0, 1500);
+  const evaluation = Object.keys(metrics).length || summary ? { ...metrics, ...(summary ? { summary } : {}) } : null;
+
+  const db = createAdminClient();
+  const { data: reg, error } = await db
+    .from("tryout_registrations")
+    .update({ status, assigned_team: status === "accepted" ? team : null, evaluation, evaluated_at: evaluation || status !== "reviewing" ? new Date().toISOString() : null })
+    .eq("id", b.id)
+    .select("id,user_id")
+    .single();
+  if (error || !reg) return Response.json({ error: "Couldn't save the evaluation." }, { status: 500 });
+
+  if (typeof b.notes === "string") {
+    await db.from("staff_notes").upsert({ entity: "registration", entity_id: reg.id, notes: b.notes.slice(0, 4000), updated_at: new Date().toISOString() });
+  }
+
+  // Accepted players: put the team on their profile and fill any metrics they haven't entered.
+  if (status === "accepted" && reg.user_id) {
+    const { data: prof } = await db.from("player_profiles").select("*").eq("user_id", reg.user_id).maybeSingle();
+    const patch: Record<string, string> = {};
+    if (team) patch.apex_team = team;
+    for (const [k, v] of Object.entries(metrics)) if (!prof?.[k]) patch[k] = v;
+    if (Object.keys(patch).length) {
+      if (prof) await db.from("player_profiles").update(patch).eq("user_id", reg.user_id);
+      else await db.from("player_profiles").insert({ user_id: reg.user_id, status: "draft", ...patch });
+    }
+  }
+  return Response.json({ ok: true });
+}

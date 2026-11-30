@@ -5,8 +5,9 @@ import { createClient } from "@/lib/supabase/client";
 import { DashCard, DashEmpty, DashHeader, REG_STATUS, StatusPill, shortDate } from "@/components/dashboard/ui";
 import { StaffOnly } from "@/components/dashboard/StaffOnly";
 import { cn } from "@/components/ui/cn";
+import { EVAL_METRICS, TEAM_OPTIONS } from "@/lib/evaluation";
 
-type Reg = { id: string; status: string; player_name: string; grad_year: string | null; primary_position: string | null; email: string | null; parent_email: string | null; data: Record<string, string>; staff_notes: string | null; created_at: string };
+type Reg = { id: string; status: string; player_name: string; grad_year: string | null; primary_position: string | null; email: string | null; parent_email: string | null; data: Record<string, string>; assigned_team: string | null; evaluation: Record<string, string> | null; created_at: string };
 
 const LABELS: Record<string, string> = {
   dob: "DOB", phone: "Phone", parentName: "Parent", parentPhone: "Parent phone", city: "City", state: "State", school: "School", currentTeam: "Current team",
@@ -18,10 +19,16 @@ function StaffRegs() {
   const [regs, setRegs] = useState<Reg[] | null>(null);
   const [filter, setFilter] = useState<string>("open");
   const [openId, setOpenId] = useState<string | null>(null);
+  const [notes, setNotes] = useState<Record<string, string>>({});
 
   async function load() {
-    const { data } = await createClient().from("tryout_registrations").select("*").order("created_at", { ascending: false }).limit(500);
+    const sb = createClient();
+    const [{ data }, { data: n }] = await Promise.all([
+      sb.from("tryout_registrations").select("*").order("created_at", { ascending: false }).limit(500),
+      sb.from("staff_notes").select("entity_id,notes").eq("entity", "registration"),
+    ]);
     setRegs((data as Reg[]) ?? []);
+    setNotes(Object.fromEntries((n ?? []).map((x) => [x.entity_id, x.notes])));
   }
   useEffect(() => {
     (async () => {
@@ -30,13 +37,8 @@ function StaffRegs() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function update(id: string, patch: Partial<Reg>) {
-    await createClient().from("tryout_registrations").update(patch).eq("id", id);
-    load();
-  }
-
   const views: { id: string; label: string; match: (s: string) => boolean }[] = [
-    { id: "open", label: "To Review", match: (s) => s === "received" || s === "reviewing" },
+    { id: "open", label: "Under Review", match: (s) => s === "received" || s === "reviewing" },
     { id: "accepted", label: "Accepted", match: (s) => s === "accepted" },
     { id: "declined", label: "Not Selected", match: (s) => s === "declined" },
     { id: "all", label: "All", match: () => true },
@@ -46,7 +48,7 @@ function StaffRegs() {
 
   return (
     <>
-      <DashHeader eyebrow="Staff" title="Tryout" accent="Registrations" intro="Review each player and update their status. Families see status changes in their dashboard." />
+      <DashHeader eyebrow="Staff" title="Tryout" accent="Registrations" intro="New registrations start Under Review. Enter the tryout evaluation, assign a team and set the decision. The family sees it in their dashboard right away." />
       <div role="tablist" className="mb-5 flex flex-wrap gap-1">
         {views.map((x) => (
           <button key={x.id} type="button" role="tab" aria-selected={filter === x.id} onClick={() => setFilter(x.id)} className={cn("group relative isolate inline-flex min-h-10 cursor-pointer items-center gap-2 px-4 font-display text-micro font-bold uppercase", filter === x.id ? "text-ink" : "text-fg-muted hover:text-fg")}>
@@ -82,15 +84,7 @@ function StaffRegs() {
                           <div key={k} className={k === "notes" ? "sm:col-span-2 lg:col-span-3" : undefined}><dt className="font-display text-micro font-bold uppercase text-fg-subtle">{label}</dt><dd className="break-words text-fg">{r.data[k]}</dd></div>
                         ))}
                       </dl>
-                      <label className="mt-5 block font-display text-micro font-bold uppercase text-fg-subtle" htmlFor={`n-${r.id}`}>Staff notes (only staff see these)</label>
-                      <textarea id={`n-${r.id}`} defaultValue={r.staff_notes ?? ""} onBlur={(e) => e.target.value !== (r.staff_notes ?? "") && update(r.id, { staff_notes: e.target.value })} rows={2} className="mt-1.5 w-full rounded-apex border border-line-strong bg-ink px-3 py-2 text-body-sm text-fg focus:border-apex focus:outline-none" />
-                      <div className="mt-4 flex flex-wrap gap-2">
-                        {(["reviewing", "accepted", "declined", "received"] as const).filter((s) => s !== r.status).map((s) => (
-                          <button key={s} type="button" onClick={() => update(r.id, { status: s })} className={cn("min-h-9 cursor-pointer rounded-apex border px-3 font-display text-micro font-bold uppercase transition-colors", s === "accepted" ? "border-apex/60 text-apex hover:bg-apex hover:text-ink" : s === "declined" ? "border-line-strong text-fg-muted hover:border-red-400 hover:text-red-300" : "border-line-strong text-fg-muted hover:border-apex hover:text-fg")}>
-                            Mark {REG_STATUS[s].label}
-                          </button>
-                        ))}
-                      </div>
+                      <EvaluationForm r={r} notes={notes[r.id] ?? ""} onSaved={load} />
                     </div>
                   )}
                 </li>
@@ -100,6 +94,75 @@ function StaffRegs() {
         </DashCard>
       )}
     </>
+  );
+}
+
+function EvaluationForm({ r, notes, onSaved }: { r: Reg; notes: string; onSaved: () => void }) {
+  const [status, setStatus] = useState(r.status === "received" ? "reviewing" : r.status);
+  const [team, setTeam] = useState(r.assigned_team ?? "");
+  const [metrics, setMetrics] = useState<Record<string, string>>(() => Object.fromEntries(EVAL_METRICS.map((m) => [m.key, r.evaluation?.[m.key] ?? ""])));
+  const [summary, setSummary] = useState(r.evaluation?.summary ?? "");
+  const [note, setNote] = useState(notes);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  async function save() {
+    if (status === "accepted" && !team) return setMsg("Choose a team to accept this player.");
+    setBusy(true);
+    setMsg(null);
+    const res = await fetch("/api/staff/evaluate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: r.id, status, team: team || null, metrics, summary, notes: note }) });
+    setBusy(false);
+    if (!res.ok) return setMsg((await res.json().catch(() => ({}))).error || "Couldn't save.");
+    setMsg("Saved. The family's dashboard is updated.");
+    onSaved();
+  }
+
+  const field = "min-h-10 w-full rounded-apex border border-line-strong bg-ink px-3 text-body-sm text-fg focus:border-apex focus:outline-none";
+  return (
+    <div className="mt-6 rounded-apex border border-line bg-surface p-4 md:p-5">
+      <p className="mb-4 flex items-center gap-2.5 font-display text-label font-bold uppercase tracking-eyebrow text-apex"><span aria-hidden className="slant inline-block h-3 w-1 bg-apex" />Tryout Evaluation</p>
+      <p className="mb-2 font-display text-micro font-bold uppercase text-fg-subtle">Measured at tryouts (the family sees these)</p>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+        {EVAL_METRICS.map((m) => (
+          <label key={m.key} className="block">
+            <span className="mb-1 block font-display text-micro font-bold uppercase text-fg-subtle">{m.label} <span className="normal-case text-fg-subtle/70">({m.unit})</span></span>
+            <input value={metrics[m.key]} onChange={(e) => setMetrics({ ...metrics, [m.key]: e.target.value })} inputMode="decimal" className={field} />
+          </label>
+        ))}
+      </div>
+      <label className="mt-4 block">
+        <span className="mb-1 block font-display text-micro font-bold uppercase text-fg-subtle">Coach&apos;s summary (the family sees this)</span>
+        <textarea value={summary} onChange={(e) => setSummary(e.target.value)} rows={2} placeholder="Strengths and what to work on" className={cn(field, "py-2")} />
+      </label>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <label className="block">
+          <span className="mb-1 block font-display text-micro font-bold uppercase text-fg-subtle">Decision</span>
+          <select value={status} onChange={(e) => setStatus(e.target.value)} className={field}>
+            <option value="reviewing">Under Review</option>
+            <option value="accepted">Accepted</option>
+            <option value="declined">Not Selected</option>
+          </select>
+        </label>
+        <label className="block">
+          <span className="mb-1 block font-display text-micro font-bold uppercase text-fg-subtle">Team assignment</span>
+          <select value={team} onChange={(e) => setTeam(e.target.value)} disabled={status !== "accepted"} className={cn(field, status !== "accepted" && "opacity-50")}>
+            <option value="">{status === "accepted" ? "Choose a team" : "Set when accepted"}</option>
+            {TEAM_OPTIONS.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+          </select>
+        </label>
+      </div>
+      <label className="mt-4 block">
+        <span className="mb-1 block font-display text-micro font-bold uppercase text-fg-subtle">Staff notes (private, staff only)</span>
+        <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className={cn(field, "py-2")} />
+      </label>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <button type="button" onClick={save} disabled={busy} className="group relative isolate inline-flex min-h-10 cursor-pointer items-center px-5 font-display text-label font-bold uppercase text-ink disabled:opacity-60">
+          <span aria-hidden className="slant absolute inset-0 -z-10 rounded-apex bg-apex" />
+          {busy ? "Saving..." : "Save Evaluation"}
+        </button>
+        {msg && <p role="status" className={cn("text-body-sm", msg.startsWith("Saved") ? "text-apex" : "text-red-300")}>{msg}</p>}
+      </div>
+    </div>
   );
 }
 

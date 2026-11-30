@@ -8,6 +8,7 @@ import { Button } from "@/components/ui";
 import { DashCard, DashHeader, REG_STATUS, StatusPill, shortDate } from "@/components/dashboard/ui";
 import { cn } from "@/components/ui/cn";
 import { EVAL_METRICS, TEAM_OPTIONS } from "@/lib/evaluation";
+import { DOWN_PAYMENT_CENTS, DOWN_PAYMENT_LABEL, fmtDate, summarize, usd, type TuitionAccount, type TuitionInstallment, type TuitionPayment } from "@/lib/tuition";
 
 type Reg = {
   id: string; status: string; player_name: string; grad_year: string | null; primary_position: string | null;
@@ -43,7 +44,69 @@ function stepIndex(status: string) {
   return 2; // accepted / declined
 }
 
-function StatusHero({ r }: { r: Reg }) {
+type Down = { accountId: string; amount: number; due: string | null; state: "due" | "pending" | "paid" } | null;
+
+/** The down payment for an accepted player, from their linked tuition account. */
+async function loadDown(regId: string): Promise<Down> {
+  const sb = createClient();
+  const { data: a } = await sb.from("tuition_accounts").select("*").eq("registration_id", regId).maybeSingle();
+  if (!a) return null;
+  const [{ data: i }, { data: p }] = await Promise.all([
+    sb.from("tuition_installments").select("*").eq("account_id", a.id),
+    sb.from("tuition_payments").select("*").eq("account_id", a.id),
+  ]);
+  const sum = summarize(a as TuitionAccount, (i ?? []) as TuitionInstallment[], (p ?? []) as TuitionPayment[]);
+  const dp = sum.schedule.find((s) => s.label === DOWN_PAYMENT_LABEL) ?? sum.schedule[0];
+  if (!dp) return null;
+  const state = dp.remaining_cents === 0 ? "paid" : sum.pending > 0 ? "pending" : "due";
+  return { accountId: a.id, amount: dp.remaining_cents || dp.amount_cents, due: dp.due_date, state };
+}
+
+function DownPayment({ down }: { down: NonNullable<Down> }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  async function pay() {
+    setBusy(true);
+    setErr(null);
+    const res = await fetch("/api/tuition/pay", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accountId: down.accountId, option: "next" }) });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || !j.venmo) {
+      setBusy(false);
+      return setErr(j.error || "Couldn't start the payment. Please try again.");
+    }
+    window.location.href = j.venmo;
+  }
+  if (down.state === "paid") {
+    return (
+      <div className="mt-5 flex items-center gap-3 rounded-apex border border-apex/40 bg-apex/[0.06] px-4 py-3">
+        <svg aria-hidden viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={2.5} className="size-4 shrink-0 text-apex"><path d="M3.5 8.5l3 3 6-7" /></svg>
+        <p className="text-body-sm text-fg"><span className="font-display font-bold uppercase">Down payment received.</span> Your spot is secured.</p>
+      </div>
+    );
+  }
+  return (
+    <div className="relative mt-5 overflow-hidden rounded-apex border border-apex/50 bg-[linear-gradient(120deg,rgba(23,252,19,0.10),rgba(23,252,19,0.02)_60%)]">
+      <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between md:p-5">
+        <div>
+          <p className="font-display text-micro font-bold uppercase tracking-eyebrow text-apex">Next Step · Secure Your Spot</p>
+          <p className="mt-1 font-display text-h3 font-extrabold uppercase text-fg">{usd(down.amount)} Down Payment</p>
+          <p className="mt-1 text-body-sm text-fg-muted">
+            {down.state === "pending"
+              ? "Payment started. Staff confirm Venmo payments, usually within a day."
+              : <>Due {fmtDate(down.due)}. Counts toward your season tuition. Paid on Venmo to <span className="font-semibold text-fg">@apex-baseball</span>.</>}
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-col items-stretch gap-2 sm:items-end">
+          <Button onClick={pay} size="lg" loading={busy} disabled={busy}>{down.state === "pending" ? "Open Venmo Again" : `Pay ${usd(down.amount)} on Venmo`}</Button>
+          <Link href="/account/tuition" className="text-center font-display text-micro font-bold uppercase text-fg-subtle no-underline hover:text-apex sm:text-right">View Tuition</Link>
+        </div>
+      </div>
+      {err && <p role="alert" className="border-t border-apex/20 px-4 py-2 text-body-sm text-red-300 md:px-5">{err}</p>}
+    </div>
+  );
+}
+
+function StatusHero({ r, down }: { r: Reg; down: Down }) {
   const stage = STAGE[r.status] ?? STAGE.received;
   const idx = stepIndex(r.status);
   const decided = r.status === "accepted" || r.status === "declined";
@@ -67,6 +130,7 @@ function StatusHero({ r }: { r: Reg }) {
             <span className="font-display text-h4 font-extrabold uppercase text-apex">{TEAM_OPTIONS.find((t) => t.value === r.assigned_team)?.label ?? r.assigned_team}</span>
           </p>
         )}
+        {r.status === "accepted" && down && <DownPayment down={down} />}
       </div>
 
       {/* Progress */}
@@ -104,12 +168,15 @@ function StatusHero({ r }: { r: Reg }) {
   );
 }
 
-function NextSteps({ status }: { status: string }) {
+function NextSteps({ status, down }: { status: string; down: Down }) {
   const items: { href: string; label: string; sub: string; external?: boolean }[] =
     status === "accepted"
       ? [
+          ...(down && down.state !== "paid"
+            ? [{ href: "/account/tuition", label: `Pay Your ${usd(DOWN_PAYMENT_CENTS)} Down Payment`, sub: down.state === "pending" ? "Awaiting staff confirmation" : `Due ${fmtDate(down.due)} · secures your spot` }]
+            : []),
           { href: "/account/profile", label: "Complete Your Player Profile", sub: "Your recruiting profile and team roster listing" },
-          { href: "/account/tuition", label: "Review Tuition", sub: "Balance, schedule and payments" },
+          ...(down && down.state !== "paid" ? [] : [{ href: "/account/tuition", label: "Review Tuition", sub: "Balance, schedule and payments" }]),
           { href: "/schedule", label: "See The Schedule", sub: "Practices, games and meetings" },
           { href: "/shop", label: "Get Your Apex Gear", sub: "Uniforms and team apparel" },
         ]
@@ -240,6 +307,7 @@ function EmptyState() {
 
 export default function RegistrationPage() {
   const [regs, setRegs] = useState<Reg[] | null>(null);
+  const [down, setDown] = useState<Down>(null);
 
   useEffect(() => {
     (async () => {
@@ -251,7 +319,9 @@ export default function RegistrationPage() {
         .select("id,status,player_name,grad_year,primary_position,email,parent_email,data,created_at,updated_at,assigned_team,evaluation,evaluated_at")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
-      setRegs((data as Reg[]) ?? []);
+      const list = (data as Reg[]) ?? [];
+      if (list[0]?.status === "accepted") setDown(await loadDown(list[0].id));
+      setRegs(list);
     })();
   }, []);
 
@@ -272,10 +342,10 @@ export default function RegistrationPage() {
         <EmptyState />
       ) : (
         <div className="space-y-4">
-          <StatusHero r={latest} />
+          <StatusHero r={latest} down={down} />
           <EvaluationCard r={latest} />
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            <div className="min-w-0 lg:col-span-5"><NextSteps status={latest.status} /></div>
+            <div className="min-w-0 lg:col-span-5"><NextSteps status={latest.status} down={down} /></div>
             <div className="min-w-0 lg:col-span-7"><Submitted r={latest} /></div>
           </div>
           {earlier.length > 0 && (

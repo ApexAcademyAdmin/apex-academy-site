@@ -33,3 +33,9 @@ insert into public.staff_notes (entity, entity_id, notes)
   select 'tuition', id, notes from public.tuition_accounts where coalesce(notes, '') <> ''
   on conflict (entity, entity_id) do update set notes = excluded.notes;
 update public.tuition_accounts set notes = null where notes is not null;
+
+-- Acceptance creates the family's tuition account with a $500 down payment.
+alter table public.tuition_accounts add column if not exists registration_id uuid references public.tryout_registrations(id) on delete set null;
+create unique index if not exists tuition_accounts_registration_idx on public.tuition_accounts (registration_id) where registration_id is not null;
+-- Where a payment came from: 'site' (Venmo via the site / staff-recorded) or 'import' (tuition history import).
+alter table public.tuition_payments add column if not exists source text not null default 'site';

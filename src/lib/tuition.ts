@@ -1,4 +1,10 @@
 /** Tuition: shared types and balance math (used by the family page, staff page and server routes). */
+
+/** Accepted players owe a down payment to hold their spot. It counts toward their season tuition. */
+export const DOWN_PAYMENT_CENTS = 50000;
+export const DOWN_PAYMENT_LABEL = "Down Payment";
+export const DOWN_PAYMENT_DAYS = 7;
+export const CURRENT_SEASON = "2027";
 export type TuitionAccount = { id: string; user_id: string | null; email: string; player_name: string; team: string | null; season: string; total_cents: number; notes: string | null; created_at: string };
 export type TuitionInstallment = { id: string; account_id: string; label: string; amount_cents: number; due_date: string | null; sort: number };
 export type TuitionPayment = { id: string; account_id: string; reference: string; amount_cents: number; status: "pending" | "paid" | "cancelled"; method: string; note: string | null; created_at: string; paid_at: string | null };

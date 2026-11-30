@@ -40,6 +40,22 @@ function StaffTuition() {
     await createClient().from("tuition_payments").update({ status, paid_at: status === "paid" ? new Date().toISOString() : null }).eq("id", id);
     load();
   }
+  async function setTotal(accountId: string, dollars: string) {
+    const cents = Math.round(parseFloat(dollars.replace(/[$,]/g, "")) * 100);
+    if (!(cents >= 0)) return;
+    await createClient().from("tuition_accounts").update({ total_cents: cents }).eq("id", accountId);
+    load();
+  }
+  async function addInstallment(accountId: string, label: string, dollars: string, due: string, sort: number) {
+    const cents = Math.round(parseFloat(dollars.replace(/[$,]/g, "")) * 100);
+    if (!cents || cents <= 0) return;
+    await createClient().from("tuition_installments").insert({ account_id: accountId, label: label || `Payment ${sort + 1}`, amount_cents: cents, due_date: due || null, sort });
+    load();
+  }
+  async function removeInstallment(id: string) {
+    await createClient().from("tuition_installments").delete().eq("id", id);
+    load();
+  }
   async function record(accountId: string, dollars: string, method: string) {
     const cents = Math.round(parseFloat(dollars) * 100);
     if (!cents || cents <= 0) return;
@@ -103,7 +119,7 @@ function StaffTuition() {
                       {overdue && <StatusPill tone="red">Overdue</StatusPill>}
                     </span>
                   </button>
-                  {open && <Detail r={r} onStatus={setStatus} onRecord={record} />}
+                  {open && <Detail r={r} onStatus={setStatus} onRecord={record} onTotal={setTotal} onAddInst={addInstallment} onRemoveInst={removeInstallment} />}
                 </li>
               );
             })}
@@ -114,9 +130,22 @@ function StaffTuition() {
   );
 }
 
-function Detail({ r, onStatus, onRecord }: { r: Row; onStatus: (id: string, s: "paid" | "cancelled") => void; onRecord: (id: string, d: string, m: string) => void }) {
+function Detail({ r, onStatus, onRecord, onTotal, onAddInst, onRemoveInst }: {
+  r: Row;
+  onStatus: (id: string, s: "paid" | "cancelled") => void;
+  onRecord: (id: string, d: string, m: string) => void;
+  onTotal: (id: string, d: string) => void;
+  onAddInst: (id: string, label: string, d: string, due: string, sort: number) => void;
+  onRemoveInst: (id: string) => void;
+}) {
   const [amt, setAmt] = useState("");
   const [method, setMethod] = useState("cash");
+  const [total, setTotal] = useState(String(r.account.total_cents / 100));
+  const [iLabel, setILabel] = useState("");
+  const [iAmt, setIAmt] = useState("");
+  const [iDue, setIDue] = useState("");
+  const scheduled = r.installments.reduce((n, i) => n + i.amount_cents, 0);
+  const box = "min-h-9 rounded-apex border border-line-strong bg-ink px-2 text-body-sm text-fg";
   return (
     <div className="grid gap-5 border-t border-line bg-ink/40 px-5 py-5 lg:grid-cols-2">
       <div>
@@ -124,9 +153,25 @@ function Detail({ r, onStatus, onRecord }: { r: Row; onStatus: (id: string, s: "
         {r.sum.schedule.length ? r.sum.schedule.map((i) => (
           <div key={i.id} className="flex justify-between border-b border-line py-2 text-body-sm">
             <span className="text-fg">{i.label} <span className="text-fg-subtle">· {fmtDate(i.due_date)}</span></span>
-            <span className={cn(i.state === "paid" ? "text-apex" : i.state === "overdue" ? "text-red-300" : "text-fg-muted")}>{usd(i.amount_cents)} · {i.state}</span>
+            <span className="flex items-center gap-2">
+              <span className={cn(i.state === "paid" ? "text-apex" : i.state === "overdue" ? "text-red-300" : "text-fg-muted")}>{usd(i.amount_cents)} · {i.state}</span>
+              {i.covered_cents === 0 && <button type="button" onClick={() => onRemoveInst(i.id)} aria-label={`Remove ${i.label}`} className="cursor-pointer border-none bg-transparent px-1 text-fg-subtle hover:text-red-300">×</button>}
+            </span>
           </div>
         )) : <p className="text-body-sm text-fg-muted">No schedule.</p>}
+        <form onSubmit={(e) => { e.preventDefault(); onTotal(r.account.id, total); }} className="mt-4 flex flex-wrap items-center gap-2">
+          <span className="font-display text-micro font-bold uppercase text-fg-subtle">Season tuition $</span>
+          <input value={total} onChange={(e) => setTotal(e.target.value)} inputMode="decimal" aria-label="Season tuition" className={cn(box, "w-28")} />
+          <button type="submit" className="min-h-9 cursor-pointer rounded-apex border border-line-strong px-3 font-display text-micro font-bold uppercase text-fg-muted hover:border-apex hover:text-apex">Save</button>
+          {scheduled !== r.account.total_cents && r.installments.length > 0 && <span className="text-body-sm text-amber-300">Schedule adds to {usd(scheduled)}</span>}
+        </form>
+        <form onSubmit={(e) => { e.preventDefault(); onAddInst(r.account.id, iLabel, iAmt, iDue, r.installments.length); setILabel(""); setIAmt(""); setIDue(""); }} className="mt-2 flex flex-wrap items-center gap-2">
+          <span className="font-display text-micro font-bold uppercase text-fg-subtle">Add installment</span>
+          <input value={iLabel} onChange={(e) => setILabel(e.target.value)} placeholder={`Payment ${r.installments.length + 1}`} aria-label="Installment name" className={cn(box, "w-32")} />
+          <input value={iAmt} onChange={(e) => setIAmt(e.target.value)} inputMode="decimal" placeholder="$ amount" aria-label="Installment amount" className={cn(box, "w-24")} />
+          <input type="date" value={iDue} onChange={(e) => setIDue(e.target.value)} aria-label="Due date" className={box} />
+          <button type="submit" className="min-h-9 cursor-pointer rounded-apex border border-apex/60 px-3 font-display text-micro font-bold uppercase text-apex hover:bg-apex hover:text-ink">Add</button>
+        </form>
         {r.account.notes && <p className="mt-3 text-body-sm text-fg-muted"><span className="font-display text-micro font-bold uppercase text-fg-subtle">Notes</span> {r.account.notes}</p>}
       </div>
       <div>

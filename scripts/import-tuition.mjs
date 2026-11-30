@@ -81,15 +81,26 @@ for (const f of families) {
   const season = String(f.season || "2027");
   log(`tuition ${name}: total $${total / 100}, paid $${paidCents / 100}, balance $${(total - paidCents) / 100}, ${f.installments?.length ?? 0} installments, ${f.payments?.length ?? 0} past payments`);
   if (!APPLY) continue;
-  await db.from("tuition_accounts").delete().eq("email", email).eq("player_name", name).eq("season", season);
-  const { data: acct, error: aerr } = await db.from("tuition_accounts").insert({ user_id: uid, email, player_name: name, team: f.team ?? null, season, total_cents: total }).select("id").single();
-  if (aerr) { console.log(`  ✗ ${name}: ${aerr.message}`); problems++; continue; }
+  // Update in place so payments made on the site (like a down payment) are kept; re-imports replace
+  // only the schedule and previously imported history.
+  const { data: found } = await db.from("tuition_accounts").select("id").eq("season", season).ilike("player_name", name)
+    .or(uid ? `user_id.eq.${uid},email.eq.${email}` : `email.eq.${email}`).maybeSingle();
+  let acct = found;
+  if (acct) {
+    await db.from("tuition_accounts").update({ user_id: uid, email, team: f.team ?? null, total_cents: total }).eq("id", acct.id);
+    await db.from("tuition_installments").delete().eq("account_id", acct.id);
+    await db.from("tuition_payments").delete().eq("account_id", acct.id).eq("source", "import");
+  } else {
+    const { data, error: aerr } = await db.from("tuition_accounts").insert({ user_id: uid, email, player_name: name, team: f.team ?? null, season, total_cents: total }).select("id").single();
+    if (aerr) { console.log(`  ✗ ${name}: ${aerr.message}`); problems++; continue; }
+    acct = data;
+  }
   if (f.notes) await db.from("staff_notes").upsert({ entity: "tuition", entity_id: acct.id, notes: String(f.notes) });
   if (f.installments?.length) {
     await db.from("tuition_installments").insert(f.installments.map((i, n) => ({ account_id: acct.id, label: i.label || `Payment ${n + 1}`, amount_cents: cents(i.amount), due_date: i.due || null, sort: n })));
   }
   if (f.payments?.length) {
-    await db.from("tuition_payments").insert(f.payments.map((p) => ({ account_id: acct.id, reference: ref(), amount_cents: cents(p.amount), status: "paid", method: p.method || "venmo", note: p.note || null, created_at: p.date ? `${p.date}T12:00:00Z` : undefined, paid_at: p.date ? `${p.date}T12:00:00Z` : new Date().toISOString() })));
+    await db.from("tuition_payments").insert(f.payments.map((p) => ({ account_id: acct.id, reference: ref(), amount_cents: cents(p.amount), status: "paid", source: "import", method: p.method || "venmo", note: p.note || null, created_at: p.date ? `${p.date}T12:00:00Z` : undefined, paid_at: p.date ? `${p.date}T12:00:00Z` : new Date().toISOString() })));
   }
 }
 console.log(`\n${families.length} rows, ${problems} problem(s).${APPLY ? "" : " Preview only — run with --apply."}`);

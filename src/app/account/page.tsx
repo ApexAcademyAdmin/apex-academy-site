@@ -15,14 +15,20 @@ import { cn } from "@/components/ui/cn";
 import { Button } from "@/components/ui";
 
 type Kid = { id: string | null; name: string; team: string | null; sub: string; pct: number | null; reg: string | null; balance: number | null; overdue: boolean };
-type Stats = { kids: Kid[]; tuitionDue: number; unpaid: number; photos: number; staffRegs?: number; staffUnpaid?: number };
+type Stats = { kids: Kid[]; tuitionDue: number; unpaid: number; photos: number };
+type Admin = {
+  billed: number; collected: number; outstanding: number; toConfirm: number; toConfirmCount: number; overdue: number;
+  regsToReview: number; ordersUnpaid: number; families: number; logins: number; players: number;
+  balances: { id: string; name: string; email: string; balance: number; overdue: boolean }[];
+  recentRegs: { id: string; name: string; status: string; at: string }[];
+};
 
 function Tile({ label, value, sub, href, tone }: { label: string; value: string; sub?: string; href: string; tone?: "green" | "amber" }) {
   return (
     <Link href={href} className="group relative block overflow-hidden rounded-apex border border-line bg-surface p-5 no-underline shadow-card transition-[border-color] duration-(--dur-base) hover:border-apex/50">
       <span aria-hidden className="slant absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-apex transition-transform duration-(--dur-slow) group-hover:scale-x-100" />
       <p className="font-display text-micro font-bold uppercase tracking-eyebrow text-fg-subtle">{label}</p>
-      <p className={cn("mt-2 leading-none", /^[\d—$%.]+$/.test(value) ? "font-perf text-h2 font-bold" : "pt-1 font-display text-h4 font-extrabold uppercase", tone === "amber" ? "text-amber-300" : tone === "green" ? "text-apex" : "text-fg")}>{value}</p>
+      <p className={cn("mt-2 leading-none", /^[\d—$%.,]+$/.test(value) ? "font-perf text-h2 font-bold" : "pt-1 font-display text-h4 font-extrabold uppercase", tone === "amber" ? "text-amber-300" : tone === "green" ? "text-apex" : "text-fg")}>{value}</p>
       {sub && <p className="mt-2 text-body-sm text-fg-muted">{sub}</p>}
     </Link>
   );
@@ -63,10 +69,94 @@ function KidCard({ k }: { k: Kid }) {
   );
 }
 
+function SectionLabel({ children, action }: { children: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="mb-3 flex items-center justify-between gap-3">
+      <p className="flex items-center gap-2.5 font-display text-label font-bold uppercase tracking-eyebrow text-apex"><span aria-hidden className="slant inline-block h-3 w-1 bg-apex" />{children}</p>
+      {action}
+    </div>
+  );
+}
+
+const fmtDay = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+/** Staff home: program-wide money, work queues, families, and who owes the most. */
+function AdminHome({ a }: { a: Admin | null }) {
+  if (!a) return <div className="mb-6 h-64 animate-pulse rounded-apex bg-surface md:mb-8" />;
+  const pct = a.billed ? Math.round((a.collected / a.billed) * 100) : 0;
+  return (
+    <>
+      <section aria-label="Tuition" className="mb-6 md:mb-8">
+        <SectionLabel action={<Link href="/account/staff/tuition" className="font-display text-micro font-bold uppercase text-fg-subtle no-underline hover:text-apex">Tuition Accounts →</Link>}>Tuition</SectionLabel>
+        <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+          <Tile label="Outstanding" value={usd(a.outstanding)} sub={`of ${usd(a.billed)} billed`} href="/account/staff/tuition" tone={a.outstanding ? "amber" : undefined} />
+          <Tile label="Collected" value={usd(a.collected)} sub={`${pct}% of billed`} href="/account/staff/tuition" tone="green" />
+          <Tile label="To Confirm" value={usd(a.toConfirm)} sub={a.toConfirmCount ? `${a.toConfirmCount} Venmo payment${a.toConfirmCount === 1 ? "" : "s"} to check` : "Nothing waiting"} href="/account/staff/tuition" tone={a.toConfirmCount ? "amber" : undefined} />
+          <Tile label="Overdue" value={String(a.overdue)} sub={a.overdue ? `famil${a.overdue === 1 ? "y" : "ies"} past a due date` : "No one past due"} href="/account/staff/tuition" tone={a.overdue ? "amber" : undefined} />
+        </div>
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-line" role="progressbar" aria-label="Tuition collected" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+          <div className="h-full bg-apex" style={{ width: `${pct}%` }} />
+        </div>
+      </section>
+
+      <section aria-label="Program" className="mb-6 md:mb-8">
+        <SectionLabel>Program</SectionLabel>
+        <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+          <Tile label="Registrations To Review" value={String(a.regsToReview)} sub={a.regsToReview ? "Tryouts waiting on you" : "All caught up"} href="/account/staff/registrations" tone={a.regsToReview ? "amber" : undefined} />
+          <Tile label="Orders Awaiting Payment" value={String(a.ordersUnpaid)} sub={a.ordersUnpaid ? "Store orders not yet paid" : "All paid"} href="/account/staff/orders" tone={a.ordersUnpaid ? "amber" : undefined} />
+          <Tile label="Families" value={String(a.families)} sub={`${a.logins} parent login${a.logins === 1 ? "" : "s"}`} href="/account/staff/tuition" />
+          <Tile label="Players" value={String(a.players)} sub="Player profiles" href="/account/staff/players" />
+        </div>
+      </section>
+
+      <div className="mb-6 grid gap-4 md:mb-8 lg:grid-cols-12">
+        <DashCard title="Largest Balances" action={<Link href="/account/staff/tuition" className="font-display text-micro font-bold uppercase text-apex no-underline hover:underline">All →</Link>} className="lg:col-span-7" pad={false}>
+          {a.balances.length ? (
+            <ul className="list-none divide-y divide-line">
+              {a.balances.map((b) => (
+                <li key={b.id}>
+                  <Link href="/account/staff/tuition" className="flex min-h-12 items-center justify-between gap-3 px-5 py-2.5 no-underline transition-colors hover:bg-white/[0.03]">
+                    <span className="min-w-0">
+                      <span className="block truncate font-display text-body-sm font-bold uppercase text-fg">{b.name}</span>
+                      <span className="block truncate text-body-sm text-fg-subtle">{b.email}</span>
+                    </span>
+                    <span className={cn("shrink-0 font-perf text-body font-bold", b.overdue ? "text-red-300" : "text-fg")}>{usd(b.balance)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="px-5 py-8 text-body-sm text-fg-muted">Every family is paid up.</p>}
+        </DashCard>
+        <DashCard title="Latest Registrations" action={<Link href="/account/staff/registrations" className="font-display text-micro font-bold uppercase text-apex no-underline hover:underline">All →</Link>} className="lg:col-span-5" pad={false}>
+          {a.recentRegs.length ? (
+            <ul className="list-none divide-y divide-line">
+              {a.recentRegs.map((r) => {
+                const st = REG_STATUS[r.status];
+                return (
+                  <li key={r.id}>
+                    <Link href="/account/staff/registrations" className="flex min-h-12 items-center justify-between gap-3 px-5 py-2.5 no-underline transition-colors hover:bg-white/[0.03]">
+                      <span className="min-w-0">
+                        <span className="block truncate font-display text-body-sm font-bold uppercase text-fg">{r.name}</span>
+                        <span className="block text-body-sm text-fg-subtle">{fmtDay(r.at)}</span>
+                      </span>
+                      {st ? <StatusPill tone={st.tone}>{st.label}</StatusPill> : <span className="text-body-sm text-fg-muted">{r.status}</span>}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : <p className="px-5 py-8 text-body-sm text-fg-muted">No registrations yet.</p>}
+        </DashCard>
+      </div>
+    </>
+  );
+}
+
 export default function DashboardHome() {
   const [role, setRole] = useState<DashboardRole>("applicant");
   const [name, setName] = useState("");
   const [stats, setStats] = useState<Stats | null>(null);
+  const [admin, setAdmin] = useState<Admin | null>(null);
   const upcoming: CalendarEntry[] = upcomingEntries(dateKey(new Date()), 5);
 
   useEffect(() => {
@@ -126,15 +216,41 @@ export default function DashboardHome() {
         });
       }
       const s: Stats = { kids, tuitionDue: sums.reduce((n, x) => n + x.sum.balance, 0), unpaid: orders.count ?? 0, photos: saves.count ?? 0 };
+      setStats(s);
       if (ctx.role === "admin") {
-        const [r, o] = await Promise.all([
+        const [ta, ti, tp, r, o, fm, pp, rr] = await Promise.all([
+          sb.from("tuition_accounts").select("*"),
+          sb.from("tuition_installments").select("*"),
+          sb.from("tuition_payments").select("*"),
           sb.from("tryout_registrations").select("id", { count: "exact", head: true }).in("status", ["received", "reviewing"]),
           sb.from("store_orders").select("id", { count: "exact", head: true }).eq("status", "pending"),
+          sb.from("family_members").select("member_id", { count: "exact", head: true }),
+          sb.from("player_profiles").select("id", { count: "exact", head: true }),
+          sb.from("tryout_registrations").select("id,player_name,status,created_at").order("created_at", { ascending: false }).limit(5),
         ]);
-        s.staffRegs = r.count ?? 0;
-        s.staffUnpaid = o.count ?? 0;
+        const all = ((ta.data ?? []) as TuitionAccount[]).map((acc) => ({
+          acc,
+          sum: summarize(acc, ((ti.data ?? []) as TuitionInstallment[]).filter((i) => i.account_id === acc.id), ((tp.data ?? []) as TuitionPayment[]).filter((x) => x.account_id === acc.id)),
+        }));
+        const isOverdue = (x: (typeof all)[number]) => x.sum.schedule.some((i) => i.state === "overdue");
+        const families = new Set(all.map((x) => x.acc.user_id).filter(Boolean)).size;
+        setAdmin({
+          billed: all.reduce((n, x) => n + x.acc.total_cents, 0),
+          collected: all.reduce((n, x) => n + x.sum.paid, 0),
+          outstanding: all.reduce((n, x) => n + x.sum.balance, 0),
+          toConfirm: all.reduce((n, x) => n + x.sum.pending, 0),
+          toConfirmCount: ((tp.data ?? []) as TuitionPayment[]).filter((x) => x.status === "pending").length,
+          overdue: all.filter(isOverdue).length,
+          regsToReview: r.count ?? 0,
+          ordersUnpaid: o.count ?? 0,
+          families,
+          logins: families + (fm.count ?? 0),
+          players: pp.count ?? 0,
+          balances: all.filter((x) => x.sum.balance > 0).sort((x, y) => y.sum.balance - x.sum.balance).slice(0, 6)
+            .map((x) => ({ id: x.acc.id, name: x.acc.player_name, email: x.acc.email, balance: x.sum.balance, overdue: isOverdue(x) })),
+          recentRegs: ((rr.data ?? []) as { id: string; player_name: string; status: string; created_at: string }[]).map((x) => ({ id: x.id, name: x.player_name, status: x.status, at: x.created_at })),
+        });
       }
-      setStats(s);
     })();
   }, []);
 
@@ -148,8 +264,11 @@ export default function DashboardHome() {
 
   return (
     <>
-      <DashHeader eyebrow="Dashboard" title={isNew ? "Welcome To" : "Welcome Back,"} accent={greeting ? `${greeting}.` : ""} intro="Everything for your Apex season in one place." />
+      <DashHeader eyebrow="Dashboard" title={isNew ? "Welcome To" : "Welcome Back,"} accent={greeting ? `${greeting}.` : ""} intro={role === "admin" ? "The whole program at a glance: tuition, registrations, orders and families." : "Everything for your Apex season in one place."} />
 
+      {role === "admin" && <AdminHome a={admin} />}
+
+      {role !== "admin" && <>
       {/* Players */}
       <section aria-label="Your players" className="mb-6 md:mb-8">
         <div className="mb-3 flex items-center justify-between gap-3">
@@ -182,12 +301,7 @@ export default function DashboardHome() {
         <Tile label="My Photos" value={stats ? String(stats.photos) : "—"} sub="Saved from the gallery" href="/account/photos" />
       </div>
 
-      {role === "admin" && stats && (
-        <div className="mt-3 grid grid-cols-2 gap-3 md:mt-4 md:gap-4">
-          <Tile label="Staff · Registrations to review" value={String(stats.staffRegs ?? 0)} href="/account/staff/registrations" tone={stats.staffRegs ? "amber" : undefined} />
-          <Tile label="Staff · Orders awaiting payment" value={String(stats.staffUnpaid ?? 0)} href="/account/staff/orders" tone={stats.staffUnpaid ? "amber" : undefined} />
-        </div>
-      )}
+      </>}
 
       <div className="mt-6 grid gap-4 md:mt-8 lg:grid-cols-12">
         {/* Up next */}
@@ -222,11 +336,21 @@ export default function DashboardHome() {
 
         {/* Quick links */}
         <DashCard title="Quick Links" className="lg:col-span-5" pad={false}>
+          {role === "admin" ? (
+            <>
+              <DashLink href="/account/staff/tuition" label="Tuition Accounts" sub="Balances, schedules, record payments" />
+              <DashLink href="/account/staff/registrations" label="Registrations" sub="Evaluate tryouts and place players" />
+              <DashLink href="/account/staff/players" label="Player Profiles" sub="Every player and family login" />
+              <DashLink href="/account/staff/orders" label="All Orders" sub="Store orders and Venmo payments" />
+              <DashLink href="/schedule" label="Program Calendar" sub="Practices, games and events" />
+            </>
+          ) : <>
           <DashLink href="/account/profile" label="Player Profiles" sub="Position, metrics, highlights" />
           <DashLink href="/join" label="Tryout Registration" sub="Apply for the upcoming season" />
           <DashLink href="/shop" label="Apex Store" sub="Official apparel and gear" />
           <DashLink href="/gallery" label="Team Gallery" sub="Photos from every event" />
           <DashLink href={CONTACT.instagram} label="Follow On Instagram" sub={CONTACT.instagramHandle} external />
+          </>}
         </DashCard>
       </div>
     </>

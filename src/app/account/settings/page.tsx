@@ -2,168 +2,137 @@
 
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { loadDashboardContext } from "@/lib/dashboard";
+import { DashCard, DashHeader } from "@/components/dashboard/ui";
+import { cn } from "@/components/ui/cn";
 import type { User } from "@supabase/supabase-js";
 
-const inputCls = "w-full bg-[#0d1117] border border-white/[0.06] rounded-lg px-4 py-2.5 text-[13px] text-white/90 placeholder-white/20 focus:outline-none focus:border-[#17FC13]/30 transition-colors";
-const labelCls = "block text-[10px] font-bold uppercase tracking-wider text-white/70 mb-1.5";
+const field = "min-h-11 w-full rounded-apex border border-line-strong bg-ink px-3.5 text-body-sm text-fg placeholder:text-fg-subtle focus:border-apex focus:outline-none disabled:cursor-not-allowed disabled:opacity-60";
+const label = "mb-1.5 block font-display text-micro font-bold uppercase tracking-eyebrow text-fg-subtle";
+const btn = "min-h-11 cursor-pointer rounded-apex border px-5 font-display text-micro font-bold uppercase tracking-eyebrow transition-colors disabled:cursor-not-allowed disabled:opacity-60";
 
-function Notice({ kind, text }: { kind: "ok" | "err"; text: string }) {
-  const ok = kind === "ok";
+type Msg = { kind: "ok" | "err"; text: string } | null;
+
+function Notice({ msg }: { msg: Msg }) {
+  if (!msg) return null;
   return (
-    <div className={`flex items-center gap-2 px-4 py-3 mb-4 rounded-lg border ${ok ? "border-[#17FC13]/20 bg-[#17FC13]/[0.04]" : "border-red-500/20 bg-red-500/[0.04]"}`}>
-      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${ok ? "bg-[#17FC13]" : "bg-red-400"}`} />
-      <span className={`text-xs ${ok ? "text-[#17FC13]/80" : "text-red-400/80"}`}>{text}</span>
-    </div>
+    <p role={msg.kind === "err" ? "alert" : "status"} className={cn("mb-4 rounded-apex border px-4 py-3 text-body-sm", msg.kind === "ok" ? "border-apex/30 bg-apex/[0.06] text-apex" : "border-red-400/30 bg-red-400/[0.06] text-red-300")}>
+      {msg.text}
+    </p>
   );
 }
 
 export default function SettingsPage() {
   const [user, setUser] = useState<User | null>(null);
+  const [staff, setStaff] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
   const [displayName, setDisplayName] = useState("");
   const [phone, setPhone] = useState("");
   const [savingProfile, setSavingProfile] = useState(false);
-  const [profileMsg, setProfileMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [profileMsg, setProfileMsg] = useState<Msg>(null);
 
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [savingPassword, setSavingPassword] = useState(false);
-  const [passwordMsg, setPasswordMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [passwordMsg, setPasswordMsg] = useState<Msg>(null);
 
   useEffect(() => {
-    async function load() {
-      const supabase = createClient();
-      const { data: { user: authUser } } = await supabase.auth.getUser();
-      if (!authUser) return;
-      setUser(authUser);
-
-      const { data: profile } = await supabase
-        .from("user_profiles")
-        .select("display_name, phone")
-        .eq("user_id", authUser.id)
-        .maybeSingle();
-
+    (async () => {
+      const ctx = await loadDashboardContext();
+      if (!ctx) return;
+      setUser(ctx.user);
+      setStaff(ctx.role === "admin");
+      const { data: profile } = await createClient().from("user_profiles").select("display_name, phone").eq("user_id", ctx.user.id).maybeSingle();
       if (profile) {
         setDisplayName(profile.display_name || "");
         setPhone(profile.phone || "");
       }
       setLoaded(true);
-    }
-    load();
+    })();
   }, []);
 
-  async function saveProfile() {
+  async function saveProfile(e: React.FormEvent) {
+    e.preventDefault();
     if (!user) return;
     setSavingProfile(true);
     setProfileMsg(null);
-
-    const supabase = createClient();
-    const { error } = await supabase
+    const { error } = await createClient()
       .from("user_profiles")
-      .upsert(
-        {
-          user_id: user.id,
-          email: user.email,
-          display_name: displayName.trim() || null,
-          phone: phone.trim() || null,
-        },
-        { onConflict: "user_id" },
-      );
-
+      .upsert({ user_id: user.id, email: user.email, display_name: displayName.trim() || null, phone: phone.trim() || null }, { onConflict: "user_id" });
     setSavingProfile(false);
-    setProfileMsg(error ? { kind: "err", text: error.message } : { kind: "ok", text: "Profile updated." });
+    setProfileMsg(error ? { kind: "err", text: "Couldn't save. Please try again." } : { kind: "ok", text: "Saved." });
   }
 
-  async function savePassword() {
+  async function savePassword(e: React.FormEvent) {
+    e.preventDefault();
     setPasswordMsg(null);
-    if (newPassword.length < 6) {
-      setPasswordMsg({ kind: "err", text: "Password must be at least 6 characters." });
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setPasswordMsg({ kind: "err", text: "Passwords do not match." });
-      return;
-    }
-
+    if (newPassword.length < 8) return setPasswordMsg({ kind: "err", text: "Use at least 8 characters." });
+    if (newPassword !== confirmPassword) return setPasswordMsg({ kind: "err", text: "Passwords don't match." });
     setSavingPassword(true);
-    const supabase = createClient();
-    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    const { error } = await createClient().auth.updateUser({ password: newPassword });
     setSavingPassword(false);
-
-    if (error) {
-      setPasswordMsg({ kind: "err", text: error.message });
-      return;
-    }
-    // Fire the branded "password updated" confirmation (best-effort).
+    if (error) return setPasswordMsg({ kind: "err", text: error.message });
     fetch("/api/account/password-changed", { method: "POST" }).catch(() => {});
     setNewPassword("");
     setConfirmPassword("");
     setPasswordMsg({ kind: "ok", text: "Password changed." });
   }
 
-  if (!loaded) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <div className="w-5 h-5 border-2 border-[#17FC13]/30 border-t-[#17FC13] rounded-full animate-spin" />
-      </div>
-    );
-  }
+  if (!loaded) return <div className="h-96 animate-pulse rounded-apex bg-surface" />;
 
   return (
-    <div className="space-y-8">
-      <div>
-        <div className="text-[9px] font-bold uppercase tracking-[0.3em] text-[#17FC13]/40 mb-2">Account</div>
-        <h1 className="text-2xl md:text-3xl font-bold text-white">Settings</h1>
-      </div>
+    <>
+      <DashHeader
+        eyebrow={staff ? "Staff" : "Account"}
+        title={staff ? "Staff" : "Account"}
+        accent="Settings."
+        intro={staff ? "Your staff sign-in and contact details." : "Your sign-in and contact details."}
+      />
 
-      {/* Profile */}
-      <div className="bg-[#0d1117] rounded-xl border border-white/[0.04] p-6">
-        <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/60 mb-5">Profile</h3>
-        {profileMsg && <Notice kind={profileMsg.kind} text={profileMsg.text} />}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className={labelCls}>Email</label>
-            <input type="email" value={user?.email || ""} disabled className={`${inputCls} opacity-50 cursor-not-allowed`} />
-          </div>
-          <div>
-            <label className={labelCls}>Display Name</label>
-            <input type="text" value={displayName} onChange={(e) => setDisplayName(e.target.value)} className={inputCls} placeholder="Your name" />
-          </div>
-          <div>
-            <label className={labelCls}>Phone</label>
-            <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className={inputCls} placeholder="(555) 123-4567" />
-          </div>
-        </div>
-        <div className="mt-5">
-          <button onClick={saveProfile} disabled={savingProfile}
-            className="px-6 py-2.5 rounded-full border border-[#17FC13] bg-gradient-to-t from-[#17FC13]/20 to-transparent text-white text-xs font-bold uppercase tracking-wide cursor-pointer hover:shadow-[0_0_20px_rgba(23,252,19,0.15)] transition-all disabled:opacity-50 disabled:cursor-not-allowed">
-            {savingProfile ? "Saving..." : "Save Profile"}
-          </button>
-        </div>
-      </div>
+      <div className="grid gap-4 md:gap-6 lg:grid-cols-2">
+        <DashCard title={staff ? "Staff Profile" : "Profile"}>
+          <form onSubmit={saveProfile}>
+            <Notice msg={profileMsg} />
+            <div className="grid gap-4">
+              <div>
+                <label htmlFor="email" className={label}>Sign-In Email</label>
+                <input id="email" type="email" value={user?.email || ""} disabled className={field} />
+              </div>
+              <div>
+                <label htmlFor="name" className={label}>{staff ? "Name" : "Display Name"}</label>
+                <input id="name" type="text" value={displayName} onChange={(e) => setDisplayName(e.target.value)} className={field} placeholder="Your name" autoComplete="name" />
+              </div>
+              <div>
+                <label htmlFor="phone" className={label}>Phone</label>
+                <input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className={field} placeholder="(555) 123-4567" autoComplete="tel" />
+              </div>
+            </div>
+            <button type="submit" disabled={savingProfile} className={cn(btn, "mt-5 border-apex bg-apex text-ink hover:bg-apex/90")}>
+              {savingProfile ? "Saving..." : "Save"}
+            </button>
+          </form>
+        </DashCard>
 
-      {/* Password */}
-      <div className="bg-[#0d1117] rounded-xl border border-white/[0.04] p-6">
-        <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/60 mb-5">Change Password</h3>
-        {passwordMsg && <Notice kind={passwordMsg.kind} text={passwordMsg.text} />}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className={labelCls}>New Password</label>
-            <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className={inputCls} placeholder="••••••••" />
-          </div>
-          <div>
-            <label className={labelCls}>Confirm Password</label>
-            <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={inputCls} placeholder="••••••••" />
-          </div>
-        </div>
-        <div className="mt-5">
-          <button onClick={savePassword} disabled={savingPassword}
-            className="px-6 py-2.5 rounded-full border border-[#404040] bg-gradient-to-t from-white/[0.06] to-transparent text-white text-xs font-bold uppercase tracking-wide cursor-pointer hover:border-[#17FC13]/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
-            {savingPassword ? "Saving..." : "Update Password"}
-          </button>
-        </div>
+        <DashCard title="Change Password">
+          <form onSubmit={savePassword}>
+            <Notice msg={passwordMsg} />
+            <div className="grid gap-4">
+              <div>
+                <label htmlFor="newpw" className={label}>New Password</label>
+                <input id="newpw" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className={field} autoComplete="new-password" />
+              </div>
+              <div>
+                <label htmlFor="confirmpw" className={label}>Confirm Password</label>
+                <input id="confirmpw" type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={field} autoComplete="new-password" />
+              </div>
+            </div>
+            <button type="submit" disabled={savingPassword} className={cn(btn, "mt-5 border-line-strong bg-transparent text-fg hover:border-apex hover:text-apex")}>
+              {savingPassword ? "Saving..." : "Update Password"}
+            </button>
+          </form>
+        </DashCard>
       </div>
-    </div>
+    </>
   );
 }

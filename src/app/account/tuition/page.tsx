@@ -1,5 +1,6 @@
 "use client";
 
+import { getFamilyId } from "@/lib/family";
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { VENMO } from "@/lib/constants";
@@ -169,7 +170,7 @@ export default function TuitionPage() {
     const sb = createClient();
     const { data: { user } } = await sb.auth.getUser();
     if (!user) return;
-    const { data: accounts } = await sb.from("tuition_accounts").select("*").eq("user_id", user.id).order("player_name");
+    const { data: accounts } = await sb.from("tuition_accounts").select("*").eq("user_id", await getFamilyId(sb, user.id)).order("player_name");
     const ids = (accounts ?? []).map((a) => a.id);
     const [{ data: inst }, { data: pays }] = ids.length
       ? await Promise.all([

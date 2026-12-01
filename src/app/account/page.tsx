@@ -76,12 +76,12 @@ export default function DashboardHome() {
       setRole(ctx.role);
       setName(ctx.firstName);
       const sb = createClient();
-      const uid = ctx.user.id;
+      const uid = ctx.familyId;
       const [prof, regs, orders, saves, accts] = await Promise.all([
         sb.from("player_profiles").select("*").eq("user_id", uid).order("created_at"),
         sb.from("tryout_registrations").select("status,player_name,player_profile_id,created_at").eq("user_id", uid).order("created_at", { ascending: false }),
         sb.from("store_orders").select("id", { count: "exact", head: true }).eq("user_id", uid).eq("status", "pending"),
-        sb.from("photo_saves").select("photo_src", { count: "exact", head: true }).eq("user_id", uid),
+        sb.from("photo_saves").select("photo_src", { count: "exact", head: true }).eq("user_id", ctx.user.id),
         sb.from("tuition_accounts").select("*").eq("user_id", uid),
       ]);
       const players = (prof.data ?? []) as FamilyPlayer[];

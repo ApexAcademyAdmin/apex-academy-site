@@ -1,6 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { normName } from "@/lib/family";
 
+/** The family a login belongs to (admin client): a linked parent maps to the primary account. */
+export async function familyIdOf(db: SupabaseClient, userId: string): Promise<string> {
+  const { data } = await db.from("family_members").select("owner_id").eq("member_id", userId).maybeSingle();
+  return (data?.owner_id as string | undefined) ?? userId;
+}
+
 /**
  * Find this family's profile for a player by name, or create a draft one, so registrations,
  * evaluations and tuition attach to the right child. Server-only (admin client).

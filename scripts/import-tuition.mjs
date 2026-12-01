@@ -9,6 +9,7 @@
 //    "total": 1800,
 //    "installments": [{ "label": "Deposit", "amount": 600, "due": "2026-12-01" }, ...],   // optional
 //    "payments": [{ "amount": 600, "date": "2026-11-02", "method": "venmo", "note": "" }], // already received
+//    "alt_email": "second.parent@email.com",                                              // optional: own login, same family
 //    "notes": "staff-only note" }]
 // Siblings may share an email: one account, one tuition record per player.
 import fs from "node:fs";
@@ -90,6 +91,34 @@ for (const f of families) {
     } else {
       const { data: np } = await db.from("player_profiles").insert({ user_id: uid, first_name: first, last_name: rest.join(" "), apex_team: TEAM[String(f.team || "").toLowerCase()] ?? null, status: "draft" }).select("id").single();
       profileId = np?.id ?? null;
+    }
+  }
+
+  // 2b. second parent: their own login, linked to this family (sees and edits the same players)
+  const alt = String(f.alt_email || "").trim().toLowerCase();
+  if (alt && alt !== email) {
+    if (!/\S+@\S+\.\S+/.test(alt)) { console.log(`  ✗ ${name}: bad second email ${alt}`); problems++; }
+    else {
+      let altUser = existing.get(alt);
+      log(`${altUser ? "link existing" : "create"} parent login ${alt} → ${name}'s family`);
+      if (APPLY && uid) {
+        if (!altUser) {
+          const { data, error } = await db.auth.admin.createUser({ email: alt, password: PASSWORD, email_confirm: true, user_metadata: { must_change_password: true, player_name: name }, app_metadata: { apex_verified: true } });
+          if (error) { console.log(`  ✗ ${alt}: ${error.message}`); problems++; }
+          else { altUser = data.user; existing.set(alt, altUser); }
+        }
+        if (altUser && altUser.id !== uid) {
+          const { count } = await db.from("player_profiles").select("id", { count: "exact", head: true }).eq("user_id", altUser.id);
+          const { data: link } = await db.from("family_members").select("owner_id").eq("member_id", altUser.id).maybeSingle();
+          if (count) { console.log(`  ⚠ ${alt} already has its own players; not linked`); problems++; }
+          else if (link && link.owner_id !== uid) { console.log(`  ⚠ ${alt} is already linked to another family; not linked`); problems++; }
+          else {
+            await db.from("family_members").upsert({ member_id: altUser.id, owner_id: uid });
+            const { data: aup } = await db.from("user_profiles").select("display_name").eq("user_id", altUser.id).maybeSingle();
+            if (!aup?.display_name) await db.from("user_profiles").upsert({ user_id: altUser.id, display_name: name, email: alt }, { onConflict: "user_id" });
+          }
+        }
+      }
     }
   }
 

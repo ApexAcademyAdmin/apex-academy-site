@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { fmtDate, summarize, tuitionReference, usd, type TuitionAccount, type TuitionInstallment, type TuitionPayment } from "@/lib/tuition";
 import { DashCard, DashEmpty, DashHeader, StatusPill } from "@/components/dashboard/ui";
 import { StaffOnly } from "@/components/dashboard/StaffOnly";
-import { ResetPassword } from "@/components/dashboard/ResetPassword";
+import { FamilyLogins } from "@/components/dashboard/FamilyLogins";
 import { cn } from "@/components/ui/cn";
 
 type Row = { account: TuitionAccount; installments: TuitionInstallment[]; payments: TuitionPayment[]; sum: ReturnType<typeof summarize> };
@@ -174,7 +174,7 @@ function Detail({ r, onStatus, onRecord, onTotal, onAddInst, onRemoveInst }: {
           <button type="submit" className="min-h-9 cursor-pointer rounded-apex border border-apex/60 px-3 font-display text-micro font-bold uppercase text-apex hover:bg-apex hover:text-ink">Add</button>
         </form>
         {r.account.notes && <p className="mt-3 text-body-sm text-fg-muted"><span className="font-display text-micro font-bold uppercase text-fg-subtle">Notes</span> {r.account.notes}</p>}
-        <div className="mt-4"><ResetPassword userId={r.account.user_id} name={r.account.player_name} /></div>
+        <div className="mt-4"><FamilyLogins userId={r.account.user_id} name={r.account.player_name} /></div>
       </div>
       <div>
         <p className="mb-2 font-display text-micro font-bold uppercase text-fg-subtle">Payments</p>

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui";
 import { DashCard, DashHeader, REG_STATUS, StatusPill, shortDate } from "@/components/dashboard/ui";
 import { cn } from "@/components/ui/cn";
 import { EVAL_METRICS, TEAM_OPTIONS } from "@/lib/evaluation";
-import { normName, readSelectedPlayer, writeSelectedPlayer } from "@/lib/family";
+import { normName, readSelectedPlayer, writeSelectedPlayer, getFamilyId } from "@/lib/family";
 import { PlayerTabs } from "@/components/dashboard/PlayerTabs";
 import { DOWN_PAYMENT_CENTS, DOWN_PAYMENT_LABEL, fmtDate, summarize, usd, type TuitionAccount, type TuitionInstallment, type TuitionPayment } from "@/lib/tuition";
 
@@ -323,7 +323,7 @@ export default function RegistrationPage() {
       const { data } = await sb
         .from("tryout_registrations")
         .select("id,status,player_name,player_profile_id,grad_year,primary_position,email,parent_email,data,created_at,updated_at,assigned_team,evaluation,evaluated_at")
-        .eq("user_id", user.id)
+        .eq("user_id", await getFamilyId(sb, user.id))
         .order("created_at", { ascending: false });
       const list = (data as Reg[]) ?? [];
       // Latest registration per player; down payments for each accepted one.

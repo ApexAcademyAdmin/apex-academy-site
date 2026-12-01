@@ -1,5 +1,6 @@
 import { createServerSupabase } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { familyIdOf } from "@/lib/family-server";
 import { postReceipt } from "@/lib/discord";
 import { VENMO } from "@/lib/constants";
 import { summarize, tuitionButtons, tuitionReference, usd, type TuitionAccount, type TuitionInstallment, type TuitionPayment } from "@/lib/tuition";
@@ -21,7 +22,7 @@ export async function POST(request: Request) {
   }
   const db = createAdminClient();
   const { data: account } = await db.from("tuition_accounts").select("*").eq("id", body.accountId ?? "").maybeSingle<TuitionAccount>();
-  if (!account || account.user_id !== user.id) return Response.json({ error: "Tuition account not found." }, { status: 404 });
+  if (!account || account.user_id !== (await familyIdOf(db, user.id))) return Response.json({ error: "Tuition account not found." }, { status: 404 });
 
   const [{ data: inst }, { data: pays }] = await Promise.all([
     db.from("tuition_installments").select("*").eq("account_id", account.id),

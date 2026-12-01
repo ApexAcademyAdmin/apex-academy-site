@@ -1,5 +1,6 @@
 "use client";
 
+import { getFamilyId } from "@/lib/family";
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { VENMO } from "@/lib/constants";
@@ -20,7 +21,8 @@ export default function OrdersPage() {
     // Staff can read every order, so keep only this family's own here.
     const verified = user.app_metadata?.apex_verified === true;
     const email = (user.email ?? "").toLowerCase();
-    const mine = ((data ?? []) as (OrderRow & { user_id: string | null })[]).filter((o) => o.user_id === user.id || (verified && o.email.toLowerCase() === email));
+    const fid = await getFamilyId(sb, user.id);
+    const mine = ((data ?? []) as (OrderRow & { user_id: string | null })[]).filter((o) => o.user_id === user.id || o.user_id === fid || (verified && o.email.toLowerCase() === email));
     setOrders(mine);
   }, []);
 

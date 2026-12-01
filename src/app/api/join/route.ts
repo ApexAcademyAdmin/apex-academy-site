@@ -1,7 +1,7 @@
 import { postReceipt } from "@/lib/discord";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { ensurePlayerProfile } from "@/lib/family-server";
+import { ensurePlayerProfile, familyIdOf } from "@/lib/family-server";
 
 // Tryout registration → receipt in the private 📥│registrations staff channel.
 type Form = Record<string, string | undefined>;
@@ -26,12 +26,13 @@ export async function POST(request: Request) {
   const { data: { user } } = await (await createServerSupabase()).auth.getUser().catch(() => ({ data: { user: null } }));
   const clean = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, s(v, 1000)]).filter(([, v]) => v));
   const db = createAdminClient();
+  const familyId = user ? await familyIdOf(db, user.id) : null;
   // Signed-in families: attach to this child's profile (created as a draft if it's a new player).
   const playerProfileId = user
-    ? await ensurePlayerProfile(db, user.id, `${first} ${last}`, { graduation_year: s(f.gradYear, 10) || null, primary_position: s(f.primaryPosition, 40) || null }).catch(() => null)
+    ? await ensurePlayerProfile(db, familyId ?? user.id, `${first} ${last}`, { graduation_year: s(f.gradYear, 10) || null, primary_position: s(f.primaryPosition, 40) || null }).catch(() => null)
     : null;
   const { error: dbError } = await db.from("tryout_registrations").insert({
-    user_id: user?.id ?? null,
+    user_id: familyId,
     player_profile_id: playerProfileId,
     status: "reviewing",
     player_name: `${first} ${last}`,

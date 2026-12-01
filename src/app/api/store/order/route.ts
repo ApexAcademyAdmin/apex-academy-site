@@ -1,3 +1,4 @@
+import { familyIdOf } from "@/lib/family-server";
 import { postReceipt } from "@/lib/discord";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -57,10 +58,12 @@ export async function POST(request: Request) {
 
   // Save the order (linked to the account when signed in) so it appears in the dashboard.
   const { data: { user } } = await (await createServerSupabase()).auth.getUser().catch(() => ({ data: { user: null } }));
-  const { error: dbError } = await createAdminClient().from("store_orders").insert({
+  const admin = createAdminClient();
+  const familyId = user ? await familyIdOf(admin, user.id) : null;
+  const { error: dbError } = await admin.from("store_orders").insert({
     order_number: number,
     status: "pending",
-    user_id: user?.id ?? null,
+    user_id: familyId,
     payment_method: "venmo",
     email,
     customer_name: name,

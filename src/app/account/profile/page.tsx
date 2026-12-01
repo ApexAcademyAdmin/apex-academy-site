@@ -8,7 +8,7 @@ import { DashCard, DashHeader, StatusPill } from "@/components/dashboard/ui";
 import { PlayerCard } from "@/components/dashboard/PlayerCard";
 import { VideoPreview } from "@/components/dashboard/HighlightVideo";
 import { PlayerTabs } from "@/components/dashboard/PlayerTabs";
-import { playerName, readSelectedPlayer, writeSelectedPlayer, type FamilyPlayer } from "@/lib/family";
+import { playerName, readSelectedPlayer, writeSelectedPlayer, type FamilyPlayer, getFamilyId } from "@/lib/family";
 
 const GROUP_INTRO: Record<string, string> = {
   Metrics: "Only the numbers coaches ask for at your position. Use verified measurements from a showcase or Apex testing.",
@@ -40,8 +40,9 @@ export default function ProfilePage() {
       const sb = createClient();
       const { data: { user } } = await sb.auth.getUser();
       if (!user) return;
-      setUid(user.id);
-      const { data } = await sb.from("player_profiles").select("*").eq("user_id", user.id).order("created_at");
+      const fid = await getFamilyId(sb, user.id);
+      setUid(fid);
+      const { data } = await sb.from("player_profiles").select("*").eq("user_id", fid).order("created_at");
       const list = (data ?? []) as FamilyPlayer[];
       setPlayers(list);
       const want = readSelectedPlayer();

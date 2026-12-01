@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { setPreviewRole, type DashboardRole } from "@/lib/dashboard";
 import { cn } from "@/components/ui/cn";
 
 type NavItem = { label: string; href: string; icon: ReactNode };
@@ -64,12 +63,10 @@ function navFor(role: string): { group: string; items: NavItem[] }[] {
 
 const ROLE_LABEL: Record<string, string> = { admin: "Staff", coach: "League Coach", applicant: "Member" };
 
-export function DashboardLayout({ children, user, role, realRole }: Props) {
+export function DashboardLayout({ children, user, role }: Props) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const groups = navFor(role);
-  const isAdmin = realRole === "admin";
-  const previewing = isAdmin && role !== "admin";
   const name = user.display_name || user.email;
 
   // Close the mobile menu after navigating.
@@ -82,10 +79,6 @@ export function DashboardLayout({ children, user, role, realRole }: Props) {
   async function signOut() {
     await createClient().auth.signOut();
     window.location.href = "/";
-  }
-  function changePreview(value: string) {
-    setPreviewRole(value === "admin" ? null : (value as DashboardRole));
-    window.location.href = "/account";
   }
 
   const sidebar = (
@@ -104,17 +97,6 @@ export function DashboardLayout({ children, user, role, realRole }: Props) {
           <span className="block font-display text-micro font-bold uppercase tracking-eyebrow text-apex">{ROLE_LABEL[role] ?? role}</span>
         </span>
       </div>
-
-      {isAdmin && (
-        <div className="border-b border-line px-5 py-3">
-          <label htmlFor="viewas" className="mb-1.5 block font-display text-micro font-bold uppercase tracking-eyebrow text-fg-subtle">View as</label>
-          <select id="viewas" value={role} onChange={(e) => changePreview(e.target.value)} className="w-full cursor-pointer rounded-apex border border-line-strong bg-ink px-3 py-2 text-body-sm text-fg focus:border-apex focus:outline-none">
-            <option value="admin">Staff (you)</option>
-            <option value="applicant">Member</option>
-            <option value="coach">League Coach</option>
-          </select>
-        </div>
-      )}
 
       <nav aria-label="Dashboard" className="flex-1 overflow-y-auto px-3 py-4">
         {groups.map((g) => (
@@ -172,14 +154,6 @@ export function DashboardLayout({ children, user, role, realRole }: Props) {
       </aside>
 
       <main className="min-h-screen pt-16 lg:ml-64 lg:pt-0">
-        {previewing && (
-          <div className="border-b border-apex/30 bg-apex/[0.06]">
-            <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-10">
-              <span className="font-display text-micro font-bold uppercase tracking-eyebrow text-apex">Previewing as {ROLE_LABEL[role]}</span>
-              <button type="button" onClick={() => changePreview("admin")} className="cursor-pointer border-none bg-transparent font-display text-micro font-bold uppercase text-fg hover:text-apex">Exit preview →</button>
-            </div>
-          </div>
-        )}
         <div className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">{children}</div>
       </main>
     </div>

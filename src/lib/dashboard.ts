@@ -17,21 +17,6 @@ export type DashboardContext = {
   teamStatus?: string;
 };
 
-const PREVIEW_KEY = "apex_preview_role";
-
-/** Admin-only "View as" override, persisted for the browser session. */
-export function getPreviewRole(): DashboardRole | null {
-  if (typeof window === "undefined") return null;
-  const v = window.sessionStorage.getItem(PREVIEW_KEY);
-  return v === "coach" || v === "applicant" ? v : null;
-}
-
-export function setPreviewRole(role: DashboardRole | null) {
-  if (typeof window === "undefined") return;
-  if (!role || role === "admin") window.sessionStorage.removeItem(PREVIEW_KEY);
-  else window.sessionStorage.setItem(PREVIEW_KEY, role);
-}
-
 /**
  * Loads the signed-in user and derives their dashboard role.
  *
@@ -63,9 +48,8 @@ export async function loadDashboardContext(): Promise<DashboardContext | null> {
     teamStatus = teamRes.data.status;
   }
 
-  // Admins can preview other roles via the "View as" switcher.
-  const preview = getPreviewRole();
-  const role = realRole === "admin" && preview ? preview : realRole;
+  // One view per account: staff always see the staff dashboard.
+  const role = realRole;
 
   const displayName =
     profileRes.data?.display_name?.trim() ||

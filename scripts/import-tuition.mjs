@@ -79,8 +79,15 @@ for (const f of families) {
     const { data: mine } = await db.from("player_profiles").select("id,first_name,last_name").eq("user_id", uid);
     const norm = (x) => String(x ?? "").toLowerCase().replace(/\s+/g, " ").trim();
     const hit = (mine ?? []).find((p) => norm(`${p.first_name} ${p.last_name}`) === norm(name));
+    // Staff may have created the roster profile before the family had an account: claim it.
+    const { data: orphans } = hit ? { data: [] } : await db.from("player_profiles").select("id,first_name,last_name").is("user_id", null);
+    const orphan = (orphans ?? []).find((p) => norm(`${p.first_name} ${p.last_name}`) === norm(name));
+    const team = TEAM[String(f.team || "").toLowerCase()] ?? null;
     if (hit) profileId = hit.id;
-    else {
+    else if (orphan) {
+      await db.from("player_profiles").update({ user_id: uid, ...(team ? { apex_team: team } : {}) }).eq("id", orphan.id);
+      profileId = orphan.id;
+    } else {
       const { data: np } = await db.from("player_profiles").insert({ user_id: uid, first_name: first, last_name: rest.join(" "), apex_team: TEAM[String(f.team || "").toLowerCase()] ?? null, status: "draft" }).select("id").single();
       profileId = np?.id ?? null;
     }

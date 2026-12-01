@@ -48,7 +48,7 @@ function StaffRegs() {
 
   return (
     <>
-      <DashHeader eyebrow="Staff" title="Tryout" accent="Registrations" intro="New registrations start Under Review. Enter the tryout evaluation, assign a team and set the decision. The family sees it in their dashboard right away." />
+      <DashHeader eyebrow="Staff" title="Tryouts &" accent="Evaluations" intro="New tryout signups start Under Review. Enter the tryout evaluation, assign a team and set the decision. The family sees it in their dashboard right away." />
       <div role="tablist" className="mb-5 flex flex-wrap gap-1">
         {views.map((x) => (
           <button key={x.id} type="button" role="tab" aria-selected={filter === x.id} onClick={() => setFilter(x.id)} className={cn("group relative isolate inline-flex min-h-10 cursor-pointer items-center gap-2 px-4 font-display text-micro font-bold uppercase", filter === x.id ? "text-ink" : "text-fg-muted hover:text-fg")}>
@@ -58,7 +58,7 @@ function StaffRegs() {
         ))}
       </div>
       {regs === null ? <div className="h-48 animate-pulse rounded-apex bg-surface" /> : shown.length === 0 ? (
-        <DashCard><DashEmpty title="Nothing Here">No registrations in this view.</DashEmpty></DashCard>
+        <DashCard><DashEmpty title="Nothing Here">No tryout signups in this view.</DashEmpty></DashCard>
       ) : (
         <DashCard pad={false}>
           <ul className="list-none divide-y divide-line">

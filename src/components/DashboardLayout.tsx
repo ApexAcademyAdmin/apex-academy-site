@@ -40,7 +40,7 @@ function navFor(role: string): { group: string; items: NavItem[] }[] {
     { group: "Program", items: [
       { label: "Overview", href: "/account", icon: icons.home },
       { label: "Tuition Accounts", href: "/account/staff/tuition", icon: icons.tuition },
-      { label: "Registrations", href: "/account/staff/registrations", icon: icons.reg },
+      { label: "Tryouts & Evaluations", href: "/account/staff/registrations", icon: icons.reg },
       { label: "Player Profiles", href: "/account/staff/players", icon: icons.team },
       { label: "All Orders", href: "/account/staff/orders", icon: icons.orders },
     ] },
@@ -54,7 +54,7 @@ function navFor(role: string): { group: string; items: NavItem[] }[] {
   if (role === "admin") groups.push({ group: "Staff", items: [
     { label: "Tuition Accounts", href: "/account/staff/tuition", icon: icons.tuition },
     { label: "All Orders", href: "/account/staff/orders", icon: icons.orders },
-    { label: "Registrations", href: "/account/staff/registrations", icon: icons.reg },
+    { label: "Tryouts & Evaluations", href: "/account/staff/registrations", icon: icons.reg },
     { label: "Player Profiles", href: "/account/staff/players", icon: icons.team },
   ] });
   groups.push({ group: "Account", items: [{ label: "Settings", href: "/account/settings", icon: icons.settings }] });

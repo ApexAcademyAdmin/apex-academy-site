@@ -126,7 +126,7 @@ function AdminHome({ a, logins }: { a: Admin | null; logins: Logins | null }) {
       </section>
 
       <section aria-label="Tryouts" className="mb-6 md:mb-8">
-        <SectionLabel action={sectionLink("/account/staff/registrations", "Registrations")}>Tryouts</SectionLabel>
+        <SectionLabel action={sectionLink("/account/staff/registrations", "Tryouts & Evaluations")}>Tryouts</SectionLabel>
         <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
           <Tile label="Signups" value={String(a.regs.total)} sub={a.regs.week ? `${a.regs.week} new this week` : "No new this week"} href="/account/staff/registrations" />
           <Tile label="To Review" value={String(a.regs.review)} sub={a.regs.review ? "Waiting on an evaluation" : "All caught up"} href="/account/staff/registrations" tone={a.regs.review ? "amber" : undefined} />
@@ -396,7 +396,7 @@ export default function DashboardHome() {
           {role === "admin" ? (
             <>
               <DashLink href="/account/staff/tuition" label="Tuition Accounts" sub="Balances, schedules, record payments" />
-              <DashLink href="/account/staff/registrations" label="Registrations" sub="Evaluate tryouts and place players" />
+              <DashLink href="/account/staff/registrations" label="Tryouts & Evaluations" sub="Evaluate tryouts and place players" />
               <DashLink href="/account/staff/players" label="Player Profiles" sub="Every player and family login" />
               <DashLink href="/account/staff/orders" label="All Orders" sub="Store orders and Venmo payments" />
               <DashLink href="/schedule" label="Program Calendar" sub="Practices, games and events" />

@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { activeFields, PROFILE_FIELDS, PROFILE_GROUPS, profileCompletion, toValues, type ProfileValues } from "@/lib/player-profile";
-import { Button, Input, Label, Select } from "@/components/ui";
+import { activeFields, PROFILE_FIELDS, profileCompletion, toValues, type ProfileValues } from "@/lib/player-profile";
+import { ProfileFields } from "@/components/dashboard/ProfileFields";
+import { Button } from "@/components/ui";
 import { DashCard, DashHeader, StatusPill } from "@/components/dashboard/ui";
 import { PlayerCard } from "@/components/dashboard/PlayerCard";
-import { VideoPreview } from "@/components/dashboard/HighlightVideo";
 import { PlayerTabs } from "@/components/dashboard/PlayerTabs";
 import { playerName, readSelectedPlayer, writeSelectedPlayer, type FamilyPlayer, getFamilyId } from "@/lib/family";
 
@@ -129,54 +129,7 @@ export default function ProfilePage() {
       </div>
       <PlayerCard v={values} className="mb-8" />
 
-      <div className="space-y-4">
-        {PROFILE_GROUPS.map((g) => {
-          const gf = fields.filter((f) => f.group === g);
-          if (!gf.length) {
-            return g === "Metrics" ? (
-              <DashCard key={g} title={g}>
-                <p className="text-body-sm text-fg-muted">Select your position above to see the metrics coaches look for.</p>
-              </DashCard>
-            ) : null;
-          }
-          return (
-            <DashCard key={g} title={g}>
-              {GROUP_INTRO[g] && <p className="-mt-1 mb-4 text-body-sm text-fg-muted">{GROUP_INTRO[g]}</p>}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {gf.map((f) => (
-                  <div key={f.key} className={f.type === "url" ? "sm:col-span-2" : undefined}>
-                    <Label htmlFor={f.key}>
-                      {f.label}
-                      {f.optional && <span className="ml-1 font-sans text-micro font-normal normal-case tracking-normal text-fg-subtle">(optional)</span>}
-                    </Label>
-                    {f.type === "select" ? (
-                      <Select id={f.key} value={values[f.key] ?? ""} disabled={!loaded} onChange={(e) => set(f.key, e.target.value)}>
-                        <option value="">Select</option>
-                        {(f.options ?? []).map((o) => {
-                          const value = typeof o === "string" ? o : o.value;
-                          return <option key={value} value={value}>{typeof o === "string" ? o : o.label}</option>;
-                        })}
-                      </Select>
-                    ) : (
-                      <Input
-                        id={f.key}
-                        type={f.type === "url" ? "url" : "text"}
-                        inputMode={f.group === "Metrics" || ["gpa", "weight", "sat_score", "act_score"].includes(f.key) ? "decimal" : undefined}
-                        value={values[f.key] ?? ""}
-                        disabled={!loaded}
-                        placeholder={f.placeholder}
-                        onChange={(e) => set(f.key, e.target.value)}
-                      />
-                    )}
-                    {f.hint && <p className="mt-1.5 text-micro text-fg-subtle">{f.hint}</p>}
-                    {f.key === "highlight_url" && <VideoPreview url={values.highlight_url ?? ""} />}
-                  </div>
-                ))}
-              </div>
-            </DashCard>
-          );
-        })}
-      </div>
+      <ProfileFields values={values} onChange={set} disabled={!loaded} intros={GROUP_INTRO} />
 
       <DashCard title="Visibility" className="mt-4">
         <label className="flex cursor-pointer items-start gap-3">

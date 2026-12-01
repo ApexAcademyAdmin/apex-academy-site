@@ -12,6 +12,7 @@ import { profileCompletion, TEAM_LABEL, toValues } from "@/lib/player-profile";
 import { playerFor, playerName, type FamilyPlayer } from "@/lib/family";
 import { summarize, usd, type TuitionAccount, type TuitionInstallment, type TuitionPayment } from "@/lib/tuition";
 import { cn } from "@/components/ui/cn";
+import { useFamilyEmails } from "@/lib/use-family-emails";
 import { Button } from "@/components/ui";
 
 type Kid = { id: string | null; name: string; team: string | null; sub: string; pct: number | null; reg: string | null; balance: number | null; overdue: boolean };
@@ -21,7 +22,7 @@ type Admin = {
   regs: { total: number; review: number; accepted: number; declined: number; week: number; byTeam: { team: string; n: number }[] };
   store: { revenue: number; due: number; dueCount: number; toFulfill: number; total: number };
   families: number; players: number;
-  balances: { id: string; name: string; email: string; balance: number; overdue: boolean }[];
+  balances: { id: string; name: string; email: string; userId: string | null; balance: number; overdue: boolean }[];
   recentRegs: { id: string; name: string; status: string; at: string; team: string | null }[];
 };
 type Logins = { logins: number; activated: number; waiting: { email: string; player: string }[]; newThisWeek: number };
@@ -104,6 +105,7 @@ const sectionLink = (href: string, label: string) => <Link href={href} className
 
 /** Staff home: the whole program at a glance — money owed and collected, tryouts, store, families and logins. */
 function AdminHome({ a, logins }: { a: Admin | null; logins: Logins | null }) {
+  const emailsOf = useFamilyEmails();
   if (!a) return <div className="mb-6 h-96 animate-pulse rounded-apex bg-surface md:mb-8" />;
   const pct = a.billed ? Math.round((a.collected / a.billed) * 100) : 0;
   const actPct = logins?.logins ? Math.round((logins.activated / logins.logins) * 100) : 0;
@@ -150,7 +152,7 @@ function AdminHome({ a, logins }: { a: Admin | null; logins: Logins | null }) {
           {a.balances.length ? (
             <ul className="list-none divide-y divide-line">
               {a.balances.map((b) => (
-                <ListRow key={b.id} href="/account/staff/tuition" title={b.name} sub={b.email}
+                <ListRow key={b.id} href="/account/staff/tuition" title={b.name} sub={emailsOf(b.userId, b.email).join(" · ")}
                   right={<span className={cn("font-perf text-body font-bold", b.overdue ? "text-red-300" : "text-fg")}>{usd(b.balance)}</span>} />
               ))}
             </ul>
@@ -304,7 +306,7 @@ export default function DashboardHome() {
           families: new Set(all.map((x) => x.acc.user_id).filter(Boolean)).size,
           players: pp.count ?? 0,
           balances: all.filter((x) => x.sum.balance > 0).sort((x, y) => y.sum.balance - x.sum.balance).slice(0, 8)
-            .map((x) => ({ id: x.acc.id, name: x.acc.player_name, email: x.acc.email, balance: x.sum.balance, overdue: isOverdue(x) })),
+            .map((x) => ({ id: x.acc.id, name: x.acc.player_name, email: x.acc.email, userId: x.acc.user_id, balance: x.sum.balance, overdue: isOverdue(x) })),
           recentRegs: regs.slice(0, 6).map((x) => ({ id: x.id, name: x.player_name, status: x.status, at: x.created_at, team: x.assigned_team ? TEAM_LABEL[x.assigned_team] ?? x.assigned_team : null })),
         });
       }

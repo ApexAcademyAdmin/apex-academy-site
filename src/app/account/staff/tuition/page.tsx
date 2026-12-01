@@ -7,6 +7,7 @@ import { DashCard, DashEmpty, DashHeader, StatusPill } from "@/components/dashbo
 import { StaffOnly } from "@/components/dashboard/StaffOnly";
 import { FamilyLogins } from "@/components/dashboard/FamilyLogins";
 import { cn } from "@/components/ui/cn";
+import { useFamilyEmails } from "@/lib/use-family-emails";
 
 type Row = { account: TuitionAccount; installments: TuitionInstallment[]; payments: TuitionPayment[]; sum: ReturnType<typeof summarize> };
 
@@ -15,6 +16,7 @@ function StaffTuition() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [filter, setFilter] = useState<"all" | "owing" | "pending" | "overdue" | "paid">("owing");
   const [q, setQ] = useState("");
+  const emailsOf = useFamilyEmails();
 
   const load = useCallback(async () => {
     const sb = createClient();
@@ -73,7 +75,7 @@ function StaffTuition() {
     paid: (r: Row) => r.sum.balance === 0,
     all: () => true,
   };
-  const shown = all.filter(views[filter]).filter((r) => `${r.account.player_name} ${r.account.email}`.toLowerCase().includes(q.toLowerCase()));
+  const shown = all.filter(views[filter]).filter((r) => `${r.account.player_name} ${emailsOf(r.account.user_id, r.account.email).join(" ")}`.toLowerCase().includes(q.toLowerCase()));
 
   return (
     <>
@@ -111,7 +113,8 @@ function StaffTuition() {
                   <button type="button" onClick={() => setOpenId(open ? null : r.account.id)} aria-expanded={open} className="grid w-full cursor-pointer grid-cols-[1fr_auto] items-center gap-4 border-none bg-transparent px-5 py-4 text-left hover:bg-white/[0.02] md:grid-cols-[1fr_8rem_8rem_auto]">
                     <span className="min-w-0">
                       <span className="block truncate font-display text-body-sm font-bold uppercase text-fg">{r.account.player_name}</span>
-                      <span className="block truncate text-body-sm text-fg-subtle">{[r.account.team, r.account.email, r.account.user_id ? null : "no site account"].filter(Boolean).join(" · ")}</span>
+                      {(r.account.team || !r.account.user_id) && <span className="block truncate text-body-sm text-fg-subtle">{[r.account.team, r.account.user_id ? null : "no site account"].filter(Boolean).join(" · ")}</span>}
+                      {emailsOf(r.account.user_id, r.account.email).map((e) => <span key={e} className="block truncate text-body-sm text-fg-subtle">{e}</span>)}
                     </span>
                     <span className="hidden text-right text-body-sm text-fg-muted md:block">{usd(r.sum.paid)} / {usd(r.account.total_cents)}</span>
                     <span className={cn("hidden text-right font-display text-body-sm font-bold md:block", r.sum.balance ? "text-fg" : "text-apex")}>{r.sum.balance ? usd(r.sum.balance) : "Paid"}</span>

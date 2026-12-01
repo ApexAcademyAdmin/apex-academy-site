@@ -10,9 +10,29 @@ export async function GET(request: Request) {
   if (!staff) return Response.json({ error: "Staff only." }, { status: 403 });
 
   const owner = new URL(request.url).searchParams.get("owner") ?? "";
+  const db = createAdminClient();
+
+  // No owner given: every family's login emails at once, keyed by the primary account (for staff lists).
+  if (!owner) {
+    const { data: links } = await db.from("family_members").select("owner_id,member_id").order("created_at");
+    const emails = new Map<string, string>();
+    for (let page = 1; ; page++) {
+      const { data, error } = await db.auth.admin.listUsers({ page, perPage: 1000 });
+      if (error) return Response.json({ error: "Couldn't load accounts." }, { status: 500 });
+      data.users.forEach((u) => emails.set(u.id, u.email ?? ""));
+      if (data.users.length < 1000) break;
+    }
+    const families: Record<string, string[]> = {};
+    for (const l of links ?? []) {
+      const o = l.owner_id as string, m = emails.get(l.member_id as string);
+      if (!m) continue;
+      families[o] ??= [emails.get(o) ?? ""].filter(Boolean);
+      families[o].push(m);
+    }
+    return Response.json({ families });
+  }
   if (!/^[0-9a-f-]{36}$/i.test(owner)) return Response.json({ error: "Missing account." }, { status: 400 });
 
-  const db = createAdminClient();
   // A linked parent's id resolves to the family's primary account.
   const { data: link } = await db.from("family_members").select("owner_id").eq("member_id", owner).maybeSingle();
   const ownerId = (link?.owner_id as string | undefined) ?? owner;

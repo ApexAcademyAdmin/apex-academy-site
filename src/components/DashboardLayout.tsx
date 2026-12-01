@@ -37,6 +37,16 @@ function navFor(role: string): { group: string; items: NavItem[] }[] {
     { label: "Orders", href: "/account/orders", icon: icons.orders },
     { label: "Registration", href: "/account/registration", icon: icons.reg },
   ];
+  if (role === "admin") return [
+    { group: "Program", items: [
+      { label: "Overview", href: "/account", icon: icons.home },
+      { label: "Tuition Accounts", href: "/account/staff/tuition", icon: icons.tuition },
+      { label: "Registrations", href: "/account/staff/registrations", icon: icons.reg },
+      { label: "Player Profiles", href: "/account/staff/players", icon: icons.team },
+      { label: "All Orders", href: "/account/staff/orders", icon: icons.orders },
+    ] },
+    { group: "Account", items: [{ label: "Settings", href: "/account/settings", icon: icons.settings }] },
+  ];
   const groups = [{ group: "My Apex", items: member }];
   if (role === "coach") groups.push({ group: "League Team", items: [
     { label: "My Team", href: "/account/team", icon: icons.team },

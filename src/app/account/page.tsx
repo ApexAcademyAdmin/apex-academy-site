@@ -17,18 +17,21 @@ import { Button } from "@/components/ui";
 type Kid = { id: string | null; name: string; team: string | null; sub: string; pct: number | null; reg: string | null; balance: number | null; overdue: boolean };
 type Stats = { kids: Kid[]; tuitionDue: number; unpaid: number; photos: number };
 type Admin = {
-  billed: number; collected: number; outstanding: number; toConfirm: number; toConfirmCount: number; overdue: number;
-  regsToReview: number; ordersUnpaid: number; families: number; logins: number; players: number;
+  billed: number; collected: number; outstanding: number; toConfirm: number; toConfirmCount: number; overdue: number; collectedMonth: number;
+  regs: { total: number; review: number; accepted: number; declined: number; week: number; byTeam: { team: string; n: number }[] };
+  store: { revenue: number; due: number; dueCount: number; toFulfill: number; total: number };
+  families: number; players: number;
   balances: { id: string; name: string; email: string; balance: number; overdue: boolean }[];
-  recentRegs: { id: string; name: string; status: string; at: string }[];
+  recentRegs: { id: string; name: string; status: string; at: string; team: string | null }[];
 };
+type Logins = { logins: number; activated: number; waiting: { email: string; player: string }[]; newThisWeek: number };
 
 function Tile({ label, value, sub, href, tone }: { label: string; value: string; sub?: string; href: string; tone?: "green" | "amber" }) {
   return (
     <Link href={href} className="group relative block overflow-hidden rounded-apex border border-line bg-surface p-5 no-underline shadow-card transition-[border-color] duration-(--dur-base) hover:border-apex/50">
       <span aria-hidden className="slant absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-apex transition-transform duration-(--dur-slow) group-hover:scale-x-100" />
       <p className="font-display text-micro font-bold uppercase tracking-eyebrow text-fg-subtle">{label}</p>
-      <p className={cn("mt-2 leading-none", /^[\d—$%.,]+$/.test(value) ? "font-perf text-h2 font-bold" : "pt-1 font-display text-h4 font-extrabold uppercase", tone === "amber" ? "text-amber-300" : tone === "green" ? "text-apex" : "text-fg")}>{value}</p>
+      <p className={cn("mt-2 leading-none", /^[\d—$%.,/]+$/.test(value) ? "font-perf text-h2 font-bold" : "pt-1 font-display text-h4 font-extrabold uppercase", tone === "amber" ? "text-amber-300" : tone === "green" ? "text-apex" : "text-fg")}>{value}</p>
       {sub && <p className="mt-2 text-body-sm text-fg-muted">{sub}</p>}
     </Link>
   );
@@ -80,73 +83,105 @@ function SectionLabel({ children, action }: { children: ReactNode; action?: Reac
 
 const fmtDay = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
-/** Staff home: program-wide money, work queues, families, and who owes the most. */
-function AdminHome({ a }: { a: Admin | null }) {
-  if (!a) return <div className="mb-6 h-64 animate-pulse rounded-apex bg-surface md:mb-8" />;
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+function ListRow({ href, title, sub, right }: { href: string; title: string; sub?: string; right: ReactNode }) {
+  return (
+    <li>
+      <Link href={href} className="flex min-h-12 items-center justify-between gap-3 px-5 py-2.5 no-underline transition-colors hover:bg-white/[0.03]">
+        <span className="min-w-0">
+          <span className="block truncate font-display text-body-sm font-bold uppercase text-fg">{title}</span>
+          {sub && <span className="block truncate text-body-sm text-fg-subtle">{sub}</span>}
+        </span>
+        <span className="shrink-0">{right}</span>
+      </Link>
+    </li>
+  );
+}
+
+const allLink = (href: string, label = "All →") => <Link href={href} className="font-display text-micro font-bold uppercase text-apex no-underline hover:underline">{label}</Link>;
+const sectionLink = (href: string, label: string) => <Link href={href} className="font-display text-micro font-bold uppercase text-fg-subtle no-underline hover:text-apex">{label} →</Link>;
+
+/** Staff home: the whole program at a glance — money owed and collected, tryouts, store, families and logins. */
+function AdminHome({ a, logins }: { a: Admin | null; logins: Logins | null }) {
+  if (!a) return <div className="mb-6 h-96 animate-pulse rounded-apex bg-surface md:mb-8" />;
   const pct = a.billed ? Math.round((a.collected / a.billed) * 100) : 0;
+  const actPct = logins?.logins ? Math.round((logins.activated / logins.logins) * 100) : 0;
   return (
     <>
       <section aria-label="Tuition" className="mb-6 md:mb-8">
-        <SectionLabel action={<Link href="/account/staff/tuition" className="font-display text-micro font-bold uppercase text-fg-subtle no-underline hover:text-apex">Tuition Accounts →</Link>}>Tuition</SectionLabel>
+        <SectionLabel action={sectionLink("/account/staff/tuition", "Tuition Accounts")}>Tuition</SectionLabel>
         <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-          <Tile label="Outstanding" value={usd(a.outstanding)} sub={`of ${usd(a.billed)} billed`} href="/account/staff/tuition" tone={a.outstanding ? "amber" : undefined} />
-          <Tile label="Collected" value={usd(a.collected)} sub={`${pct}% of billed`} href="/account/staff/tuition" tone="green" />
-          <Tile label="To Confirm" value={usd(a.toConfirm)} sub={a.toConfirmCount ? `${a.toConfirmCount} Venmo payment${a.toConfirmCount === 1 ? "" : "s"} to check` : "Nothing waiting"} href="/account/staff/tuition" tone={a.toConfirmCount ? "amber" : undefined} />
-          <Tile label="Overdue" value={String(a.overdue)} sub={a.overdue ? `famil${a.overdue === 1 ? "y" : "ies"} past a due date` : "No one past due"} href="/account/staff/tuition" tone={a.overdue ? "amber" : undefined} />
+          <Tile label="Owed To Apex" value={usd(a.outstanding)} sub={`of ${usd(a.billed)} billed`} href="/account/staff/tuition" tone={a.outstanding ? "amber" : undefined} />
+          <Tile label="Collected" value={usd(a.collected)} sub={`${usd(a.collectedMonth)} this month`} href="/account/staff/tuition" tone="green" />
+          <Tile label="To Confirm" value={usd(a.toConfirm)} sub={a.toConfirmCount ? `${plural(a.toConfirmCount, "Venmo payment")} to check` : "Nothing waiting"} href="/account/staff/tuition" tone={a.toConfirmCount ? "amber" : undefined} />
+          <Tile label="Overdue" value={String(a.overdue)} sub={a.overdue ? `${plural(a.overdue, "family", "families")} past a due date` : "No one past due"} href="/account/staff/tuition" tone={a.overdue ? "amber" : undefined} />
         </div>
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-line" role="progressbar" aria-label="Tuition collected" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-          <div className="h-full bg-apex" style={{ width: `${pct}%` }} />
+        <div className="mt-3 flex items-center gap-3">
+          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-label="Tuition collected" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+            <div className="h-full bg-apex" style={{ width: `${pct}%` }} />
+          </div>
+          <span className="shrink-0 font-display text-micro font-bold uppercase text-fg-subtle">{pct}% collected</span>
         </div>
       </section>
 
-      <section aria-label="Program" className="mb-6 md:mb-8">
-        <SectionLabel>Program</SectionLabel>
+      <section aria-label="Tryouts" className="mb-6 md:mb-8">
+        <SectionLabel action={sectionLink("/account/staff/registrations", "Registrations")}>Tryouts</SectionLabel>
         <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-          <Tile label="Registrations To Review" value={String(a.regsToReview)} sub={a.regsToReview ? "Tryouts waiting on you" : "All caught up"} href="/account/staff/registrations" tone={a.regsToReview ? "amber" : undefined} />
-          <Tile label="Orders Awaiting Payment" value={String(a.ordersUnpaid)} sub={a.ordersUnpaid ? "Store orders not yet paid" : "All paid"} href="/account/staff/orders" tone={a.ordersUnpaid ? "amber" : undefined} />
-          <Tile label="Families" value={String(a.families)} sub={`${a.logins} parent login${a.logins === 1 ? "" : "s"}`} href="/account/staff/tuition" />
-          <Tile label="Players" value={String(a.players)} sub="Player profiles" href="/account/staff/players" />
+          <Tile label="Signups" value={String(a.regs.total)} sub={a.regs.week ? `${a.regs.week} new this week` : "No new this week"} href="/account/staff/registrations" />
+          <Tile label="To Review" value={String(a.regs.review)} sub={a.regs.review ? "Waiting on an evaluation" : "All caught up"} href="/account/staff/registrations" tone={a.regs.review ? "amber" : undefined} />
+          <Tile label="Accepted" value={String(a.regs.accepted)} sub={a.regs.byTeam.length ? a.regs.byTeam.map((t) => `${t.team.replace("Apex ", "")} ${t.n}`).join(" · ") : "No placements yet"} href="/account/staff/registrations" tone={a.regs.accepted ? "green" : undefined} />
+          <Tile label="Not Selected" value={String(a.regs.declined)} sub="Decisions sent" href="/account/staff/registrations" />
+        </div>
+      </section>
+
+      <section aria-label="Families and store" className="mb-6 md:mb-8">
+        <SectionLabel action={sectionLink("/account/staff/players", "Player Profiles")}>Families &amp; Store</SectionLabel>
+        <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+          <Tile label="Families" value={String(a.families)} sub={plural(a.players, "player profile")} href="/account/staff/players" />
+          <Tile label="Logins Activated" value={logins ? `${logins.activated}/${logins.logins}` : "—"} sub={logins ? `${actPct}% have signed in` : "Loading"} href="/account/staff/players" tone={logins && logins.activated === logins.logins ? "green" : undefined} />
+          <Tile label="Store Revenue" value={usd(a.store.revenue)} sub={plural(a.store.total, "order")} href="/account/staff/orders" tone={a.store.revenue ? "green" : undefined} />
+          <Tile label="Orders Awaiting Payment" value={usd(a.store.due)} sub={a.store.dueCount ? `${plural(a.store.dueCount, "order")}${a.store.toFulfill ? ` · ${a.store.toFulfill} to fulfill` : ""}` : a.store.toFulfill ? `${a.store.toFulfill} paid, to fulfill` : "All paid"} href="/account/staff/orders" tone={a.store.dueCount ? "amber" : undefined} />
         </div>
       </section>
 
       <div className="mb-6 grid gap-4 md:mb-8 lg:grid-cols-12">
-        <DashCard title="Largest Balances" action={<Link href="/account/staff/tuition" className="font-display text-micro font-bold uppercase text-apex no-underline hover:underline">All →</Link>} className="lg:col-span-7" pad={false}>
+        <DashCard title="Who Owes" action={allLink("/account/staff/tuition")} className="lg:col-span-7" pad={false}>
           {a.balances.length ? (
             <ul className="list-none divide-y divide-line">
               {a.balances.map((b) => (
-                <li key={b.id}>
-                  <Link href="/account/staff/tuition" className="flex min-h-12 items-center justify-between gap-3 px-5 py-2.5 no-underline transition-colors hover:bg-white/[0.03]">
-                    <span className="min-w-0">
-                      <span className="block truncate font-display text-body-sm font-bold uppercase text-fg">{b.name}</span>
-                      <span className="block truncate text-body-sm text-fg-subtle">{b.email}</span>
-                    </span>
-                    <span className={cn("shrink-0 font-perf text-body font-bold", b.overdue ? "text-red-300" : "text-fg")}>{usd(b.balance)}</span>
-                  </Link>
-                </li>
+                <ListRow key={b.id} href="/account/staff/tuition" title={b.name} sub={b.email}
+                  right={<span className={cn("font-perf text-body font-bold", b.overdue ? "text-red-300" : "text-fg")}>{usd(b.balance)}</span>} />
               ))}
             </ul>
           ) : <p className="px-5 py-8 text-body-sm text-fg-muted">Every family is paid up.</p>}
         </DashCard>
-        <DashCard title="Latest Registrations" action={<Link href="/account/staff/registrations" className="font-display text-micro font-bold uppercase text-apex no-underline hover:underline">All →</Link>} className="lg:col-span-5" pad={false}>
-          {a.recentRegs.length ? (
-            <ul className="list-none divide-y divide-line">
-              {a.recentRegs.map((r) => {
-                const st = REG_STATUS[r.status];
-                return (
-                  <li key={r.id}>
-                    <Link href="/account/staff/registrations" className="flex min-h-12 items-center justify-between gap-3 px-5 py-2.5 no-underline transition-colors hover:bg-white/[0.03]">
-                      <span className="min-w-0">
-                        <span className="block truncate font-display text-body-sm font-bold uppercase text-fg">{r.name}</span>
-                        <span className="block text-body-sm text-fg-subtle">{fmtDay(r.at)}</span>
-                      </span>
-                      {st ? <StatusPill tone={st.tone}>{st.label}</StatusPill> : <span className="text-body-sm text-fg-muted">{r.status}</span>}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : <p className="px-5 py-8 text-body-sm text-fg-muted">No registrations yet.</p>}
-        </DashCard>
+        <div className="grid content-start gap-4 lg:col-span-5">
+          <DashCard title="Latest Tryout Signups" action={allLink("/account/staff/registrations")} pad={false}>
+            {a.recentRegs.length ? (
+              <ul className="list-none divide-y divide-line">
+                {a.recentRegs.map((r) => {
+                  const st = REG_STATUS[r.status];
+                  return <ListRow key={r.id} href="/account/staff/registrations" title={r.name} sub={[fmtDay(r.at), r.team].filter(Boolean).join(" · ")}
+                    right={st ? <StatusPill tone={st.tone}>{st.label}</StatusPill> : <span className="text-body-sm text-fg-muted">{r.status}</span>} />;
+                })}
+              </ul>
+            ) : <p className="px-5 py-8 text-body-sm text-fg-muted">No signups yet.</p>}
+          </DashCard>
+          <DashCard title="Haven't Signed In Yet" pad={false}>
+            {!logins ? <div className="m-5 h-16 animate-pulse rounded-apex bg-ink" />
+              : logins.waiting.length ? (
+                <ul className="max-h-80 list-none divide-y divide-line overflow-y-auto">
+                  {logins.waiting.map((w) => (
+                    <li key={w.email} className="flex min-h-11 items-center justify-between gap-3 px-5 py-2">
+                      <span className="min-w-0 truncate font-display text-body-sm font-bold uppercase text-fg">{w.player || "Family"}</span>
+                      <span className="min-w-0 truncate text-body-sm text-fg-subtle">{w.email}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p className="px-5 py-8 text-body-sm text-fg-muted">Every family has signed in.</p>}
+          </DashCard>
+        </div>
       </div>
     </>
   );
@@ -157,6 +192,7 @@ export default function DashboardHome() {
   const [name, setName] = useState("");
   const [stats, setStats] = useState<Stats | null>(null);
   const [admin, setAdmin] = useState<Admin | null>(null);
+  const [logins, setLogins] = useState<Logins | null>(null);
   const upcoming: CalendarEntry[] = upcomingEntries(dateKey(new Date()), 5);
 
   useEffect(() => {
@@ -218,37 +254,58 @@ export default function DashboardHome() {
       const s: Stats = { kids, tuitionDue: sums.reduce((n, x) => n + x.sum.balance, 0), unpaid: orders.count ?? 0, photos: saves.count ?? 0 };
       setStats(s);
       if (ctx.role === "admin") {
-        const [ta, ti, tp, r, o, fm, pp, rr] = await Promise.all([
+        fetch("/api/staff/overview").then((r) => (r.ok ? r.json() : null)).then((j) => setLogins(j)).catch(() => setLogins(null));
+        const [ta, ti, tp, rg, so, pp] = await Promise.all([
           sb.from("tuition_accounts").select("*"),
           sb.from("tuition_installments").select("*"),
           sb.from("tuition_payments").select("*"),
-          sb.from("tryout_registrations").select("id", { count: "exact", head: true }).in("status", ["received", "reviewing"]),
-          sb.from("store_orders").select("id", { count: "exact", head: true }).eq("status", "pending"),
-          sb.from("family_members").select("member_id", { count: "exact", head: true }),
-          sb.from("player_profiles").select("id", { count: "exact", head: true }),
-          sb.from("tryout_registrations").select("id,player_name,status,created_at").order("created_at", { ascending: false }).limit(5),
+          sb.from("tryout_registrations").select("id,player_name,status,created_at,assigned_team").order("created_at", { ascending: false }),
+          sb.from("store_orders").select("status,total_cents"),
+          sb.from("player_profiles").select("id", { count: "exact", head: true }).not("user_id", "is", null),
         ]);
+        const payments = (tp.data ?? []) as TuitionPayment[];
         const all = ((ta.data ?? []) as TuitionAccount[]).map((acc) => ({
           acc,
-          sum: summarize(acc, ((ti.data ?? []) as TuitionInstallment[]).filter((i) => i.account_id === acc.id), ((tp.data ?? []) as TuitionPayment[]).filter((x) => x.account_id === acc.id)),
+          sum: summarize(acc, ((ti.data ?? []) as TuitionInstallment[]).filter((i) => i.account_id === acc.id), payments.filter((x) => x.account_id === acc.id)),
         }));
         const isOverdue = (x: (typeof all)[number]) => x.sum.schedule.some((i) => i.state === "overdue");
-        const families = new Set(all.map((x) => x.acc.user_id).filter(Boolean)).size;
+        const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0);
+        const regs = (rg.data ?? []) as { id: string; player_name: string; status: string; created_at: string; assigned_team: string | null }[];
+        const latest = new Map<string, (typeof regs)[number]>();
+        for (const r of regs) if (!latest.has(r.player_name.toLowerCase())) latest.set(r.player_name.toLowerCase(), r);
+        const players = [...latest.values()];
+        const teamCount = new Map<string, number>();
+        for (const r of players) if (r.status === "accepted" && r.assigned_team) teamCount.set(r.assigned_team, (teamCount.get(r.assigned_team) ?? 0) + 1);
+        const orders = (so.data ?? []) as { status: string; total_cents: number }[];
+        const PAID = ["paid", "processing", "fulfilled", "shipped", "delivered"];
         setAdmin({
           billed: all.reduce((n, x) => n + x.acc.total_cents, 0),
           collected: all.reduce((n, x) => n + x.sum.paid, 0),
           outstanding: all.reduce((n, x) => n + x.sum.balance, 0),
           toConfirm: all.reduce((n, x) => n + x.sum.pending, 0),
-          toConfirmCount: ((tp.data ?? []) as TuitionPayment[]).filter((x) => x.status === "pending").length,
+          toConfirmCount: payments.filter((x) => x.status === "pending").length,
           overdue: all.filter(isOverdue).length,
-          regsToReview: r.count ?? 0,
-          ordersUnpaid: o.count ?? 0,
-          families,
-          logins: families + (fm.count ?? 0),
+          collectedMonth: payments.filter((x) => x.status === "paid" && x.paid_at && Date.parse(x.paid_at) >= monthStart.getTime()).reduce((n, x) => n + x.amount_cents, 0),
+          regs: {
+            total: players.length,
+            review: players.filter((r) => r.status === "received" || r.status === "reviewing").length,
+            accepted: players.filter((r) => r.status === "accepted").length,
+            declined: players.filter((r) => r.status === "declined").length,
+            week: regs.filter((r) => Date.now() - Date.parse(r.created_at) < 7 * 86400000).length,
+            byTeam: [...teamCount].map(([team, n]) => ({ team: TEAM_LABEL[team] ?? team, n })),
+          },
+          store: {
+            revenue: orders.filter((o) => PAID.includes(o.status)).reduce((n, o) => n + o.total_cents, 0),
+            due: orders.filter((o) => o.status === "pending").reduce((n, o) => n + o.total_cents, 0),
+            dueCount: orders.filter((o) => o.status === "pending").length,
+            toFulfill: orders.filter((o) => o.status === "paid" || o.status === "processing").length,
+            total: orders.filter((o) => o.status !== "cancelled").length,
+          },
+          families: new Set(all.map((x) => x.acc.user_id).filter(Boolean)).size,
           players: pp.count ?? 0,
-          balances: all.filter((x) => x.sum.balance > 0).sort((x, y) => y.sum.balance - x.sum.balance).slice(0, 6)
+          balances: all.filter((x) => x.sum.balance > 0).sort((x, y) => y.sum.balance - x.sum.balance).slice(0, 8)
             .map((x) => ({ id: x.acc.id, name: x.acc.player_name, email: x.acc.email, balance: x.sum.balance, overdue: isOverdue(x) })),
-          recentRegs: ((rr.data ?? []) as { id: string; player_name: string; status: string; created_at: string }[]).map((x) => ({ id: x.id, name: x.player_name, status: x.status, at: x.created_at })),
+          recentRegs: regs.slice(0, 6).map((x) => ({ id: x.id, name: x.player_name, status: x.status, at: x.created_at, team: x.assigned_team ? TEAM_LABEL[x.assigned_team] ?? x.assigned_team : null })),
         });
       }
     })();
@@ -266,7 +323,7 @@ export default function DashboardHome() {
     <>
       <DashHeader eyebrow="Dashboard" title={isNew ? "Welcome To" : "Welcome Back,"} accent={greeting ? `${greeting}.` : ""} intro={role === "admin" ? "The whole program at a glance: tuition, registrations, orders and families." : "Everything for your Apex season in one place."} />
 
-      {role === "admin" && <AdminHome a={admin} />}
+      {role === "admin" && <AdminHome a={admin} logins={logins} />}
 
       {role !== "admin" && <>
       {/* Players */}

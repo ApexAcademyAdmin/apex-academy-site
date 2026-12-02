@@ -1,6 +1,6 @@
 import { createPublicKey, verify } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { ORDER_LABEL, ORDER_TRANSITIONS, orderButtons } from "@/lib/order-actions";
+import { BUNDLE_LABEL, BUNDLE_TRANSITIONS, bundleButtons, isBundleOrder, ORDER_LABEL, ORDER_TRANSITIONS, orderButtons } from "@/lib/order-actions";
 
 /**
  * Discord interactions endpoint (set as the app's "Interactions Endpoint URL").
@@ -62,22 +62,25 @@ export async function POST(request: Request) {
     embed.color = to === "cancelled" ? 0x6b7280 : 0x17fc13;
     return Response.json({ type: UPDATE_MESSAGE, data: { embeds: [embed], components: [], allowed_mentions: { parse: [] } } });
   }
-  const { data: order } = await db.from("store_orders").select("status").eq("order_number", orderNumber).maybeSingle();
+  const { data: order } = await db.from("store_orders").select("status,items").eq("order_number", orderNumber).maybeSingle();
   if (!order) return reply(`Order ${orderNumber} wasn't found.`);
-  if (!(ORDER_TRANSITIONS[order.status] ?? []).includes(to)) {
-    return reply(`Order ${orderNumber} is already ${ORDER_LABEL[order.status] ?? order.status}.`);
+  // Starter Bundle orders are paid, then handed out; store orders can also ship.
+  const bundle = isBundleOrder(order.items);
+  const LABEL = bundle ? BUNDLE_LABEL : ORDER_LABEL;
+  if (!((bundle ? BUNDLE_TRANSITIONS : ORDER_TRANSITIONS)[order.status] ?? []).includes(to)) {
+    return reply(`Order ${orderNumber} is already ${LABEL[order.status] ?? order.status}.`);
   }
 
-  const { error } = await db.from("store_orders").update({ status: to }).eq("order_number", orderNumber);
+  const { error } = await db.from("store_orders").update({ status: to }).eq("order_number", orderNumber).eq("status", order.status);
   if (error) return reply("Couldn't update the order. Try again or use the dashboard.");
 
   // Update the receipt in place: status line + who did it, and the next buttons.
   const embed = { ...(i.message?.embeds?.[0] ?? {}) };
-  embed.description = `**${ORDER_LABEL[to] ?? to}** · ${who}, ${when}`;
+  embed.description = `**${LABEL[to] ?? to}** · ${who}, ${when}`;
   embed.color = to === "cancelled" ? 0x6b7280 : 0x17fc13;
 
   return Response.json({
     type: UPDATE_MESSAGE,
-    data: { embeds: [embed], components: orderButtons(orderNumber, to), allowed_mentions: { parse: [] } },
+    data: { embeds: [embed], components: bundle ? bundleButtons(orderNumber, to) : orderButtons(orderNumber, to), allowed_mentions: { parse: [] } },
   });
 }

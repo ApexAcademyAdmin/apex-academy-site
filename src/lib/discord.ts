@@ -55,3 +55,27 @@ export async function postReceipt(
     return { ok: false };
   }
 }
+
+/**
+ * Updates a receipt already posted by `postReceipt`: new status line, color and buttons, keeping its fields.
+ * Used when staff change a status on the dashboard so the Discord receipt never shows stale buttons.
+ */
+export async function editReceipt(webhookUrl: string | undefined, messageId: string | null | undefined, update: { description: string; color?: number; components: unknown[] }) {
+  if (!webhookUrl || !messageId) return false;
+  try {
+    const url = `${webhookUrl}/messages/${messageId}`;
+    const cur = await fetch(url);
+    if (!cur.ok) return false;
+    const msg = await cur.json();
+    const embed = { ...(msg.embeds?.[0] ?? {}), description: clip(update.description, 4000), color: update.color ?? APEX_GREEN };
+    const res = await fetch(`${url}?with_components=true`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ embeds: [embed], components: update.components, allowed_mentions: { parse: [] } }),
+    });
+    return res.ok;
+  } catch (e) {
+    console.error("editReceipt error", e);
+    return false;
+  }
+}

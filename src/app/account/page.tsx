@@ -151,18 +151,18 @@ function AdminHome({ a, logins }: { a: Admin | null; logins: Logins | null }) {
       </section>
 
       <section aria-label="Starter bundles" className="mb-6 md:mb-8">
-        <SectionLabel action={sectionLink("/account/staff/orders", "All Orders")}>Starter Bundles</SectionLabel>
+        <SectionLabel action={sectionLink("/account/staff/bundles", "Starter Bundles")}>Starter Bundles</SectionLabel>
         <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-          <Tile label="Bundles Paid" value={`${a.bundles.paid}/${a.bundles.total}`} sub={a.bundles.total ? `${Math.round((a.bundles.paid / a.bundles.total) * 100)}% of rostered players` : "No rostered players"} href="/account/staff/orders" tone={a.bundles.total && a.bundles.paid === a.bundles.total ? "green" : undefined} />
-          <Tile label="Awaiting Payment" value={String(a.bundles.ordered)} sub={a.bundles.ordered ? "Ordered, Venmo not confirmed" : "None waiting"} href="/account/staff/orders" tone={a.bundles.ordered ? "amber" : undefined} />
-          <Tile label="Not Ordered" value={String(a.bundles.needed)} sub={a.bundles.needed ? "Players still need sizes" : "Everyone has ordered"} href="/account/staff/orders" tone={a.bundles.needed ? "amber" : undefined} />
+          <Tile label="Bundles Paid" value={`${a.bundles.paid}/${a.bundles.total}`} sub={a.bundles.total ? `${Math.round((a.bundles.paid / a.bundles.total) * 100)}% of rostered players` : "No rostered players"} href="/account/staff/bundles" tone={a.bundles.total && a.bundles.paid === a.bundles.total ? "green" : undefined} />
+          <Tile label="Awaiting Payment" value={String(a.bundles.ordered)} sub={a.bundles.ordered ? "Ordered, Venmo not confirmed" : "None waiting"} href="/account/staff/bundles" tone={a.bundles.ordered ? "amber" : undefined} />
+          <Tile label="Not Ordered" value={String(a.bundles.needed)} sub={a.bundles.needed ? "Players still need sizes" : "Everyone has ordered"} href="/account/staff/bundles" tone={a.bundles.needed ? "amber" : undefined} />
           <Tile label="Weekly Reminders" value={logins ? (logins.reminders ? "On" : "Off") : "—"} sub={logins?.reminders ? "Mondays 9am to families who owe" : "Not sending to families yet"} href="/account/staff/tuition" tone={logins?.reminders ? "green" : undefined} />
         </div>
         {a.bundles.missing.length > 0 && (
           <DashCard title="Starter Bundle Still Needed" className="mt-4" pad={false}>
             <ul className="max-h-80 list-none divide-y divide-line overflow-y-auto">
               {a.bundles.missing.map((m) => (
-                <ListRow key={m.id} href="/account/staff/orders" title={m.name} sub={emailsOf(m.userId, m.email).join(" · ")}
+                <ListRow key={m.id} href="/account/staff/bundles" title={m.name} sub={emailsOf(m.userId, m.email).join(" · ")}
                   right={<StatusPill tone="amber">{m.state === "ordered" ? "Awaiting payment" : "Not ordered"}</StatusPill>} />
               ))}
             </ul>
@@ -435,6 +435,7 @@ export default function DashboardHome() {
           {role === "admin" ? (
             <>
               <DashLink href="/account/staff/tuition" label="Tuition Accounts" sub="Balances, schedules, record payments" />
+              <DashLink href="/account/staff/bundles" label="Starter Bundles" sub="Who has ordered, paid and picked up" />
               <DashLink href="/account/staff/registrations" label="Tryouts & Evaluations" sub="Evaluate tryouts and place players" />
               <DashLink href="/account/staff/players" label="Player Profiles" sub="Every player and family login" />
               <DashLink href="/account/staff/orders" label="All Orders" sub="Store orders and Venmo payments" />

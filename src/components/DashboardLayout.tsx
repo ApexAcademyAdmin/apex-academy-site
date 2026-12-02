@@ -40,6 +40,7 @@ function navFor(role: string): { group: string; items: NavItem[] }[] {
     { group: "Program", items: [
       { label: "Overview", href: "/account", icon: icons.home },
       { label: "Tuition Accounts", href: "/account/staff/tuition", icon: icons.tuition },
+      { label: "Starter Bundles", href: "/account/staff/bundles", icon: icons.orders },
       { label: "Tryouts & Evaluations", href: "/account/staff/registrations", icon: icons.reg },
       { label: "Player Profiles", href: "/account/staff/players", icon: icons.team },
       { label: "All Orders", href: "/account/staff/orders", icon: icons.orders },

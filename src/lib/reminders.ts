@@ -2,6 +2,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { fmtDate, summarize, usd, type TuitionAccount, type TuitionInstallment, type TuitionPayment } from "@/lib/tuition";
 import { bundleStates, BUNDLE_PRICE_CENTS, type BundleOrder } from "@/lib/bundle";
 import { TAX_RATE } from "@/lib/store-data";
+import { signatureHtml, signatureText } from "@/lib/letter";
 
 /** Weekly reminders: one email per family login, only for families with unpaid tuition or an unpaid Starter Bundle. */
 
@@ -60,7 +61,7 @@ export async function collectReminders(): Promise<FamilyReminder[]> {
   return out;
 }
 
-/** The reminder letter, in the house email style: plain paragraphs, inline links, small green rule above the signature. */
+/** The reminder letter, in the house email style: plain paragraphs, inline links, Gary's signature with the logo. */
 export function reminderEmail(f: FamilyReminder) {
   const a = (href: string, t: string) => `<a href="${SITE}${href}" style="color:#0a7d08;font-weight:600;text-decoration:none;border-bottom:1px solid #9be89a">${t}</a>`;
   const paras: string[] = [`Hello ${f.lastName ? `${esc(f.lastName)} Family` : "Apex Family"},`];
@@ -80,14 +81,10 @@ export function reminderEmail(f: FamilyReminder) {
   const html = `<!doctype html><html><body style="margin:0;padding:0;background:#ffffff">
 <div style="max-width:600px;margin:0 auto;padding:28px 20px">
   ${paras.map(P).join("")}
-  <div style="margin-top:28px;padding-top:16px;border-top:2px solid #17FC13;width:64px"></div>
-  <p style="margin:0;font-family:${FONT};font-size:15px;line-height:1.5;color:#1f2328">Best regards,</p>
-  <p style="margin:2px 0 0;font-family:${FONT};font-size:15px;line-height:1.5;font-weight:700;color:#1f2328">Apex Academy</p>
-  <p style="margin:2px 0 0;font-family:${FONT};font-size:13px;line-height:1.5;color:#6e7781">Baseball development in Boston</p>
-  <p style="margin:2px 0 0;font-family:${FONT};font-size:13px;line-height:1.5"><a href="${SITE}" style="color:#0a7d08;text-decoration:none">apexacademy.gg</a> <span style="color:#c4c9cf">&nbsp;|&nbsp;</span> <a href="mailto:admin@apexacademy.gg" style="color:#0a7d08;text-decoration:none">admin@apexacademy.gg</a></p>
+  ${signatureHtml()}
 </div></body></html>`;
   const text = paras.map((p) => p.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")).join("\n\n")
-    + `\n\nTuition and Starter Bundle: ${SITE}/account/tuition\n\nBest regards,\nApex Academy\napexacademy.gg | admin@apexacademy.gg`;
+    + `\n\nTuition and Starter Bundle: ${SITE}/account/tuition\n\n${signatureText}`;
   const what = [f.tuition.length && "tuition", f.bundles.length && "Starter Bundle"].filter(Boolean).join(" and ");
   return { subject: `Weekly reminder: ${what} on your Apex account`, html, text };
 }

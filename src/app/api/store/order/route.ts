@@ -2,7 +2,7 @@ import { familyIdOf } from "@/lib/family-server";
 import { postReceipt } from "@/lib/discord";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { formatPrice, getProduct, getShipping, TAX_RATE } from "@/lib/store-data";
+import { formatPrice, getProduct, getShipping, orderNumber, TAX_RATE } from "@/lib/store-data";
 import { VENMO } from "@/lib/constants";
 import { orderButtons } from "@/lib/order-actions";
 
@@ -10,13 +10,6 @@ import { orderButtons } from "@/lib/order-actions";
 // Totals are computed here from the catalog; client prices are never trusted.
 type IncomingItem = { id: string; size?: string; color?: string; qty: number };
 const s = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
-
-function orderNumber() {
-  const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no ambiguous characters
-  let out = "";
-  for (let i = 0; i < 6; i++) out += abc[Math.floor(Math.random() * abc.length)];
-  return `APX-${out}`;
-}
 
 export async function POST(request: Request) {
   let body: { items?: IncomingItem[]; customer?: Record<string, unknown>; shipping?: { method?: string; address?: Record<string, unknown> } };
@@ -45,6 +38,7 @@ export async function POST(request: Request) {
   for (const it of items) {
     const p = getProduct(it.id);
     if (!p) return Response.json({ error: "A product in your cart is no longer available." }, { status: 400 });
+    if (p.accountOnly) return Response.json({ error: `${p.name} is ordered from your family account. Remove it from your cart, then order it from My Tuition.` }, { status: 400 });
     const qty = Math.max(1, Math.min(99, Math.floor(Number(it.qty) || 1)));
     if (p.sizes && (!it.size || !p.sizes.includes(it.size))) return Response.json({ error: `Please choose a valid size for ${p.name}.` }, { status: 400 });
     subtotalCents += p.priceCents * qty;

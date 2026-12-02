@@ -12,20 +12,22 @@ import { profileCompletion, TEAM_LABEL, toValues } from "@/lib/player-profile";
 import { playerFor, playerName, type FamilyPlayer } from "@/lib/family";
 import { summarize, usd, type TuitionAccount, type TuitionInstallment, type TuitionPayment } from "@/lib/tuition";
 import { cn } from "@/components/ui/cn";
+import { bundleStates, type BundleOrder } from "@/lib/bundle";
 import { useFamilyEmails } from "@/lib/use-family-emails";
 import { Button } from "@/components/ui";
 
-type Kid = { id: string | null; name: string; team: string | null; sub: string; pct: number | null; reg: string | null; balance: number | null; overdue: boolean };
+type Kid = { id: string | null; name: string; team: string | null; sub: string; pct: number | null; reg: string | null; balance: number | null; overdue: boolean; bundle: "needed" | "ordered" | "paid" | null };
 type Stats = { kids: Kid[]; tuitionDue: number; unpaid: number; photos: number };
 type Admin = {
   billed: number; collected: number; outstanding: number; toConfirm: number; toConfirmCount: number; overdue: number; collectedMonth: number;
   regs: { total: number; review: number; accepted: number; declined: number; week: number; byTeam: { team: string; n: number }[] };
   store: { revenue: number; due: number; dueCount: number; toFulfill: number; total: number };
+  bundles: { paid: number; ordered: number; needed: number; total: number; missing: { id: string; name: string; email: string; userId: string | null; state: "needed" | "ordered" }[] };
   families: number; players: number;
   balances: { id: string; name: string; email: string; userId: string | null; balance: number; overdue: boolean }[];
   recentRegs: { id: string; name: string; status: string; at: string; team: string | null }[];
 };
-type Logins = { logins: number; activated: number; waiting: { email: string; player: string }[]; newThisWeek: number };
+type Logins = { reminders?: boolean; logins: number; activated: number; waiting: { email: string; player: string }[]; newThisWeek: number };
 
 function Tile({ label, value, sub, href, tone }: { label: string; value: string; sub?: string; href: string; tone?: "green" | "amber" }) {
   return (
@@ -45,6 +47,7 @@ function KidCard({ k }: { k: Kid }) {
     { label: "Profile", value: k.pct === null ? <span className="text-fg-muted">Create</span> : <span className={k.pct === 100 ? "text-apex" : "text-fg"}>{k.pct}%</span>, href: k.id ? `/account/profile${q}` : "/account/profile?player=new" },
     { label: "Tryout", value: reg ? <StatusPill tone={reg.tone}>{reg.label}</StatusPill> : <span className="text-fg-muted">Register</span>, href: reg ? `/account/registration${q}` : "/join" },
     { label: "Tuition", value: k.balance === null ? <span className="text-fg-subtle">—</span> : k.balance === 0 ? <span className="text-apex">Paid</span> : <span className={k.overdue ? "text-red-300" : "text-fg"}>{usd(k.balance)} due</span>, href: "/account/tuition" },
+    ...(k.bundle ? [{ label: "Starter Bundle", value: k.bundle === "paid" ? <span className="text-apex">Paid</span> : k.bundle === "ordered" ? <StatusPill tone="amber">Awaiting payment</StatusPill> : <StatusPill tone="amber">Required</StatusPill>, href: "/account/tuition#starter-bundle" }] : []),
   ];
   return (
     <div className="relative overflow-hidden rounded-apex border border-line bg-surface shadow-card">
@@ -147,6 +150,26 @@ function AdminHome({ a, logins }: { a: Admin | null; logins: Logins | null }) {
         </div>
       </section>
 
+      <section aria-label="Starter bundles" className="mb-6 md:mb-8">
+        <SectionLabel action={sectionLink("/account/staff/orders", "All Orders")}>Starter Bundles</SectionLabel>
+        <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+          <Tile label="Bundles Paid" value={`${a.bundles.paid}/${a.bundles.total}`} sub={a.bundles.total ? `${Math.round((a.bundles.paid / a.bundles.total) * 100)}% of rostered players` : "No rostered players"} href="/account/staff/orders" tone={a.bundles.total && a.bundles.paid === a.bundles.total ? "green" : undefined} />
+          <Tile label="Awaiting Payment" value={String(a.bundles.ordered)} sub={a.bundles.ordered ? "Ordered, Venmo not confirmed" : "None waiting"} href="/account/staff/orders" tone={a.bundles.ordered ? "amber" : undefined} />
+          <Tile label="Not Ordered" value={String(a.bundles.needed)} sub={a.bundles.needed ? "Players still need sizes" : "Everyone has ordered"} href="/account/staff/orders" tone={a.bundles.needed ? "amber" : undefined} />
+          <Tile label="Weekly Reminders" value={logins ? (logins.reminders ? "On" : "Off") : "—"} sub={logins?.reminders ? "Mondays 9am to families who owe" : "Not sending to families yet"} href="/account/staff/tuition" tone={logins?.reminders ? "green" : undefined} />
+        </div>
+        {a.bundles.missing.length > 0 && (
+          <DashCard title="Starter Bundle Still Needed" className="mt-4" pad={false}>
+            <ul className="max-h-80 list-none divide-y divide-line overflow-y-auto">
+              {a.bundles.missing.map((m) => (
+                <ListRow key={m.id} href="/account/staff/orders" title={m.name} sub={emailsOf(m.userId, m.email).join(" · ")}
+                  right={<StatusPill tone="amber">{m.state === "ordered" ? "Awaiting payment" : "Not ordered"}</StatusPill>} />
+              ))}
+            </ul>
+          </DashCard>
+        )}
+      </section>
+
       <div className="mb-6 grid gap-4 md:mb-8 lg:grid-cols-12">
         <DashCard title="Who Owes" action={allLink("/account/staff/tuition")} className="lg:col-span-7" pad={false}>
           {a.balances.length ? (
@@ -205,12 +228,13 @@ export default function DashboardHome() {
       setName(ctx.firstName);
       const sb = createClient();
       const uid = ctx.familyId;
-      const [prof, regs, orders, saves, accts] = await Promise.all([
+      const [prof, regs, orders, saves, accts, famOrders] = await Promise.all([
         sb.from("player_profiles").select("*").eq("user_id", uid).order("created_at"),
         sb.from("tryout_registrations").select("status,player_name,player_profile_id,created_at").eq("user_id", uid).order("created_at", { ascending: false }),
         sb.from("store_orders").select("id", { count: "exact", head: true }).eq("user_id", uid).eq("status", "pending"),
         sb.from("photo_saves").select("photo_src", { count: "exact", head: true }).eq("user_id", ctx.user.id),
         sb.from("tuition_accounts").select("*").eq("user_id", uid),
+        sb.from("store_orders").select("id,order_number,status,total_cents,user_id,created_at,items").eq("user_id", uid),
       ]);
       const players = (prof.data ?? []) as FamilyPlayer[];
       const accounts = (accts.data ?? []) as (TuitionAccount & { player_profile_id: string | null })[];
@@ -222,10 +246,13 @@ export default function DashboardHome() {
         a,
         sum: summarize(a, ((inst.data ?? []) as TuitionInstallment[]).filter((i) => i.account_id === a.id), ((pays.data ?? []) as TuitionPayment[]).filter((x) => x.account_id === a.id)),
       }));
+      const bStates = bundleStates(accounts, (famOrders.data ?? []) as BundleOrder[]);
+      const RANK = { needed: 0, ordered: 1, paid: 2 } as const;
       const regList = (regs.data ?? []) as { status: string; player_name: string; player_profile_id: string | null }[];
       const tuitionOf = (match: (a: TuitionAccount & { player_profile_id: string | null }) => boolean) => {
         const t = sums.filter((x) => match(x.a));
-        return { balance: t.length ? t.reduce((n, x) => n + x.sum.balance, 0) : null, overdue: t.some((x) => x.sum.schedule.some((i) => i.state === "overdue")) };
+        const b = t.map((x) => bStates.get(x.a.id)?.state ?? "needed").sort((p, q) => RANK[p] - RANK[q])[0] ?? null;
+        return { balance: t.length ? t.reduce((n, x) => n + x.sum.balance, 0) : null, overdue: t.some((x) => x.sum.schedule.some((i) => i.state === "overdue")), bundle: b };
       };
 
       // One card per player: profiles first, then anyone who only has a registration or tuition so far.
@@ -262,7 +289,7 @@ export default function DashboardHome() {
           sb.from("tuition_installments").select("*"),
           sb.from("tuition_payments").select("*"),
           sb.from("tryout_registrations").select("id,player_name,status,created_at,assigned_team").order("created_at", { ascending: false }),
-          sb.from("store_orders").select("status,total_cents"),
+          sb.from("store_orders").select("id,order_number,status,total_cents,user_id,created_at,items"),
           sb.from("player_profiles").select("id", { count: "exact", head: true }).not("user_id", "is", null),
         ]);
         const payments = (tp.data ?? []) as TuitionPayment[];
@@ -278,7 +305,10 @@ export default function DashboardHome() {
         const players = [...latest.values()];
         const teamCount = new Map<string, number>();
         for (const r of players) if (r.status === "accepted" && r.assigned_team) teamCount.set(r.assigned_team, (teamCount.get(r.assigned_team) ?? 0) + 1);
-        const orders = (so.data ?? []) as { status: string; total_cents: number }[];
+        const orders = (so.data ?? []) as BundleOrder[];
+        const accts = (ta.data ?? []) as TuitionAccount[];
+        const bs = bundleStates(accts, orders);
+        const bundleMissing = accts.filter((x) => bs.get(x.id)?.state !== "paid").sort((x, y) => x.player_name.localeCompare(y.player_name));
         const PAID = ["paid", "processing", "fulfilled", "shipped", "delivered"];
         setAdmin({
           billed: all.reduce((n, x) => n + x.acc.total_cents, 0),
@@ -302,6 +332,13 @@ export default function DashboardHome() {
             dueCount: orders.filter((o) => o.status === "pending").length,
             toFulfill: orders.filter((o) => o.status === "paid" || o.status === "processing").length,
             total: orders.filter((o) => o.status !== "cancelled").length,
+          },
+          bundles: {
+            paid: accts.filter((x) => bs.get(x.id)?.state === "paid").length,
+            ordered: accts.filter((x) => bs.get(x.id)?.state === "ordered").length,
+            needed: accts.filter((x) => bs.get(x.id)?.state === "needed").length,
+            total: accts.length,
+            missing: bundleMissing.map((x) => ({ id: x.id, name: x.player_name, email: x.email, userId: x.user_id, state: bs.get(x.id)?.state === "ordered" ? "ordered" as const : "needed" as const })),
           },
           families: new Set(all.map((x) => x.acc.user_id).filter(Boolean)).size,
           players: pp.count ?? 0,

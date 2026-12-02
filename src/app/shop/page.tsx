@@ -175,6 +175,12 @@ export default function ShopPage() {
                 </div>
               )}
 
+              {selected.accountOnly ? (
+                <div className="mt-8">
+                  <p className="mb-4 text-body-sm text-fg-muted">Each rostered player needs one. Order it from your family account, where you choose the sizes for each item.</p>
+                  <Button href="/account/tuition#starter-bundle" size="lg" fullWidth>Order From Your Account — {formatPrice(selected.priceCents)}</Button>
+                </div>
+              ) : <>
               {/* Size */}
               {selected.sizes && (
                 <div className="mt-6">
@@ -205,6 +211,7 @@ export default function ShopPage() {
                   <a href="/shop/cart" className="mt-2 flex min-h-11 items-center justify-center font-display text-label font-bold uppercase tracking-button text-apex no-underline transition-colors duration-(--dur-fast) hover:text-apex-bright">View Cart →</a>
                 )}
               </div>
+              </>}
             </div>
           </div>
         </div>

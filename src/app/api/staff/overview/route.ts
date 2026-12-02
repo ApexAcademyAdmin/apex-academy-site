@@ -25,6 +25,7 @@ export async function GET() {
   const families = users.filter((u) => !staffIds.has(u.id));
   const waiting = families.filter((u) => u.user_metadata?.must_change_password === true);
   return Response.json({
+    reminders: process.env.REMINDERS_ENABLED === "true",
     logins: families.length,
     activated: families.length - waiting.length,
     waiting: waiting

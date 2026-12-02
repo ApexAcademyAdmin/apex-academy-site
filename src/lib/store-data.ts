@@ -2,6 +2,8 @@
 // Source of truth for products. Prices are stored in cents to avoid float math.
 // (Admin/DB-managed inventory is a later phase; this is the catalog the storefront renders.)
 
+import { BUNDLE_CONTENTS, BUNDLE_ID, BUNDLE_NAME, BUNDLE_PRICE_CENTS } from "./bundle";
+
 export type StoreProduct = {
   id: string;
   name: string;
@@ -13,13 +15,14 @@ export type StoreProduct = {
   image?: string;
   dark?: boolean; // black product — needs a spotlight bg to read on the card
   status?: "active" | "soldout";
+  accountOnly?: boolean; // ordered per player from the family account, not through the cart
 };
 
 const APPAREL = ["YM", "YL", "S", "M", "L", "XL", "2XL"];
 const HEAD = ["S/M", "L/XL"];
 
 export const PRODUCTS: StoreProduct[] = [
-  { id: "bundle-starters-2", name: "Starters Bundle — 2 Players", category: "Bundles", priceCents: 54900, colors: ["Team Colors"], description: "Everything two players need for the season: 2 Apex hats, 1 home jersey, 1 away jersey, 2 game pants, 2 pairs of socks, 1 belt, 1 batting helmet, 1 performance tee, 1 pair of training shorts, and 1 team jacket. Sizing confirmed after checkout.", image: "/shop/bundle-starters.f74cc1.png" },
+  { id: BUNDLE_ID, name: BUNDLE_NAME, category: "Bundles", priceCents: BUNDLE_PRICE_CENTS, colors: ["Team Colors"], description: `Required for every rostered Apex player. Everything one player needs for the season: ${BUNDLE_CONTENTS}. Ordered from your family account, where you pick each size for your player.`, image: "/shop/bundle-starters.f74cc1.png", accountOnly: true },
 
   { id: "hat", name: "Apex Hat", category: "Hats", priceCents: 3500, colors: ["Black/Green"], sizes: HEAD, description: "Official Apex Academy fitted cap. Structured black crown with a raised embroidered A mark, perforated rear panels, and a pro-style curved brim.", image: "/shop/hat.e04b77.png", dark: true },
 
@@ -64,3 +67,10 @@ export function getShipping(id: string) {
 }
 
 export const TAX_RATE = 0.0625; // MA sales tax (6.25%)
+
+export function orderNumber() {
+  const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no ambiguous characters
+  let out = "";
+  for (let i = 0; i < 6; i++) out += abc[Math.floor(Math.random() * abc.length)];
+  return `APX-${out}`;
+}

@@ -664,7 +664,7 @@ Need help? ${CONTACT.email}`;
 
 export const adminEmail = () => process.env.ADMIN_EMAIL || CONTACT.email;
 
-type SendArgs = { to: string; subject: string; html: string; text?: string; replyTo?: string; template?: string };
+type SendArgs = { to: string; subject: string; html: string; text?: string; replyTo?: string; template?: string; from?: string };
 
 async function logEmail(to: string, subject: string, template: string | undefined, status: string, providerId?: string, error?: string) {
   try {
@@ -676,9 +676,9 @@ async function logEmail(to: string, subject: string, template: string | undefine
   }
 }
 
-export async function sendEmail({ to, subject, html, text, replyTo, template }: SendArgs): Promise<boolean> {
+export async function sendEmail({ to, subject, html, text, replyTo, template, from: fromArg }: SendArgs): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM || "Apex Academy <onboarding@resend.dev>";
+  const from = fromArg || process.env.EMAIL_FROM || "Apex Academy <onboarding@resend.dev>";
 
   if (!apiKey) {
     console.warn(`[email] RESEND_API_KEY not set — skipped "${subject}" to ${to}`);

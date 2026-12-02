@@ -8,6 +8,7 @@ import { fmtDate, summarize, usd, type TuitionAccount, type TuitionInstallment, 
 import { Button } from "@/components/ui";
 import { DashCard, DashEmpty, DashHeader, StatusPill } from "@/components/dashboard/ui";
 import { cn } from "@/components/ui/cn";
+import { StarterBundle } from "@/components/dashboard/StarterBundle";
 
 type Bundle = { account: TuitionAccount; installments: TuitionInstallment[]; payments: TuitionPayment[] };
 
@@ -197,7 +198,7 @@ export default function TuitionPage() {
         eyebrow="My Apex"
         title="My"
         accent="Tuition"
-        intro={<>Your balance, schedule and payment history. Payments go to Venmo <span className="font-semibold text-fg">@{VENMO.handle}</span>. Staff confirm each one, usually within a day.</>}
+        intro={<>Your balance, schedule and payment history, plus each player&apos;s required Starter Bundle. Payments go to Venmo <span className="font-semibold text-fg">@{VENMO.handle}</span>. Staff confirm each one, usually within a day.</>}
       />
       {bundles === null ? (
         <div className="h-64 animate-pulse rounded-apex bg-surface" />
@@ -207,6 +208,7 @@ export default function TuitionPage() {
         <>
           {bundles.length > 1 && <FamilySummary bundles={bundles} />}
           <div className="space-y-10">{bundles.map((b) => <div key={b.account.id} id={`t-${b.account.id}`} className="scroll-mt-24"><TuitionCard b={b} onPaid={load} /></div>)}</div>
+          <div className="mt-10"><StarterBundle /></div>
         </>
       )}
     </>

@@ -1,15 +1,17 @@
 import { createPublicKey, verify } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { usd } from "@/lib/tuition";
 import { BUNDLE_LABEL, BUNDLE_TRANSITIONS, bundleButtons, isBundleOrder, ORDER_LABEL, ORDER_TRANSITIONS, orderButtons } from "@/lib/order-actions";
 
 /**
  * Discord interactions endpoint (set as the app's "Interactions Endpoint URL").
- * Handles the order buttons on 🧾 store-orders receipts: Mark Paid / Ready / Shipped / Cancel.
+ * Handles the order buttons on 🧾 store-orders receipts (Mark Paid / Ready / Shipped / Cancel) and the tuition
+ * receipt buttons (Mark Paid / Paid Different Amount / Cancel).
  * Every request is verified with the app's Ed25519 public key; unsigned requests are rejected.
  */
 
-const PING = 1, COMPONENT = 3;
-const PONG = 1, UPDATE_MESSAGE = 7, EPHEMERAL_REPLY = 4;
+const PING = 1, COMPONENT = 3, MODAL_SUBMIT = 5;
+const PONG = 1, UPDATE_MESSAGE = 7, EPHEMERAL_REPLY = 4, MODAL = 9;
 const EPHEMERAL = 1 << 6;
 // Staff check: Administrator, Manage Server or Manage Messages in the receipt channel.
 const STAFF_BITS = (BigInt(1) << BigInt(3)) | (BigInt(1) << BigInt(5)) | (BigInt(1) << BigInt(13));
@@ -36,6 +38,7 @@ export async function POST(request: Request) {
   }
   const i = JSON.parse(body);
   if (i.type === PING) return Response.json({ type: PONG });
+  if (i.type === MODAL_SUBMIT) return amountSubmitted(i);
   if (i.type !== COMPONENT) return reply("Unsupported action.");
 
   const [kind, to, orderNumber] = String(i.data?.custom_id ?? "").split(":");
@@ -51,6 +54,14 @@ export async function POST(request: Request) {
   // ── Tuition payment buttons ──
   if (kind === "tuition") {
     const ref = orderNumber;
+    if (to === "amount") {
+      // Ask what actually arrived; the answer comes back as a modal submit (amountSubmitted).
+      return Response.json({ type: MODAL, data: {
+        custom_id: `tuitionamt:${ref}`,
+        title: `Amount received · ${ref}`.slice(0, 45),
+        components: [{ type: 1, components: [{ type: 4, custom_id: "amount", label: "How much arrived on Venmo? (dollars)", style: 1, min_length: 1, max_length: 10, placeholder: "500", required: true }] }],
+      } });
+    }
     if (!["paid", "cancelled"].includes(to)) return reply("Unknown button.");
     const { data: pay } = await db.from("tuition_payments").select("status").eq("reference", ref).maybeSingle();
     if (!pay) return reply(`Tuition payment ${ref} wasn't found.`);
@@ -83,4 +94,38 @@ export async function POST(request: Request) {
     type: UPDATE_MESSAGE,
     data: { embeds: [embed], components: bundle ? bundleButtons(orderNumber, to) : orderButtons(orderNumber, to), allowed_mentions: { parse: [] } },
   });
+}
+
+/** "Paid Different Amount": records the amount staff typed, marks the payment paid and updates the receipt. */
+async function amountSubmitted(i: { data?: { custom_id?: string; components?: { components?: { value?: string }[] }[] }; member?: { permissions?: string; nick?: string; user?: { global_name?: string; username?: string } }; message?: { embeds?: { title?: string; description?: string; color?: number; fields?: { name: string; value: string; inline?: boolean }[] }[] } }) {
+  const [kind, ref] = String(i.data?.custom_id ?? "").split(":");
+  if (kind !== "tuitionamt" || !ref) return reply("Unknown action.");
+  if (!(BigInt(i.member?.permissions ?? "0") & STAFF_BITS)) return reply("Only Apex staff can update payments.");
+  const raw = String(i.data?.components?.[0]?.components?.[0]?.value ?? "").replace(/[$,\s]/g, "");
+  const cents = Math.round(Number(raw) * 100);
+  if (!/^\d+(\.\d{1,2})?$/.test(raw) || !(cents > 0)) return reply(`"${raw || "blank"}" isn't an amount. Type just the dollars, like 500 or 250.50.`);
+
+  const db = createAdminClient();
+  const { data: pay } = await db.from("tuition_payments").select("id,status,amount_cents,account_id").eq("reference", ref).maybeSingle();
+  if (!pay) return reply(`Tuition payment ${ref} wasn't found.`);
+  if (pay.status !== "pending") return reply(`${ref} is already ${pay.status}.`);
+  const [{ data: acct }, { data: paid }] = await Promise.all([
+    db.from("tuition_accounts").select("total_cents").eq("id", pay.account_id).single(),
+    db.from("tuition_payments").select("amount_cents").eq("account_id", pay.account_id).eq("status", "paid"),
+  ]);
+  const balance = (acct?.total_cents ?? 0) - (paid ?? []).reduce((n, p) => n + p.amount_cents, 0);
+  if (cents > balance) return reply(`${usd(cents)} is more than the ${usd(balance)} left on this account. Check the amount, or raise the tuition total on the dashboard first.`);
+
+  const note = cents === pay.amount_cents ? null : `Started on the site as ${usd(pay.amount_cents)}; ${usd(cents)} received on Venmo`;
+  const { error } = await db.from("tuition_payments").update({ amount_cents: cents, status: "paid", paid_at: new Date().toISOString(), ...(note ? { note } : {}) }).eq("id", pay.id).eq("status", "pending");
+  if (error) return reply("Couldn't update the payment. Try again or use the dashboard.");
+
+  const who = i.member?.nick || i.member?.user?.global_name || i.member?.user?.username || "Staff";
+  const when = new Date().toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const embed = { ...(i.message?.embeds?.[0] ?? {}) };
+  embed.title = `Tuition ${ref} · ${usd(cents)}`;
+  embed.description = `**Paid ✓ · ${usd(cents)} received**${note ? ` (started as ${usd(pay.amount_cents)})` : ""} · ${who}, ${when}`;
+  embed.color = 0x17fc13;
+  embed.fields = [...(embed.fields ?? []).filter((f) => f.name !== "Balance now"), { name: "Balance now", value: usd(balance - cents), inline: true }];
+  return Response.json({ type: UPDATE_MESSAGE, data: { embeds: [embed], components: [], allowed_mentions: { parse: [] } } });
 }

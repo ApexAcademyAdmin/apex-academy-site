@@ -43,11 +43,12 @@ function daysBetween(a: string, b: string) {
 export const usd = (cents: number) => `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
 export const fmtDate = (d: string | null) => (d ? new Date(`${d.slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) : "—");
 
-/** Discord buttons on a tuition payment receipt. */
+/** Discord buttons on a tuition payment receipt. "Paid Different Amount" opens a box to type what actually arrived. */
 export function tuitionButtons(reference: string, status: string) {
   if (status !== "pending") return [];
   return [{ type: 1, components: [
     { type: 2, style: 3, label: "Mark Paid", custom_id: `tuition:paid:${reference}` },
+    { type: 2, style: 1, label: "Paid Different Amount", custom_id: `tuition:amount:${reference}` },
     { type: 2, style: 4, label: "Cancel", custom_id: `tuition:cancelled:${reference}` },
   ] }];
 }

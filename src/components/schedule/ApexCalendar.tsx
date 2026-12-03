@@ -154,7 +154,8 @@ export function ApexCalendar({
                     </div>
                   )}
                   {list.map((e, i) => (
-                    <div key={i} className={cn("relative overflow-hidden rounded-apex border py-1.5 pl-3 pr-2", TYPE_STYLE[e.type].chip)}>
+                    <div key={i} tabIndex={e.location ? 0 : undefined} aria-label={e.location ? `${e.title}, ${timeRange(e) ?? ""}, at ${e.location}` : undefined} className="group/ev relative rounded-apex outline-none focus-visible:ring-2 focus-visible:ring-apex">
+                    <div className={cn("relative overflow-hidden rounded-apex border py-1.5 pl-3 pr-2", TYPE_STYLE[e.type].chip, e.location && "cursor-default")}>
                       <span aria-hidden className={cn("absolute inset-y-0 left-0 w-[3px]", TYPE_STYLE[e.type].bar)} />
                       <div className={cn("truncate font-display text-micro font-extrabold uppercase leading-tight", TYPE_STYLE[e.type].text)}>{kicker(e)}</div>
                       {showTitle(e) && <div className="mt-0.5 truncate font-display text-micro font-bold uppercase leading-tight text-fg">{e.title}</div>}
@@ -167,6 +168,27 @@ export function ApexCalendar({
                           {timeRange(e)}
                         </div>
                       )}
+                    </div>
+                    {e.location && (
+                      // Hover / keyboard-focus card with the details that don't fit in the day box.
+                      <div className={cn("invisible absolute top-full z-30 w-64 pt-2 opacity-0 transition-opacity duration-150 group-hover/ev:visible group-hover/ev:opacity-100 group-focus-within/ev:visible group-focus-within/ev:opacity-100", weekend ? "right-0" : "left-0")}>
+                        <div className="relative overflow-hidden rounded-apex border border-line-strong bg-raised p-4 shadow-card">
+                          <span aria-hidden className={cn("absolute inset-x-0 top-0 h-[3px]", TYPE_STYLE[e.type].bar)} />
+                          <div className={cn("font-display text-micro font-extrabold uppercase", TYPE_STYLE[e.type].text)}>{kicker(e)}</div>
+                          {showTitle(e) && <div className="mt-0.5 font-display text-body font-extrabold uppercase leading-tight text-fg">{e.title}</div>}
+                          <div className="mt-2 text-body-sm text-fg-muted">{longDay(e.date)}</div>
+                          {timeRange(e) && <div className="text-body-sm font-semibold text-fg">{timeRange(e)} ET</div>}
+                          <div className="mt-3 flex items-start gap-2 border-t border-line pt-3 text-body-sm text-fg">
+                            <svg aria-hidden viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.6} className="mt-0.5 size-4 shrink-0 text-apex">
+                              <path d="M8 14.5s4.75-4.2 4.75-8A4.75 4.75 0 003.25 6.5c0 3.8 4.75 8 4.75 8z" strokeLinejoin="round" />
+                              <circle cx="8" cy="6.5" r="1.6" />
+                            </svg>
+                            <span>{e.location}</span>
+                          </div>
+                          <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.location)}`} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block font-display text-micro font-bold uppercase text-apex hover:underline focus-visible:underline">Get Directions →</a>
+                        </div>
+                      </div>
+                    )}
                     </div>
                   ))}
                 </div>

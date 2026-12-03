@@ -53,8 +53,8 @@ export const scheduleEntries: {
   // { date: "2027-01-12", type: "meeting", team: "all", title: "Parent Meeting", start: "19:00", location: "…" },
   // { date: "2027-04-03", type: "game", team: "premier", opponent: "…", start: "13:00", location: "…" },
   // Saturday Dec 12: program practice split by position (player groups to come)
-  { date: "2026-12-12", type: "practice", team: "all", title: "Infield Practice", start: "16:00", end: "17:30" },
-  { date: "2026-12-12", type: "practice", team: "all", title: "Outfield Practice", start: "17:30", end: "19:00" },
+  { date: "2026-12-12", type: "practice", team: "all", title: "Infield Practice", start: "16:00", end: "17:30", location: "Watertown Extra Innings" },
+  { date: "2026-12-12", type: "practice", team: "all", title: "Outfield Practice", start: "17:30", end: "19:00", location: "Watertown Extra Innings" },
 ];
 
 /** Dates with no practice (holidays, facility closures). Games/meetings on these dates still show. */

@@ -1,6 +1,6 @@
 /**
  * Posts a receipt into a private staff channel in the program Discord via webhook.
- * Silent (no push notification) and never pings anyone, whatever text a visitor typed.
+ * Silent (no push notification) unless `notify` is set, and never pings anyone, whatever text a visitor typed.
  */
 export type ReceiptField = { name: string; value: string; inline?: boolean };
 
@@ -12,7 +12,7 @@ const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + "…"
 
 export async function postReceipt(
   webhookUrl: string | undefined,
-  receipt: { title: string; description?: string; fields: ReceiptField[]; footer?: string; components?: unknown[] },
+  receipt: { title: string; description?: string; fields: ReceiptField[]; footer?: string; components?: unknown[]; url?: string; notify?: boolean },
 ): Promise<{ ok: boolean; messageId?: string }> {
   if (!webhookUrl) {
     console.error("postReceipt: webhook URL not configured");
@@ -29,11 +29,13 @@ export async function postReceipt(
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        flags: SILENT,
+        // notify: a normal message, so people who set the channel to All Messages get a push. Still never pings anyone.
+        flags: receipt.notify ? 0 : SILENT,
         allowed_mentions: { parse: [] },
         embeds: [
           {
             title: clip(receipt.title, 256),
+            url: receipt.url,
             description: receipt.description ? clip(receipt.description, 4000) : undefined,
             color: APEX_GREEN,
             fields,

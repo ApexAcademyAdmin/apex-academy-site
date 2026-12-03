@@ -32,7 +32,7 @@ const control = "w-full rounded-apex border border-line-strong bg-ink px-3 py-2.
  * A player's development notes and goals, tabbed by Hitting / Pitching / Fielding.
  * Families see it read-only; staff (`editable`) add, edit, complete and delete entries.
  */
-export function DevelopmentBoard({ playerId, playerName, editable = false }: { playerId: string; playerName: string; editable?: boolean }) {
+export function DevelopmentBoard({ playerId, playerName, editable = false, onChange }: { playerId: string; playerName: string; editable?: boolean; onChange?: () => void }) {
   const [notes, setNotes] = useState<DevNote[] | null>(null);
   const [area, setArea] = useState<DevArea>("hitting");
   const [kind, setKind] = useState<"note" | "goal">("note");
@@ -65,6 +65,7 @@ export function DevelopmentBoard({ playerId, playerName, editable = false }: { p
     setBusy(false);
     if (error || data === null) return setErr("Couldn't save. Please try again.");
     after(data);
+    onChange?.();
   }
 
   const add = () => {

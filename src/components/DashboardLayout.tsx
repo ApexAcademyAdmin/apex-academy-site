@@ -45,6 +45,7 @@ function navFor(role: string): { group: string; items: NavItem[] }[] {
       { label: "Starter Bundles", href: "/account/staff/bundles", icon: icons.orders },
       { label: "Tryouts & Evaluations", href: "/account/staff/registrations", icon: icons.reg },
       { label: "Player Profiles", href: "/account/staff/players", icon: icons.team },
+      { label: "Player Development", href: "/account/staff/development", icon: icons.dev },
       { label: "All Orders", href: "/account/staff/orders", icon: icons.orders },
     ] },
     { group: "Account", items: [{ label: "Settings", href: "/account/settings", icon: icons.settings }] },
@@ -59,6 +60,7 @@ function navFor(role: string): { group: string; items: NavItem[] }[] {
     { label: "All Orders", href: "/account/staff/orders", icon: icons.orders },
     { label: "Tryouts & Evaluations", href: "/account/staff/registrations", icon: icons.reg },
     { label: "Player Profiles", href: "/account/staff/players", icon: icons.team },
+    { label: "Player Development", href: "/account/staff/development", icon: icons.dev },
   ] });
   groups.push({ group: "Account", items: [{ label: "Settings", href: "/account/settings", icon: icons.settings }] });
   return groups;

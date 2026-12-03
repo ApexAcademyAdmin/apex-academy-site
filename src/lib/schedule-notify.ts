@@ -101,7 +101,7 @@ export function scheduleEmail(items: Notice[]) {
   }).join("");
 
   const intro = `We've added the following to the ${link(`${SITE}/schedule`, "program calendar")}:`;
-  const outro = `All times are Eastern. The full schedule, with directions to each location, is always on the ${link(`${SITE}/schedule`, "schedule page")}. If your player can't make a session, please ${link("mailto:admin@apexacademy.gg", "let me know")}.`;
+  const outro = `The full schedule, with directions to each location, is always on the ${link(`${SITE}/schedule`, "schedule page")}. If your player can't make a session, please ${link("mailto:admin@apexacademy.gg", "let me know")}.`;
   const html = `<!doctype html><html><body style="margin:0;padding:0;background:#ffffff">
 <div style="max-width:600px;margin:0 auto;padding:28px 20px">
   ${P("Hello Apex Families,")}${P(intro)}${block}${P(outro)}
@@ -109,6 +109,6 @@ export function scheduleEmail(items: Notice[]) {
 </div></body></html>`;
 
   const textBlock = [...groups.entries()].map(([when, list]) => `${when}\n${list.map((i) => `  - ${i.title}${i.team === "all" ? "" : ` (${TEAM_LABELS[i.team]})`}${i.time ? `, ${i.time}` : ""}${i.location ? ` · ${i.location}` : ""}`).join("\n")}`).join("\n\n");
-  const text = `Hello Apex Families,\n\nWe've added the following to the program calendar (${SITE}/schedule):\n\n${textBlock}\n\nAll times are Eastern. The full schedule, with directions to each location, is always at ${SITE}/schedule. If your player can't make a session, please let me know at admin@apexacademy.gg.\n\n${signatureText}`;
+  const text = `Hello Apex Families,\n\nWe've added the following to the program calendar (${SITE}/schedule):\n\n${textBlock}\n\nThe full schedule, with directions to each location, is always at ${SITE}/schedule. If your player can't make a session, please let me know at admin@apexacademy.gg.\n\n${signatureText}`;
   return { subject, html, text };
 }

@@ -29,10 +29,7 @@ export const weeklyPractices: {
   to: string;
 }[] = [
   // { team: "premier", weekday: 2, start: "18:00", end: "20:00", location: "…", from: "2027-01-05", to: "2027-03-30" },
-  // Winter practices — every Friday, Saturday and Sunday, Jan 1 – Mar 31 (time TBD)
-  { team: "all", title: "Program Practice", weekday: 5, from: "2027-01-01", to: "2027-03-31" },
-  { team: "all", title: "Program Practice", weekday: 6, from: "2027-01-01", to: "2027-03-31" },
-  { team: "all", title: "Program Practice", weekday: 0, from: "2027-01-01", to: "2027-03-31" },
+  // Winter practices are added one at a time below (scheduleEntries) as facility time is booked.
   // Program meetings — every Wednesday night, Jan 1 – Mar 31 (time TBD: add start: "19:00" etc.)
   { team: "all", type: "meeting", title: "Program Meeting", weekday: 3, from: "2027-01-01", to: "2027-03-31" },
   // Spring program meetings — every Sunday, April through June (time TBD)

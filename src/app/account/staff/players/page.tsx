@@ -6,6 +6,7 @@ import { activeFields, PROFILE_FIELDS, profileCompletion, TEAM_LABEL, toValues, 
 import { DashCard, DashEmpty, DashHeader, StatusPill } from "@/components/dashboard/ui";
 import { StaffOnly } from "@/components/dashboard/StaffOnly";
 import { FamilyLogins } from "@/components/dashboard/FamilyLogins";
+import { DevelopmentBoard } from "@/components/dashboard/DevelopmentBoard";
 import { ProfileFields } from "@/components/dashboard/ProfileFields";
 import { Button } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
@@ -70,7 +71,7 @@ function StaffPlayers() {
 
   return (
     <>
-      <DashHeader eyebrow="Staff" title="Player" accent="Profiles" intro="Every player in the program. Select a player to edit their profile, metrics and team. Changes show on the family's dashboard right away." />
+      <DashHeader eyebrow="Staff" title="Player" accent="Profiles" intro="Every player in the program. Select a player to add development goals and notes, or edit their profile, metrics and team. Changes show on the family's dashboard right away." />
       {players === null ? <div className="h-64 animate-pulse rounded-apex bg-surface" /> : players.length === 0 ? (
         <DashCard><DashEmpty title="No Player Profiles Yet">Players appear here once a profile is created.</DashEmpty></DashCard>
       ) : (
@@ -120,6 +121,8 @@ function StaffPlayers() {
                   </div>
                   <div className="mt-5 border-t border-line pt-4"><FamilyLogins userId={current.user_id} name={name(current)} /></div>
                 </DashCard>
+
+                <DevelopmentBoard playerId={current.id} playerName={name(current)} editable />
 
                 <ProfileFields key={current.id} values={values} onChange={set} intros={INTROS} idPrefix="staff-" />
 

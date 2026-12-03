@@ -21,6 +21,7 @@ const icons = {
   orders: I("M5 7h14l-1.5 12h-11L5 7zM9 7V5a3 3 0 016 0v2"),
   reg: I("M9 4h6v3H9zM6 6h12v15H6zM9 12h6M9 16h4"),
   settings: I("M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"),
+  dev: I("M4 19h16M6 16l4-5 3 3 5-7M18 7h-3M18 7v3"),
   team: I("M17 20v-2a4 4 0 00-3-3.9M7 20v-2a4 4 0 013-3.9M12 11a4 4 0 100-8 4 4 0 000 8z"),
   list: I("M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"),
   site: I("M12 21a9 9 0 100-18 9 9 0 000 18zM3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 010 18M12 3a15 15 0 000 18"),
@@ -31,6 +32,7 @@ function navFor(role: string): { group: string; items: NavItem[] }[] {
   const member: NavItem[] = [
     { label: "Overview", href: "/account", icon: icons.home },
     { label: "Player Profile", href: "/account/profile", icon: icons.profile },
+    { label: "Development", href: "/account/development", icon: icons.dev },
     { label: "My Photos", href: "/account/photos", icon: icons.photos },
     { label: "Tuition", href: "/account/tuition", icon: icons.tuition },
     { label: "Orders", href: "/account/orders", icon: icons.orders },

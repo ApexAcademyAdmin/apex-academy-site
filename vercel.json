@@ -6,6 +6,12 @@
       "timezone": "America/New_York",
       "path": "/api/cron/reminders",
       "requestMethod": "GET"
+    },
+    "schedule-update-emails": {
+      "schedule": "*/15 * * * *",
+      "timezone": "America/New_York",
+      "path": "/api/cron/schedule-updates",
+      "requestMethod": "GET"
     }
   }
 }

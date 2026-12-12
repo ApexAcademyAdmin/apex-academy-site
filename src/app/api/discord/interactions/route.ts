@@ -1,16 +1,20 @@
 import { createPublicKey, verify } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { usd } from "@/lib/tuition";
+import { filmCommand, filmNoteButton, filmNoteSubmitted, filmSubmitted } from "@/lib/film-discord";
 import { BUNDLE_LABEL, BUNDLE_TRANSITIONS, bundleButtons, isBundleOrder, ORDER_LABEL, ORDER_TRANSITIONS, orderButtons } from "@/lib/order-actions";
 
 /**
  * Discord interactions endpoint (set as the app's "Interactions Endpoint URL").
- * Handles the order buttons on 🧾 store-orders receipts (Mark Paid / Ready / Shipped / Cancel) and the tuition
- * receipt buttons (Mark Paid / Paid Different Amount / Cancel).
+ * Handles the order buttons on 🧾 store-orders receipts (Mark Paid / Ready / Shipped / Cancel), the tuition
+ * receipt buttons (Mark Paid / Paid Different Amount / Cancel) and the /film command (player practice video).
  * Every request is verified with the app's Ed25519 public key; unsigned requests are rejected.
  */
 
-const PING = 1, COMPONENT = 3, MODAL_SUBMIT = 5;
+// Storing a /film video runs after the reply (next/server after()), within this limit.
+export const maxDuration = 300;
+
+const PING = 1, COMMAND = 2, COMPONENT = 3, MODAL_SUBMIT = 5;
 const PONG = 1, UPDATE_MESSAGE = 7, EPHEMERAL_REPLY = 4, MODAL = 9;
 const EPHEMERAL = 1 << 6;
 // Staff check: Administrator, Manage Server or Manage Messages in the receipt channel.
@@ -38,10 +42,22 @@ export async function POST(request: Request) {
   }
   const i = JSON.parse(body);
   if (i.type === PING) return Response.json({ type: PONG });
+
+  // ── Player film (/film form with the roster dropdown, its submit, Add Note button and modal) ──
+  const staff = !!(BigInt(i.member?.permissions ?? "0") & STAFF_BITS);
+  const cid = String(i.data?.custom_id ?? "");
+  if (i.type === COMMAND && i.data?.name === "film") return staff ? filmCommand() : reply("Only Apex staff can send player film.");
+  if (i.type === MODAL_SUBMIT && cid === "filmsend") return staff ? filmSubmitted(i) : reply("Only Apex staff can send player film.");
+  if (cid.startsWith("filmnote:")) {
+    if (!staff) return reply("Only Apex staff can add notes.");
+    const videoId = cid.slice("filmnote:".length);
+    return i.type === MODAL_SUBMIT ? filmNoteSubmitted(i, videoId) : filmNoteButton(videoId);
+  }
+
   if (i.type === MODAL_SUBMIT) return amountSubmitted(i);
   if (i.type !== COMPONENT) return reply("Unsupported action.");
 
-  const [kind, to, orderNumber] = String(i.data?.custom_id ?? "").split(":");
+  const [kind, to, orderNumber] = cid.split(":");
   if (!["order", "tuition"].includes(kind) || !to || !orderNumber) return reply("Unknown button.");
 
   const perms = BigInt(i.member?.permissions ?? "0");

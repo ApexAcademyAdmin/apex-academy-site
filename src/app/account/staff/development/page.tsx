@@ -6,6 +6,7 @@ import { TEAM_LABEL } from "@/lib/player-profile";
 import { DashCard, DashEmpty, DashHeader } from "@/components/dashboard/ui";
 import { StaffOnly } from "@/components/dashboard/StaffOnly";
 import { DevelopmentBoard } from "@/components/dashboard/DevelopmentBoard";
+import { FilmRoom } from "@/components/dashboard/FilmRoom";
 import { cn } from "@/components/ui/cn";
 
 type Player = { id: string; first_name: string | null; last_name: string | null; apex_team: string | null; jersey_number: string | null; graduation_year: string | null; primary_position: string | null };
@@ -39,6 +40,9 @@ function StaffDevelopment() {
     (async () => {
       const { data } = await createClient().from("player_profiles").select("id,first_name,last_name,apex_team,jersey_number,graduation_year,primary_position").order("last_name");
       setPlayers((data as Player[]) ?? []);
+      // Deep link from the Discord /film confirmation: ?player=<id>
+      const want = new URLSearchParams(window.location.search).get("player");
+      if (want && (data ?? []).some((p) => p.id === want)) setSel(want);
     })();
     loadCounts();
   }, []);
@@ -48,7 +52,7 @@ function StaffDevelopment() {
 
   return (
     <>
-      <DashHeader eyebrow="Staff" title="Player" accent="Development" intro="Hitting, pitching and fielding goals and coach notes for every player. Families see their player's entries on their dashboard as soon as you save." />
+      <DashHeader eyebrow="Staff" title="Player" accent="Development" intro="Practice film, coach notes and hitting, pitching and fielding goals for every player. Families see their player's entries on their dashboard as soon as you save. Send film from Discord with /film in #practice-film." />
       {players === null ? <div className="h-64 animate-pulse rounded-apex bg-surface" /> : (
         <div className="grid items-start gap-4 lg:grid-cols-12">
           <DashCard title={`Players · ${shown.length}`} className="lg:sticky lg:top-6 lg:col-span-4" pad={false}>
@@ -92,7 +96,10 @@ function StaffDevelopment() {
                   <h2 className="truncate font-display text-h3 font-extrabold uppercase leading-tight text-fg">{name(current)}</h2>
                   <p className="mt-1 text-body-sm text-fg-subtle">{[current.apex_team && TEAM_LABEL[current.apex_team], current.graduation_year && `Class of ${current.graduation_year}`, current.primary_position].filter(Boolean).join(" · ") || "No team set"}</p>
                 </div>
-                <DevelopmentBoard key={current.id} playerId={current.id} playerName={name(current)} editable onChange={loadCounts} />
+                <div className="grid gap-4">
+                  <FilmRoom key={`film-${current.id}`} playerId={current.id} playerName={name(current)} editable />
+                  <DevelopmentBoard key={current.id} playerId={current.id} playerName={name(current)} editable onChange={loadCounts} />
+                </div>
               </>
             )}
           </div>

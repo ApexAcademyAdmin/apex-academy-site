@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { DashCard, DashEmpty, DashHeader } from "@/components/dashboard/ui";
 import { PlayerTabs } from "@/components/dashboard/PlayerTabs";
 import { DevelopmentBoard } from "@/components/dashboard/DevelopmentBoard";
+import { FilmRoom } from "@/components/dashboard/FilmRoom";
 import { getFamilyId, playerName, readSelectedPlayer, writeSelectedPlayer, type FamilyPlayer } from "@/lib/family";
 
 export default function DevelopmentPage() {
@@ -33,7 +34,7 @@ export default function DevelopmentPage() {
         eyebrow="My Apex"
         title="Player"
         accent="Development"
-        intro="Goals and notes from your Apex coaches in hitting, pitching and fielding, updated throughout the year."
+        intro="Practice film with notes from your Apex coaches, plus hitting, pitching and fielding goals, updated throughout the year."
       />
       {players === null ? <div className="h-64 animate-pulse rounded-apex bg-surface" /> : !current ? (
         <DashCard><DashEmpty title="No Player Yet">Once your player is on your account, their development goals and coach notes will appear here.</DashEmpty></DashCard>
@@ -44,7 +45,10 @@ export default function DevelopmentPage() {
             active={sel}
             onSelect={(id) => { setSel(id); writeSelectedPlayer(id); }}
           />
-          <DevelopmentBoard playerId={current.id} playerName={playerName(current) || "Your player"} />
+          <div className="grid gap-4">
+            <FilmRoom key={current.id} playerId={current.id} playerName={playerName(current) || "Your player"} />
+            <DevelopmentBoard playerId={current.id} playerName={playerName(current) || "Your player"} />
+          </div>
         </>
       )}
     </>

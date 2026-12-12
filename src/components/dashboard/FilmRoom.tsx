@@ -63,7 +63,13 @@ export function FilmRoom({ playerId, playerName, editable = false }: { playerId:
   // Callers key this component by player, so state starts fresh for each one.
   useEffect(() => {
     let live = true;
-    fetchFilm(playerId).then((v) => live && setVideos(v));
+    fetchFilm(playerId).then((v) => {
+      if (!live) return;
+      setVideos(v);
+      // Discord's "Add Notes on Site" links to #film-<id>: scroll to that video once it's on the page.
+      const hash = window.location.hash.slice(1);
+      if (hash.startsWith("film-")) requestAnimationFrame(() => document.getElementById(hash)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    });
     return () => { live = false; };
   }, [playerId]);
 
@@ -76,7 +82,7 @@ export function FilmRoom({ playerId, playerName, editable = false }: { playerId:
       <div className="p-5">
         {videos === null ? <div className="h-48 animate-pulse rounded-apex bg-surface" /> : !videos.length ? (
           <DashEmpty title="No Film Yet">
-            {editable ? `Upload ${first}'s first practice video above, or send it from the #practice-film channel in Discord with /film.` : `Practice video of ${first} will appear here with notes from your coaches on what they see.`}
+            {editable ? `Upload ${first}'s first practice video above, or send it from the 🎥 practice-film channel in Discord with /film.` : `Practice video of ${first} will appear here with notes from your coaches on what they see.`}
           </DashEmpty>
         ) : (
           <ol className="grid list-none gap-8">
@@ -139,7 +145,7 @@ function VideoEntry({ video: v, editable, eager, playerName, onNotes, onDeleted 
   }
 
   return (
-    <article className="grid gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <article id={`film-${v.id}`} className="scroll-mt-6 grid gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <div className="min-w-0">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <h3 className="font-display text-body font-extrabold uppercase text-fg">{weekOf(v.recorded_on)}</h3>

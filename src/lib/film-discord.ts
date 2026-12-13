@@ -52,6 +52,7 @@ function fields(list: Field[] | undefined, out: Record<string, Field> = {}) {
 /** /film → the send-film form. A Discord dropdown holds 25 names, so a bigger roster splits into two (A–M style). */
 export async function filmCommand() {
   const list = await roster();
+  console.log("film form opened", list.length, "players");
   if (!list.length) return reply("There are no players on the roster yet.");
   const chunks = list.length <= 25 ? [list] : [list.slice(0, Math.ceil(list.length / 2)), list.slice(Math.ceil(list.length / 2))].map((c) => c.slice(0, 25));
   const initial = (p: Player | undefined) => (p?.last_name || p?.first_name || "?")[0].toUpperCase();
@@ -94,6 +95,7 @@ async function finish(i: Interaction, data: Record<string, unknown>) {
 /** The send-film form came back: check it, answer "thinking…", then store the video and post the confirmation. */
 export async function filmSubmitted(i: Interaction) {
   const f = fields(i.data?.components);
+  console.log("film submit", JSON.stringify({ fields: Object.fromEntries(Object.entries(f).map(([k, v]) => [k, { type: v.type, values: v.values, value: v.value ? "(text)" : undefined }])), attachments: Object.values(i.data?.resolved?.attachments ?? {}).map((a) => ({ type: a.content_type, size: a.size, name: a.filename })) }));
   const picks = Object.entries(f).filter(([k]) => k.startsWith("player")).flatMap(([, v]) => v.values ?? []);
   if (picks.length !== 1) return reply(picks.length ? "Pick just one player per video." : "Pick the player this video is for.");
   const picked = (await roster()).find((p) => p.id === picks[0]);

@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { FILM_AREAS, saveFilmFromUrl, type FilmArea } from "@/lib/film";
+import { signFilmLink } from "@/lib/film-link";
 
 /**
  * Discord side of player film (used by /api/discord/interactions):
@@ -75,7 +76,7 @@ export async function filmCommand() {
     title: "Send Practice Film",
     components: [
       ...playerSelects,
-      { type: LABEL, label: "Video", description: "The practice clip (.mp4 or .mov)", component: { type: FILE_UPLOAD, custom_id: "video", min_values: 1, max_values: 1, required: true } },
+      { type: LABEL, label: "Video (only clips under 10 MB)", description: "Leave empty for bigger clips: you'll get an upload link with no size limit", component: { type: FILE_UPLOAD, custom_id: "video", min_values: 0, max_values: 1, required: false } },
       { type: LABEL, label: "Area", component: { type: STRING_SELECT, custom_id: "area", placeholder: "Hitting, pitching or fielding (optional)", required: false, min_values: 0, max_values: 1,
         options: FILM_AREAS.map((a) => ({ label: a[0].toUpperCase() + a.slice(1), value: a })) } },
     ],
@@ -101,15 +102,25 @@ export async function filmSubmitted(i: Interaction) {
   const picked = (await roster()).find((p) => p.id === picks[0]);
   if (!picked) return reply("That player isn't on the roster anymore.");
 
-  const attId = f.video?.values?.[0] ?? "";
-  const att = i.data?.resolved?.attachments?.[attId];
-  if (!att) return reply("Attach the practice video in the Video field.");
-  const type = att.content_type ?? "";
-  if (!type.startsWith("video/")) return reply(`**${att.filename ?? "That file"}** isn't a video. Attach an .mp4 or .mov from practice.`);
-
   const areaRaw = f.area?.values?.[0] ?? "";
   const area = FILM_AREAS.includes(areaRaw as FilmArea) ? (areaRaw as FilmArea) : null;
   const by = who(i);
+
+  const attId = f.video?.values?.[0] ?? "";
+  const att = i.data?.resolved?.attachments?.[attId];
+  if (!att) {
+    // No file (Discord's 10 MB cap): hand back a private upload link on the site for this player, valid 3 hours.
+    const t = signFilmLink({ p: picked.id, n: nameOf(picked), a: area, by });
+    return Response.json({ type: EPHEMERAL_REPLY, data: {
+      flags: EPHEMERAL,
+      allowed_mentions: { parse: [] },
+      content: `🎥 **${nameOf(picked)}**${area ? ` · ${area[0].toUpperCase() + area.slice(1)}` : ""}
+Tap **Upload Video**, pick the clip and it goes straight to ${first(picked)}'s Film Room. Any size works. The link is just for you and lasts 3 hours.`,
+      components: [{ type: 1, components: [{ type: 2, style: 5, label: "Upload Video", url: `${SITE}/film/send?t=${t}`, emoji: { name: "⬆️" } }] }],
+    } });
+  }
+  const type = att.content_type ?? "";
+  if (!type.startsWith("video/")) return reply(`**${att.filename ?? "That file"}** isn't a video. Attach an .mp4 or .mov from practice.`);
 
   // Downloading and storing a video takes longer than Discord's 3-second window: answer "thinking…" now, finish after.
   after(async () => {

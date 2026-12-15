@@ -2,6 +2,7 @@ import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { FILM_AREAS, FILM_MAX_BYTES, playableType, type FilmArea } from "@/lib/film";
 import { verifyFilmLink } from "@/lib/film-link";
+import { postFilmCard } from "@/lib/film-discord";
 
 /**
  * Upload page behind the Discord /film "Upload Video" button (no Discord size limit).
@@ -43,7 +44,8 @@ export async function POST(request: Request) {
   const { pathname, contentType, size, fileName } = body as Record<string, unknown>;
   if (typeof pathname !== "string" || !pathname.startsWith(`film/${link.p}/`)) return Response.json({ error: "Bad upload." }, { status: 400 });
 
-  const { data: video, error } = await createAdminClient().from("player_videos").insert({
+  const db = createAdminClient();
+  const { data: video, error } = await db.from("player_videos").insert({
     player_id: link.p,
     blob_path: pathname,
     content_type: playableType(String(contentType ?? "")),
@@ -54,5 +56,11 @@ export async function POST(request: Request) {
     posted_by: link.by,
   }).select("id").single();
   if (error || !video) return Response.json({ error: error?.code === "23505" ? "That video is already saved." : "Couldn't save the video." }, { status: 500 });
+  // The note typed in the /film form (if any) goes beside this video; then the card is posted in #practice-film.
+  if (link.k) {
+    const { data: pending } = await db.from("film_pending_notes").delete().eq("id", link.k).select("body").maybeSingle();
+    if (pending?.body) await db.from("player_video_notes").insert({ video_id: video.id, body: pending.body, author_name: link.by });
+  }
+  await postFilmCard(video.id);
   return Response.json({ id: video.id, playerId: link.p });
 }

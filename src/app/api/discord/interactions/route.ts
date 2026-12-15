@@ -1,7 +1,7 @@
 import { createPublicKey, verify } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { usd } from "@/lib/tuition";
-import { filmCommand, filmSubmitted } from "@/lib/film-discord";
+import { filmCommand, filmNoteButton, filmNoteSubmitted, filmSubmitted } from "@/lib/film-discord";
 import { BUNDLE_LABEL, BUNDLE_TRANSITIONS, bundleButtons, isBundleOrder, ORDER_LABEL, ORDER_TRANSITIONS, orderButtons } from "@/lib/order-actions";
 
 /**
@@ -43,11 +43,16 @@ export async function POST(request: Request) {
   const i = JSON.parse(body);
   if (i.type === PING) return Response.json({ type: PONG });
 
-  // ── Player film (/film form with the roster dropdown, and its submit) ──
+  // ── Player film (/film form with the roster dropdown, its submit, and 📝 Add Note on each video card) ──
   const staff = !!(BigInt(i.member?.permissions ?? "0") & STAFF_BITS);
   const cid = String(i.data?.custom_id ?? "");
   if (i.type === COMMAND && i.data?.name === "film") return staff ? filmCommand() : reply("Only Apex staff can send player film.");
   if (i.type === MODAL_SUBMIT && cid === "filmsend") return staff ? filmSubmitted(i) : reply("Only Apex staff can send player film.");
+  if (cid.startsWith("filmnote:")) {
+    if (!staff) return reply("Only Apex staff can add notes.");
+    const videoId = cid.slice("filmnote:".length);
+    return i.type === MODAL_SUBMIT ? filmNoteSubmitted(i, videoId) : filmNoteButton(videoId);
+  }
 
   if (i.type === MODAL_SUBMIT) return amountSubmitted(i);
   if (i.type !== COMPONENT) return reply("Unsupported action.");

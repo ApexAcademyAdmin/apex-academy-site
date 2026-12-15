@@ -5,16 +5,18 @@ import { signFilmLink } from "@/lib/film-link";
 
 /**
  * Discord side of player film (used by /api/discord/interactions):
- *  /film           → a form: dropdown of every roster player, video upload, area
- *  form submitted  → the video is saved to that player's Film Room on the site, where staff write the notes
+ *  /film           → a form: dropdown of every roster player, video upload, area, note
+ *  form submitted  → the video is saved to that player's Film Room on the site (big clips: a private upload link)
+ *  📝 Add Note     → button on each video's card in the channel; the note lands beside that video on the player's
+ *                    account, and the card updates to show it
  */
 
 const SITE = "https://apexacademy.gg";
 const APEX_GREEN = 0x17fc13;
 const EPHEMERAL = 1 << 6;
-const DEFERRED_REPLY = 5, EPHEMERAL_REPLY = 4, MODAL = 9;
+const DEFERRED_REPLY = 5, EPHEMERAL_REPLY = 4, UPDATE_MESSAGE = 7, MODAL = 9;
 // Modal components: Label wraps each field; String Select and File Upload live inside a Label.
-const LABEL = 18, STRING_SELECT = 3, FILE_UPLOAD = 19;
+const LABEL = 18, STRING_SELECT = 3, TEXT_INPUT = 4, FILE_UPLOAD = 19;
 
 type Player = { id: string; first_name: string | null; last_name: string | null; jersey_number: string | null };
 type Field = { type?: number; custom_id?: string; value?: string; values?: string[]; component?: Field; components?: Field[] };
@@ -28,6 +30,7 @@ type Interaction = {
     components?: Field[];
   };
   member?: { nick?: string | null; user?: { global_name?: string | null; username?: string } };
+  message?: { id: string };
 };
 
 const nameOf = (p: Player) => [p.first_name, p.last_name].filter(Boolean).join(" ") || "Unnamed player";
@@ -79,6 +82,7 @@ export async function filmCommand() {
       { type: LABEL, label: "Video (only clips under 10 MB)", description: "Leave empty for bigger clips: you'll get an upload link with no size limit", component: { type: FILE_UPLOAD, custom_id: "video", min_values: 0, max_values: 1, required: false } },
       { type: LABEL, label: "Area", component: { type: STRING_SELECT, custom_id: "area", placeholder: "Hitting, pitching or fielding (optional)", required: false, min_values: 0, max_values: 1,
         options: FILM_AREAS.map((a) => ({ label: a[0].toUpperCase() + a.slice(1), value: a })) } },
+      { type: LABEL, label: "Coach note (optional)", description: "Shows next to the video on the player's account. Add more any time with 📝 Add Note.", component: { type: TEXT_INPUT, custom_id: "note", style: 2, required: false, max_length: 4000, placeholder: "What you see in this clip" } },
     ],
   } });
 }
@@ -105,12 +109,19 @@ export async function filmSubmitted(i: Interaction) {
   const areaRaw = f.area?.values?.[0] ?? "";
   const area = FILM_AREAS.includes(areaRaw as FilmArea) ? (areaRaw as FilmArea) : null;
   const by = who(i);
+  const note = (f.note?.value ?? "").trim() || null;
 
   const attId = f.video?.values?.[0] ?? "";
   const att = i.data?.resolved?.attachments?.[attId];
   if (!att) {
     // No file (Discord's 10 MB cap): hand back a private upload link on the site for this player, valid 3 hours.
-    const t = signFilmLink({ p: picked.id, n: nameOf(picked), a: area, by });
+    // A typed note waits in film_pending_notes until the clip arrives (the link has no room for it).
+    let k: string | undefined;
+    if (note) {
+      const { data } = await createAdminClient().from("film_pending_notes").insert({ body: note.slice(0, 4000) }).select("id").single();
+      k = data?.id;
+    }
+    const t = signFilmLink({ p: picked.id, n: nameOf(picked), a: area, by, ...(k ? { k } : {}) });
     return Response.json({ type: EPHEMERAL_REPLY, data: {
       flags: EPHEMERAL,
       allowed_mentions: { parse: [] },
@@ -125,27 +136,79 @@ Tap **Upload Video**, pick the clip and it goes straight to ${first(picked)}'s F
   // Downloading and storing a video takes longer than Discord's 3-second window: answer "thinking…" now, finish after.
   after(async () => {
     try {
-      const id = await saveFilmFromUrl({ playerId: picked.id, url: att.url, contentType: type, fileName: att.filename, size: att.size, area, postedBy: by });
-      const label = [nameOf(picked), area && area[0].toUpperCase() + area.slice(1)].filter(Boolean).join(" · ");
-      await finish(i, {
-        embeds: [{
-          title: `🎥 ${label}`,
-          description: `Added to ${first(picked)}'s Film Room. The family can watch it on their Development page. Add your notes on the site.`,
-          color: APEX_GREEN,
-          fields: [
-            { name: "File", value: `${att.filename ?? "video"}${att.size ? ` · ${(att.size / 1048576).toFixed(1)} MB` : ""}`, inline: true },
-          ],
-          footer: { text: `Sent by ${by}` },
-          timestamp: new Date().toISOString(),
-        }],
-        components: [{ type: 1, components: [
-          { type: 2, style: 5, label: "Add Notes on Site", url: `${SITE}/account/staff/development?player=${picked.id}#film-${id}` },
-        ] }],
-      });
+      const id = await saveFilmFromUrl({ playerId: picked.id, url: att.url, contentType: type, fileName: att.filename, size: att.size, area, note, postedBy: by });
+      await finish(i, await filmCard(id));
     } catch (e) {
       console.error("film save", e);
       await finish(i, { content: `⚠️ Couldn't save **${att.filename ?? "the video"}** for ${nameOf(picked)}. Try again, or upload it on the site under Player Development.` });
     }
   });
   return Response.json({ type: DEFERRED_REPLY });
+}
+
+/**
+ * The card posted in #practice-film for a saved video: player, area, file and every note so far, with
+ * 📝 Add Note and a link to the player on the site. Rebuilt from the database each time, so it stays current.
+ */
+export async function filmCard(videoId: string) {
+  const db = createAdminClient();
+  const { data: v } = await db.from("player_videos")
+    .select("id,player_id,area,file_name,size_bytes,posted_by,recorded_on,player_profiles(id,first_name,last_name,jersey_number),player_video_notes(body,author_name,created_at)")
+    .eq("id", videoId).single();
+  const p = (v?.player_profiles ?? { id: "", first_name: "Player", last_name: null, jersey_number: null }) as unknown as Player;
+  const notes = [...((v?.player_video_notes ?? []) as { body: string; author_name: string | null; created_at: string }[])].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const area = v?.area ? v.area[0].toUpperCase() + v.area.slice(1) : null;
+  const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" });
+  // Embeds hold 25 fields: show the latest notes, and say how many earlier ones are on the site.
+  const shown = notes.slice(-20);
+  return {
+    content: "",
+    embeds: [{
+      title: `🎥 ${[nameOf(p), area].filter(Boolean).join(" · ")}`,
+      description: `In ${first(p)}'s Film Room, with ${notes.length ? `${notes.length === 1 ? "this note" : `these ${notes.length} notes`}` : "your notes"} beside it. The family watches it on their Development page.` +
+        (notes.length > shown.length ? `\n${notes.length - shown.length} earlier note${notes.length - shown.length === 1 ? "" : "s"} on the site.` : ""),
+      color: APEX_GREEN,
+      fields: [
+        ...shown.map((n) => ({ name: `📝 ${day(n.created_at)}${n.author_name ? ` · ${n.author_name}` : ""}`.slice(0, 256), value: n.body.length > 1024 ? n.body.slice(0, 1023) + "…" : n.body })),
+        ...(v?.file_name ? [{ name: "File", value: `${v.file_name}${v.size_bytes ? ` · ${(Number(v.size_bytes) / 1048576).toFixed(1)} MB` : ""}`, inline: true }] : []),
+      ],
+      footer: { text: `Sent by ${v?.posted_by ?? "Apex Staff"}` },
+      timestamp: new Date().toISOString(),
+    }],
+    components: [{ type: 1, components: [
+      { type: 2, style: 1, label: "Add Note", custom_id: `filmnote:${videoId}`, emoji: { name: "📝" } },
+      { type: 2, style: 5, label: "Open on Site", url: `${SITE}/account/staff/development?player=${p.id}#film-${videoId}` },
+    ] }],
+    allowed_mentions: { parse: [] },
+  };
+}
+
+/** 📝 Add Note → a modal asking what you see in this video. */
+export function filmNoteButton(videoId: string) {
+  return Response.json({ type: MODAL, data: {
+    custom_id: `filmnote:${videoId}`,
+    title: "Note on this video",
+    components: [{ type: LABEL, label: "What do you see in this clip?", description: "Shows next to this video on the player's account", component: { type: TEXT_INPUT, custom_id: "note", style: 2, min_length: 1, max_length: 4000, required: true, placeholder: "Hands stay inside the ball; next, keep the front side closed longer." } }],
+  } });
+}
+
+/** The note modal came back: save it under the video and refresh the card it was added from. */
+export async function filmNoteSubmitted(i: Interaction, videoId: string) {
+  const body = (fields(i.data?.components).note?.value ?? "").trim();
+  if (!body) return reply("The note was empty.");
+  const db = createAdminClient();
+  const { data: v } = await db.from("player_videos").select("id").eq("id", videoId).maybeSingle();
+  if (!v) return reply("That video isn't on the site anymore.");
+  const { error } = await db.from("player_video_notes").insert({ video_id: videoId, body: body.slice(0, 4000), author_name: who(i) });
+  if (error) return reply("Couldn't save the note. Try again, or add it on the site.");
+  const card = await filmCard(videoId);
+  return i.message ? Response.json({ type: UPDATE_MESSAGE, data: card }) : reply("📝 Note saved next to the video on the player's account.");
+}
+
+/** Posts a video's card into #practice-film through the channel webhook (used when a big clip arrives by upload link). */
+export async function postFilmCard(videoId: string) {
+  const hook = process.env.DISCORD_FILM_WEBHOOK;
+  if (!hook) return console.error("postFilmCard: DISCORD_FILM_WEBHOOK not set");
+  const res = await fetch(`${hook}?wait=true&with_components=true`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(await filmCard(videoId)) });
+  if (!res.ok) console.error("postFilmCard", res.status, await res.text());
 }

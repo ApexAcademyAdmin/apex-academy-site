@@ -5,7 +5,8 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  * can hand staff a link to the site instead: a signed, 3-hour token naming the player (and area) the clip is for.
  * The link is only ever shown to the staff member who ran /film (ephemeral reply).
  */
-export type FilmLink = { p: string; n: string; a: string | null; by: string; exp: number };
+/** p player id, n player name, a area, by who ran /film, k pending note id (film_pending_notes), exp expiry ms. */
+export type FilmLink = { p: string; n: string; a: string | null; by: string; k?: string; exp: number };
 
 const key = () => createHmac("sha256", process.env.SUPABASE_SERVICE_ROLE_KEY ?? "").update("apex-film-link-v1").digest();
 const b64 = (b: Buffer | string) => Buffer.from(b).toString("base64url");

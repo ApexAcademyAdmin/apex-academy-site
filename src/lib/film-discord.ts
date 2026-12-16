@@ -1,21 +1,20 @@
 import { after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { deletePics, FILM_AREAS, saveFilmFromUrl, savePicFromUrl, type FilmArea } from "@/lib/film";
+import { FILM_AREAS, saveFilmFromUrl, type FilmArea } from "@/lib/film";
 import { signFilmLink, signPic } from "@/lib/film-link";
 
 /**
  * Discord side of player film (used by /api/discord/interactions):
  *  /film           → a form: dropdown of every roster player, video upload, area, note
  *  form submitted  → the video is saved to that player's Film Room on the site (big clips: a private upload link)
- *  📝 Add Note     → button on each video's card in the channel: a note plus optional Now / Goal pictures (where the
- *                    player is, where they need to be); it lands beside that video on the player's account, and the
- *                    card updates to show it
+ *  📝 Add Note     → button on each video's card in the channel; the note lands beside that video on the player's
+ *                    account, and the card updates to show it (Now / Goal pictures are added on the site)
  */
 
 const SITE = "https://apexacademy.gg";
 const APEX_GREEN = 0x17fc13;
 const EPHEMERAL = 1 << 6;
-const DEFERRED_REPLY = 5, EPHEMERAL_REPLY = 4, DEFERRED_UPDATE = 6, UPDATE_MESSAGE = 7, MODAL = 9;
+const DEFERRED_REPLY = 5, EPHEMERAL_REPLY = 4, UPDATE_MESSAGE = 7, MODAL = 9;
 // Modal components: Label wraps each field; String Select and File Upload live inside a Label.
 const LABEL = 18, STRING_SELECT = 3, TEXT_INPUT = 4, FILE_UPLOAD = 19;
 
@@ -197,60 +196,26 @@ export async function filmCard(videoId: string) {
   };
 }
 
-/** 📝 Add Note → a modal: what you see, plus optional pictures of where the player is and where they need to be. */
+/** 📝 Add Note → a modal asking what you see in this video. (Now / Goal pictures are added on the site.) */
 export function filmNoteButton(videoId: string) {
-  const pic = (custom_id: string, label: string, description: string) =>
-    ({ type: LABEL, label, description, component: { type: FILE_UPLOAD, custom_id, min_values: 0, max_values: 1, required: false } });
   return Response.json({ type: MODAL, data: {
     custom_id: `filmnote:${videoId}`,
     title: "Note on this video",
-    components: [
-      { type: LABEL, label: "What do you see in this clip?", description: "Shows next to this video on the player's account", component: { type: TEXT_INPUT, custom_id: "note", style: 2, max_length: 4000, required: false, placeholder: "Hands stay inside the ball; next, keep the front side closed longer." } },
-      pic("now", "Now picture (optional)", "Where the player is: e.g. a screenshot of the paused clip"),
-      pic("goal", "Goal picture (optional)", "Where they need to be: their best rep, a pro, any photo"),
-    ],
+    components: [{ type: LABEL, label: "What do you see in this clip?", description: "Shows next to this video on the player's account", component: { type: TEXT_INPUT, custom_id: "note", style: 2, min_length: 1, max_length: 4000, required: true, placeholder: "Hands stay inside the ball; next, keep the front side closed longer." } }],
   } });
 }
 
-/** The note modal came back: save it (and any pictures) under the video and refresh the card it was added from. */
+/** The note modal came back: save it under the video and refresh the card it was added from. */
 export async function filmNoteSubmitted(i: Interaction, videoId: string) {
-  const f = fields(i.data?.components);
-  const body = (f.note?.value ?? "").trim().slice(0, 4000);
-  const att = (slot: string) => i.data?.resolved?.attachments?.[f[slot]?.values?.[0] ?? ""];
-  const nowAtt = att("now"), goalAtt = att("goal");
-  for (const a of [nowAtt, goalAtt]) if (a && !(a.content_type ?? "").startsWith("image/")) return reply(`**${a.filename ?? "That file"}** isn't a picture. Attach a photo or screenshot (.jpg or .png).`);
-  if (!body && !nowAtt && !goalAtt) return reply("Write a note or attach a picture.");
+  const body = (fields(i.data?.components).note?.value ?? "").trim();
+  if (!body) return reply("The note was empty.");
   const db = createAdminClient();
-  const { data: v } = await db.from("player_videos").select("id,player_id").eq("id", videoId).maybeSingle();
+  const { data: v } = await db.from("player_videos").select("id").eq("id", videoId).maybeSingle();
   if (!v) return reply("That video isn't on the site anymore.");
-  const author_name = who(i);
-
-  if (!nowAtt && !goalAtt) {
-    const { error } = await db.from("player_video_notes").insert({ video_id: videoId, body, author_name });
-    if (error) return reply("Couldn't save the note. Try again, or add it on the site.");
-    const card = await filmCard(videoId);
-    return i.message ? Response.json({ type: UPDATE_MESSAGE, data: card }) : reply("📝 Note saved next to the video on the player's account.");
-  }
-
-  // Copying pictures can take longer than Discord's 3 seconds: acknowledge now, then save and refresh the card.
-  after(async () => {
-    let paths: (string | null)[] = [];
-    try {
-      paths = await Promise.all([nowAtt, goalAtt].map((a) => (a ? savePicFromUrl(v.player_id, a.url, a.content_type!) : null)));
-      const { error } = await db.from("player_video_notes").insert({ video_id: videoId, body, author_name, now_image: paths[0], goal_image: paths[1] });
-      if (error) throw new Error(error.message);
-      await finish(i, i.message ? await filmCard(videoId) : { content: "📝 Note and pictures saved next to the video on the player's account." });
-    } catch (e) {
-      console.error("film note pictures", e);
-      await deletePics(paths);
-      await fetch(`https://discord.com/api/v10/webhooks/${i.application_id}/${i.token}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ flags: EPHEMERAL, allowed_mentions: { parse: [] }, content: "⚠️ Couldn't save that note and its pictures. Try again, or add them on the site under Player Development." }),
-      }).catch(() => {});
-    }
-  });
-  return Response.json(i.message ? { type: DEFERRED_UPDATE } : { type: DEFERRED_REPLY, data: { flags: EPHEMERAL } });
+  const { error } = await db.from("player_video_notes").insert({ video_id: videoId, body: body.slice(0, 4000), author_name: who(i) });
+  if (error) return reply("Couldn't save the note. Try again, or add it on the site.");
+  const card = await filmCard(videoId);
+  return i.message ? Response.json({ type: UPDATE_MESSAGE, data: card }) : reply("📝 Note saved next to the video on the player's account.");
 }
 
 /** Posts a video's card into #practice-film through the channel webhook (used when a big clip arrives by upload link). */

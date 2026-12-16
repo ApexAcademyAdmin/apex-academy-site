@@ -30,3 +30,18 @@ export function verifyFilmLink(token: unknown): FilmLink | null {
     return null;
   }
 }
+
+/**
+ * Permanent link to one note picture for the Discord card (Discord fetches embed images without a login).
+ * Only posted in the staff-only #practice-film channel; signed so paths can't be guessed or swapped.
+ */
+export const signPic = (path: string) => `${b64(path)}.${b64(createHmac("sha256", key()).update(`pic:${path}`).digest()).slice(0, 32)}`;
+export function verifyPic(token: unknown): string | null {
+  if (typeof token !== "string") return null;
+  const [body] = token.split(".");
+  if (!body) return null;
+  const path = Buffer.from(body, "base64url").toString();
+  const want = Buffer.from(signPic(path));
+  const got = Buffer.from(token);
+  return got.length === want.length && timingSafeEqual(got, want) ? path : null;
+}

@@ -1,4 +1,4 @@
-import { del, issueSignedToken, presignUrl, put } from "@vercel/blob";
+import { del, get, issueSignedToken, presignUrl, put } from "@vercel/blob";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -75,9 +75,44 @@ export async function saveFilmFromUrl(input: {
 
 export async function deleteFilm(id: string) {
   const db = createAdminClient();
-  const { data: v } = await db.from("player_videos").select("blob_path").eq("id", id).maybeSingle();
+  const { data: v } = await db.from("player_videos").select("blob_path,player_video_notes(now_image,goal_image)").eq("id", id).maybeSingle();
   if (!v) return false;
-  await del(v.blob_path).catch((e) => console.error("film blob delete", e));
+  const pics = ((v.player_video_notes ?? []) as { now_image: string | null; goal_image: string | null }[]).flatMap((n) => [n.now_image, n.goal_image]);
+  await del([v.blob_path, ...pics.filter((x): x is string => !!x)]).catch((e) => console.error("film blob delete", e));
   const { error } = await db.from("player_videos").delete().eq("id", id);
   return !error;
+}
+
+/* ── Note pictures: "Now" (where the player is) and "Goal" (where they need to be) ─────────────────────────── */
+
+export type PicSlot = "now" | "goal";
+export const PIC_MAX_BYTES = 20 * 1024 * 1024;
+const PIC_EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/heic": "heic" };
+/** Pictures live beside the player's videos: film/<player>/notes/<random>.<ext>. */
+export const picPath = (playerId: string, contentType: string) => `film/${playerId}/notes/${crypto.randomUUID()}.${PIC_EXT[contentType] ?? "jpg"}`;
+export const PIC_PATH = /^film\/[0-9a-f-]{36}\/notes\/[0-9a-f-]{36}\.(jpg|jpeg|png|webp|gif|heic)$/;
+
+/** An uploaded picture path, accepted only if it's a note picture of this player. */
+export const ownPic = (v: unknown, playerId: string) =>
+  typeof v === "string" && PIC_PATH.test(v) && v.startsWith(`film/${playerId}/notes/`) ? v : null;
+
+/** Copies a picture from a URL (a Discord attachment) into the store; returns its path. */
+export async function savePicFromUrl(playerId: string, url: string, contentType: string) {
+  const res = await fetch(url);
+  if (!res.ok || !res.body) throw new Error(`picture download failed: ${res.status}`);
+  const path = picPath(playerId, contentType);
+  await put(path, res.body, { access: "private", contentType, addRandomSuffix: false });
+  return path;
+}
+
+/** Streams a private picture back (for the dashboard and the Discord card). */
+export async function picResponse(path: string, cache: string) {
+  const r = await get(path, { access: "private" }).catch(() => null);
+  if (!r || r.statusCode !== 200) return new Response("Not found.", { status: 404 });
+  return new Response(r.stream, { headers: { "Content-Type": r.blob.contentType || "image/jpeg", "Cache-Control": cache } });
+}
+
+export async function deletePics(paths: (string | null | undefined)[]) {
+  const list = paths.filter((x): x is string => !!x);
+  if (list.length) await del(list).catch((e) => console.error("film picture delete", e));
 }

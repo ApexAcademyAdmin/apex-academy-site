@@ -1,21 +1,14 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
-import { createServerSupabase } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { FILM_AREAS, FILM_MAX_BYTES, playableType, type FilmArea } from "@/lib/film";
+import { FILM_AREAS, FILM_MAX_BYTES, PIC_MAX_BYTES, PIC_PATH, playableType, type FilmArea } from "@/lib/film";
+import { staffName, staffUser } from "@/lib/film-staff";
 
 /**
  * Staff upload practice film from the dashboard, straight from the browser to the private Blob store.
- * - Blob client-upload events (`type: blob.generate-client-token`): issue an upload token, staff only, videos only.
+ * - Blob client-upload events (`type: blob.generate-client-token`): issue an upload token, staff only: videos, or
+ *   note pictures (film/<player>/notes/…).
  * - { action: "register", playerId, pathname, contentType, size, fileName, area, note }: record the uploaded file.
  */
-async function staffUser() {
-  const sb = await createServerSupabase();
-  const { data: { user } } = await sb.auth.getUser();
-  if (!user) return null;
-  const { data: staff } = await sb.from("admin_profiles").select("user_id").eq("user_id", user.id).maybeSingle();
-  return staff ? user : null;
-}
-
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   if (!body) return Response.json({ error: "Invalid request." }, { status: 400 });
@@ -28,6 +21,7 @@ export async function POST(request: Request) {
         request,
         body: body as HandleUploadBody,
         onBeforeGenerateToken: async (pathname) => {
+          if (PIC_PATH.test(pathname)) return { allowedContentTypes: ["image/*"], maximumSizeInBytes: PIC_MAX_BYTES, addRandomSuffix: false };
           if (!/^film\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.[a-z0-9]{2,5}$/.test(pathname)) throw new Error("Bad file path.");
           return { allowedContentTypes: ["video/*"], maximumSizeInBytes: FILM_MAX_BYTES, addRandomSuffix: false };
         },
@@ -42,7 +36,7 @@ export async function POST(request: Request) {
   if (typeof playerId !== "string" || typeof pathname !== "string" || !pathname.startsWith(`film/${playerId}/`)) {
     return Response.json({ error: "Bad upload." }, { status: 400 });
   }
-  const who = String(user.user_metadata?.display_name || user.user_metadata?.full_name || "Apex Staff");
+  const who = staffName(user);
   const db = createAdminClient();
   const { data: video, error } = await db.from("player_videos").insert({
     player_id: playerId,

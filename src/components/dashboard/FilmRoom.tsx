@@ -7,7 +7,11 @@ import { Button } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
 import { DashCard, DashEmpty, StatusPill } from "@/components/dashboard/ui";
 
-type Note = { id: string; video_id: string; body: string; author_name: string | null; created_at: string; updated_at: string };
+type Note = { id: string; video_id: string; body: string; author_name: string | null; created_at: string; updated_at: string; now_image: string | null; goal_image: string | null };
+type Slot = "now" | "goal";
+/** A picture slot while writing a note: keep the current one, remove it, or a newly picked file. */
+type PicDraft = { keep: boolean; file: File | null };
+const NO_PIC: PicDraft = { keep: false, file: null };
 type Video = {
   id: string;
   player_id: string;
@@ -38,11 +42,75 @@ const weekOf = (d: string) => {
 const fmtNote = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" });
 const control = "w-full rounded-apex border border-line-strong bg-ink px-3 py-2.5 text-body-sm leading-relaxed text-fg placeholder:text-fg-subtle focus:border-apex focus:outline-none";
 const linkBtn = "cursor-pointer border-none bg-transparent p-0 font-display text-micro font-bold uppercase";
+const SLOTS: { id: Slot; label: string; hint: string }[] = [
+  { id: "now", label: "Now", hint: "Where they are" },
+  { id: "goal", label: "Goal", hint: "Where they need to be" },
+];
+const picSrc = (n: Note, slot: Slot) => `/api/film/notes/${n.id}/${slot}?v=${(slot === "now" ? n.now_image : n.goal_image)?.split("/").pop() ?? ""}`;
+const hasPic = (n: Note, slot: Slot) => !!(slot === "now" ? n.now_image : n.goal_image);
+
+/** Staff: put a note picture in the private store (film/<player>/notes/…); returns its path. */
+async function uploadPic(playerId: string, file: File) {
+  const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : file.type === "image/gif" ? "gif" : "jpg";
+  const pathname = `film/${playerId}/notes/${crypto.randomUUID()}.${ext}`;
+  await upload(pathname, file, { access: "private", handleUploadUrl: "/api/film", contentType: file.type || "image/jpeg" });
+  return pathname;
+}
+
+/** Now → Goal pictures on a note; each opens full size. */
+function NotePics({ note }: { note: Note }) {
+  const slots = SLOTS.filter((s) => hasPic(note, s.id));
+  if (!slots.length) return null;
+  return (
+    <div className={cn("mt-2 grid gap-2", slots.length === 2 ? "grid-cols-2" : "max-w-[60%] grid-cols-1")}>
+      {slots.map((s) => (
+        <a key={s.id} href={picSrc(note, s.id)} target="_blank" rel="noreferrer" className="group relative block overflow-hidden rounded-apex border border-line bg-black">
+          {/* eslint-disable-next-line @next/next/no-img-element -- private, auth-gated image route */}
+          <img src={picSrc(note, s.id)} alt={`${s.label}: ${s.hint.toLowerCase()}`} loading="lazy" className="aspect-[4/5] w-full object-cover transition-transform group-hover:scale-[1.02]" />
+          <span className={cn("absolute left-1.5 top-1.5 rounded-full px-2 py-0.5 font-display text-micro font-bold uppercase", s.id === "goal" ? "bg-apex text-ink" : "bg-ink/85 text-fg")}>
+            {s.label}{slots.length === 2 && s.id === "now" ? " →" : ""}
+          </span>
+        </a>
+      ))}
+    </div>
+  );
+}
+
+/** Staff: choose, keep or remove the Now / Goal pictures while writing a note. */
+function PicFields({ value, onChange, current, disabled }: { value: Record<Slot, PicDraft>; onChange: (v: Record<Slot, PicDraft>) => void; current?: Note; disabled?: boolean }) {
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      {SLOTS.map((s) => {
+        const d = value[s.id];
+        const set = (x: PicDraft) => onChange({ ...value, [s.id]: x });
+        return (
+          <div key={s.id} className="rounded-apex border border-dashed border-line-strong p-2">
+            <p className="font-display text-micro font-bold uppercase text-fg-muted">{s.label} picture <span className="font-normal normal-case text-fg-subtle">· {s.hint.toLowerCase()}</span></p>
+            {d.keep && current ? (
+              <div className="mt-1.5 flex items-center gap-2">
+                {/* eslint-disable-next-line @next/next/no-img-element -- private, auth-gated image route */}
+                <img src={picSrc(current, s.id)} alt="" className="size-10 rounded object-cover" />
+                <button type="button" disabled={disabled} onClick={() => set(NO_PIC)} className={cn(linkBtn, "text-fg-subtle hover:text-red-300")}>Remove</button>
+              </div>
+            ) : (
+              <label className="mt-1.5 block cursor-pointer truncate text-micro text-fg-subtle hover:text-fg">
+                <input type="file" accept="image/jpeg,image/png,image/webp" disabled={disabled} className="sr-only"
+                  onChange={(e) => set({ keep: false, file: e.target.files?.[0] ?? null })} />
+                {d.file ? <span className="text-fg">{d.file.name}</span> : <span className="underline">Add picture</span>}
+                {d.file && <button type="button" onClick={(e) => { e.preventDefault(); set(NO_PIC); }} className={cn(linkBtn, "ml-2 text-fg-subtle hover:text-red-300")}>✕</button>}
+              </label>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 async function fetchFilm(playerId: string): Promise<Video[]> {
   const { data } = await createClient()
     .from("player_videos")
-    .select("id,player_id,area,recorded_on,file_name,posted_by,created_at,player_video_notes(id,video_id,body,author_name,created_at,updated_at)")
+    .select("id,player_id,area,recorded_on,file_name,posted_by,created_at,player_video_notes(id,video_id,body,author_name,created_at,updated_at,now_image,goal_image)")
     .eq("player_id", playerId)
     .order("recorded_on", { ascending: false })
     .order("created_at", { ascending: false });
@@ -102,39 +170,67 @@ export function FilmRoom({ playerId, playerName, editable = false }: { playerId:
 
 function VideoEntry({ video: v, editable, eager, playerName, onNotes, onDeleted }: { video: Video; editable: boolean; eager: boolean; playerName: string; onNotes: (fn: (n: Note[]) => Note[]) => void; onDeleted: () => void }) {
   const [draft, setDraft] = useState("");
-  const [editing, setEditing] = useState<{ id: string; body: string } | null>(null);
+  const [draftPics, setDraftPics] = useState<Record<Slot, PicDraft>>({ now: NO_PIC, goal: NO_PIC });
+  const [editing, setEditing] = useState<{ id: string; body: string; pics: Record<Slot, PicDraft> } | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const notes = v.player_video_notes;
 
+  /** Uploads newly picked pictures; returns the path per slot (null = no picture) for the API. */
+  async function picPaths(pics: Record<Slot, PicDraft>, current?: Note) {
+    const out: Record<Slot, string | null> = { now: null, goal: null };
+    for (const { id } of SLOTS) {
+      const d = pics[id];
+      out[id] = d.file ? await uploadPic(v.player_id, d.file) : d.keep && current ? (id === "now" ? current.now_image : current.goal_image) : null;
+    }
+    return out;
+  }
+  async function send(url: string, method: string, payload: Record<string, unknown>) {
+    const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const d = await res.json().catch(() => null);
+    if (!res.ok || !d) throw new Error(d?.error ?? "Couldn't save. Please try again.");
+    return d as Note;
+  }
+  const draftHasPic = !!(draftPics.now.file || draftPics.goal.file);
+
   async function addNote() {
     const body = draft.trim();
-    if (!body) return;
+    if (!body && !draftHasPic) return;
     setBusy(true); setErr(null);
-    const sb = createClient();
-    const { data: { user } } = await sb.auth.getUser();
-    const author = String(user?.user_metadata?.display_name || user?.user_metadata?.full_name || "Apex Staff");
-    const { data, error } = await sb.from("player_video_notes").insert({ video_id: v.id, body, author_name: author, created_by: user?.id }).select("*").single();
-    setBusy(false);
-    if (error || !data) return setErr("Couldn't save. Please try again.");
-    onNotes((n) => [...n, data as Note]);
-    setDraft("");
+    try {
+      const p = await picPaths(draftPics);
+      const note = await send("/api/film/notes", "POST", { videoId: v.id, body, nowImage: p.now, goalImage: p.goal });
+      onNotes((n) => [...n, note]);
+      setDraft(""); setDraftPics({ now: NO_PIC, goal: NO_PIC });
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Couldn't save. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
   async function saveEdit() {
-    if (!editing?.body.trim()) return;
+    if (!editing) return;
+    const current = notes.find((x) => x.id === editing.id);
     setBusy(true); setErr(null);
-    const { data, error } = await createClient().from("player_video_notes").update({ body: editing.body.trim(), updated_at: new Date().toISOString() }).eq("id", editing.id).select("*").single();
-    setBusy(false);
-    if (error || !data) return setErr("Couldn't save. Please try again.");
-    onNotes((n) => n.map((x) => (x.id === editing.id ? (data as Note) : x)));
-    setEditing(null);
+    try {
+      const p = await picPaths(editing.pics, current);
+      const note = await send(`/api/film/notes/${editing.id}`, "PATCH", { body: editing.body, nowImage: p.now, goalImage: p.goal });
+      onNotes((n) => n.map((x) => (x.id === note.id ? note : x)));
+      setEditing(null);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Couldn't save. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
   async function removeNote(id: string) {
     if (!window.confirm(`Delete this note? ${playerName}'s family will no longer see it.`)) return;
-    const { error } = await createClient().from("player_video_notes").delete().eq("id", id);
-    if (error) return setErr("Couldn't delete. Please try again.");
+    const res = await fetch(`/api/film/notes/${id}`, { method: "DELETE" });
+    if (!res.ok) return setErr("Couldn't delete. Please try again.");
     onNotes((n) => n.filter((x) => x.id !== id));
   }
+  const startEdit = (n: Note) => setEditing({ id: n.id, body: n.body, pics: { now: { keep: !!n.now_image, file: null }, goal: { keep: !!n.goal_image, file: null } } });
+  const editOk = (e: NonNullable<typeof editing>) => !!(e.body.trim() || SLOTS.some((s) => e.pics[s.id].keep || e.pics[s.id].file));
   async function removeVideo() {
     if (!window.confirm(`Delete this video and its notes? ${playerName}'s family will no longer see it.`)) return;
     setBusy(true);
@@ -176,18 +272,20 @@ function VideoEntry({ video: v, editable, eager, playerName, onNotes, onDeleted 
                 </p>
                 {editing?.id === n.id ? (
                   <div className="grid gap-2">
-                    <textarea value={editing.body} onChange={(e) => setEditing({ id: n.id, body: e.target.value })} rows={3} maxLength={4000} aria-label="Edit note" className={control} />
+                    <textarea value={editing.body} onChange={(e) => setEditing({ ...editing, body: e.target.value })} rows={3} maxLength={4000} aria-label="Edit note" className={control} />
+                    <PicFields value={editing.pics} onChange={(pics) => setEditing({ ...editing, pics })} current={n} disabled={busy} />
                     <div className="flex gap-2">
-                      <Button size="sm" disabled={busy || !editing.body.trim()} onClick={saveEdit}>Save</Button>
+                      <Button size="sm" disabled={busy || !editOk(editing)} loading={busy} onClick={saveEdit}>Save</Button>
                       <Button size="sm" variant="ghost" onClick={() => setEditing(null)}>Cancel</Button>
                     </div>
                   </div>
                 ) : (
                   <>
-                    <p className="whitespace-pre-line text-body-sm leading-relaxed text-fg">{n.body}</p>
+                    {n.body && <p className="whitespace-pre-line text-body-sm leading-relaxed text-fg">{n.body}</p>}
+                    <NotePics note={n} />
                     {editable && (
                       <div className="mt-1.5 flex gap-4">
-                        <button type="button" onClick={() => setEditing({ id: n.id, body: n.body })} className={cn(linkBtn, "text-fg-muted hover:text-fg")}>Edit</button>
+                        <button type="button" onClick={() => startEdit(n)} className={cn(linkBtn, "text-fg-muted hover:text-fg")}>Edit</button>
                         <button type="button" onClick={() => removeNote(n.id)} className={cn(linkBtn, "text-fg-subtle hover:text-red-300")}>Delete</button>
                       </div>
                     )}
@@ -201,9 +299,10 @@ function VideoEntry({ video: v, editable, eager, playerName, onNotes, onDeleted 
           <div className="grid gap-2">
             <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} maxLength={4000} aria-label="New note on this video"
               placeholder={`What you see in this clip of ${playerName.split(/\s+/)[0] || "the player"}.`} className={control} />
+            <PicFields value={draftPics} onChange={setDraftPics} disabled={busy} />
             <div className="flex items-center justify-end gap-3">
               {err && <p role="alert" className="text-body-sm text-red-300">{err}</p>}
-              <Button size="sm" onClick={addNote} disabled={busy || !draft.trim()} loading={busy}>Add Note</Button>
+              <Button size="sm" onClick={addNote} disabled={busy || (!draft.trim() && !draftHasPic)} loading={busy}>Add Note</Button>
             </div>
           </div>
         )}

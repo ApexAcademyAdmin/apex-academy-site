@@ -1,7 +1,7 @@
 import { createPublicKey, verify } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { usd } from "@/lib/tuition";
-import { filmCommand, filmNoteButton, filmNoteSubmitted, filmSubmitted } from "@/lib/film-discord";
+import { filmCommand, filmNoteButton, filmNoteSubmitted, filmSubmitted, picturesCommand, picturesSubmitted } from "@/lib/film-discord";
 import { BUNDLE_LABEL, BUNDLE_TRANSITIONS, bundleButtons, isBundleOrder, ORDER_LABEL, ORDER_TRANSITIONS, orderButtons } from "@/lib/order-actions";
 
 /**
@@ -48,6 +48,8 @@ export async function POST(request: Request) {
   const cid = String(i.data?.custom_id ?? "");
   if (i.type === COMMAND && i.data?.name === "film") return staff ? filmCommand() : reply("Only Apex staff can send player film.");
   if (i.type === MODAL_SUBMIT && cid === "filmsend") return staff ? filmSubmitted(i) : reply("Only Apex staff can send player film.");
+  if (i.type === COMMAND && i.data?.name === "pictures") return staff ? picturesCommand() : reply("Only Apex staff can send player pictures.");
+  if (i.type === MODAL_SUBMIT && cid === "filmpics") return staff ? picturesSubmitted(i) : reply("Only Apex staff can send player pictures.");
   if (cid.startsWith("filmnote:")) {
     if (!staff) return reply("Only Apex staff can add notes.");
     const videoId = cid.slice("filmnote:".length);

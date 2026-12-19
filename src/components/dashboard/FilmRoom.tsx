@@ -43,8 +43,8 @@ const fmtNote = (iso: string) => new Date(iso).toLocaleDateString("en-US", { mon
 const control = "w-full rounded-apex border border-line-strong bg-ink px-3 py-2.5 text-body-sm leading-relaxed text-fg placeholder:text-fg-subtle focus:border-apex focus:outline-none";
 const linkBtn = "cursor-pointer border-none bg-transparent p-0 font-display text-micro font-bold uppercase";
 const SLOTS: { id: Slot; label: string; hint: string }[] = [
-  { id: "now", label: "Now", hint: "Where they are" },
-  { id: "goal", label: "Goal", hint: "Where they need to be" },
+  { id: "now", label: "Player", hint: "Where they are now" },
+  { id: "goal", label: "Pro Example", hint: "Where they need to be" },
 ];
 const picSrc = (n: Note, slot: Slot) => `/api/film/notes/${n.id}/${slot}?v=${(slot === "now" ? n.now_image : n.goal_image)?.split("/").pop() ?? ""}`;
 const hasPic = (n: Note, slot: Slot) => !!(slot === "now" ? n.now_image : n.goal_image);
@@ -57,7 +57,7 @@ async function uploadPic(playerId: string, file: File) {
   return pathname;
 }
 
-/** Now → Goal pictures on a note; each opens full size. */
+/** Player vs pro example pictures on a note, side by side; each opens full size. */
 function NotePics({ note }: { note: Note }) {
   const slots = SLOTS.filter((s) => hasPic(note, s.id));
   if (!slots.length) return null;
@@ -68,7 +68,7 @@ function NotePics({ note }: { note: Note }) {
           {/* eslint-disable-next-line @next/next/no-img-element -- private, auth-gated image route */}
           <img src={picSrc(note, s.id)} alt={`${s.label}: ${s.hint.toLowerCase()}`} loading="lazy" className="aspect-[4/5] w-full object-cover transition-transform group-hover:scale-[1.02]" />
           <span className={cn("absolute left-1.5 top-1.5 rounded-full px-2 py-0.5 font-display text-micro font-bold uppercase", s.id === "goal" ? "bg-apex text-ink" : "bg-ink/85 text-fg")}>
-            {s.label}{slots.length === 2 && s.id === "now" ? " →" : ""}
+            {s.label}
           </span>
         </a>
       ))}
@@ -85,7 +85,7 @@ function PicFields({ value, onChange, current, disabled }: { value: Record<Slot,
         const set = (x: PicDraft) => onChange({ ...value, [s.id]: x });
         return (
           <div key={s.id} className="rounded-apex border border-dashed border-line-strong p-2">
-            <p className="font-display text-micro font-bold uppercase text-fg-muted">{s.label} picture <span className="font-normal normal-case text-fg-subtle">· {s.hint.toLowerCase()}</span></p>
+            <p className="font-display text-micro font-bold uppercase text-fg-muted">{s.label} <span className="font-normal normal-case text-fg-subtle">· {s.hint.toLowerCase()}</span></p>
             {d.keep && current ? (
               <div className="mt-1.5 flex items-center gap-2">
                 {/* eslint-disable-next-line @next/next/no-img-element -- private, auth-gated image route */}

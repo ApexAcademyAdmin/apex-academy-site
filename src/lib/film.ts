@@ -87,12 +87,23 @@ export async function deleteFilm(id: string) {
 
 export type PicSlot = "now" | "goal";
 export const PIC_MAX_BYTES = 20 * 1024 * 1024;
-/** Pictures live beside the player's videos: film/<player>/notes/<random>.<ext> (uploaded from the site). */
+/** Pictures live beside the player's videos: film/<player>/notes/<random>.<ext> (from the site or Discord /pictures). */
 export const PIC_PATH = /^film\/[0-9a-f-]{36}\/notes\/[0-9a-f-]{36}\.(jpg|jpeg|png|webp|gif|heic)$/;
 
 /** An uploaded picture path, accepted only if it's a note picture of this player. */
 export const ownPic = (v: unknown, playerId: string) =>
   typeof v === "string" && PIC_PATH.test(v) && v.startsWith(`film/${playerId}/notes/`) ? v : null;
+
+const PIC_EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/heic": "heic" };
+
+/** Copies a picture from a URL (a Discord attachment) into the store as film/<player>/notes/…; returns its path. */
+export async function savePicFromUrl(playerId: string, url: string, contentType: string) {
+  const res = await fetch(url);
+  if (!res.ok || !res.body) throw new Error(`picture download failed: ${res.status}`);
+  const path = `film/${playerId}/notes/${crypto.randomUUID()}.${PIC_EXT[contentType] ?? "jpg"}`;
+  await put(path, res.body, { access: "private", contentType, addRandomSuffix: false });
+  return path;
+}
 
 /** Streams a private picture back (for the dashboard and the Discord card). */
 export async function picResponse(path: string, cache: string) {

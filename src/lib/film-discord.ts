@@ -1,6 +1,6 @@
 import { after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { FILM_AREAS, saveFilmFromUrl, type FilmArea } from "@/lib/film";
+import { deletePics, FILM_AREAS, saveFilmFromUrl, savePicFromUrl, type FilmArea } from "@/lib/film";
 import { signFilmLink, signPic } from "@/lib/film-link";
 
 /**
@@ -8,7 +8,9 @@ import { signFilmLink, signPic } from "@/lib/film-link";
  *  /film           → a form: dropdown of every roster player, video upload, area, note
  *  form submitted  → the video is saved to that player's Film Room on the site (big clips: a private upload link)
  *  📝 Add Note     → button on each video's card in the channel; the note lands beside that video on the player's
- *                    account, and the card updates to show it (Now / Goal pictures are added on the site)
+ *                    account, and the card updates to show it
+ *  /pictures       → a form: player, a picture of the player, a pro example, note; saved as a note on that player's
+ *                    latest video (side by side on their account), and the video's card is posted with the pictures
  */
 
 const SITE = "https://apexacademy.gg";
@@ -162,7 +164,7 @@ export async function filmCard(videoId: string) {
   // Embeds hold 25 fields: show the latest notes, and say how many earlier ones are on the site.
   const shown = notes.slice(-20);
   const site = `${SITE}/account/staff/development?player=${p.id}#film-${videoId}`;
-  const picsOf = (n: (typeof notes)[number]) => [n.now_image && "Now", n.goal_image && "Goal"].filter(Boolean).join(" → ");
+  const picsOf = (n: (typeof notes)[number]) => [n.now_image && "Player", n.goal_image && "Pro example"].filter(Boolean).join(" vs ");
   const noteText = (n: (typeof notes)[number]) => {
     const pics = picsOf(n) ? `🖼 ${picsOf(n)} picture${n.now_image && n.goal_image ? "s" : ""}` : "";
     const text = [n.body, pics].filter(Boolean).join("\n");
@@ -216,6 +218,67 @@ export async function filmNoteSubmitted(i: Interaction, videoId: string) {
   if (error) return reply("Couldn't save the note. Try again, or add it on the site.");
   const card = await filmCard(videoId);
   return i.message ? Response.json({ type: UPDATE_MESSAGE, data: card }) : reply("📝 Note saved next to the video on the player's account.");
+}
+
+/** /pictures → player, a picture of them, a pro example and an optional note (for the work done after practice). */
+export async function picturesCommand() {
+  const list = await roster();
+  if (!list.length) return reply("There are no players on the roster yet.");
+  const chunks = list.length <= 25 ? [list] : [list.slice(0, Math.ceil(list.length / 2)), list.slice(Math.ceil(list.length / 2))].map((c) => c.slice(0, 25));
+  const pic = (custom_id: string, label: string, description: string) =>
+    ({ type: LABEL, label, description, component: { type: FILE_UPLOAD, custom_id, min_values: 0, max_values: 1, required: false } });
+  return Response.json({ type: MODAL, data: {
+    custom_id: "filmpics",
+    title: "Send Pictures",
+    components: [
+      ...chunks.map((c, n) => ({
+        type: LABEL,
+        label: chunks.length === 1 ? "Player" : `Player (list ${n + 1})`,
+        description: "Goes with this player's most recent video",
+        component: { type: STRING_SELECT, custom_id: `player${n}`, placeholder: "Select a player", required: chunks.length === 1, min_values: chunks.length === 1 ? 1 : 0, max_values: 1,
+          options: c.map((p) => ({ label: nameOf(p).slice(0, 100), value: p.id, ...(p.jersey_number ? { description: `#${p.jersey_number}` } : {}) })) },
+      })),
+      pic("now", "Picture of the player", "Where they are now: e.g. a screenshot of the paused clip"),
+      pic("goal", "Pro example", "Where they need to be"),
+      { type: LABEL, label: "Note (optional)", description: "Shows with the pictures on the player's account", component: { type: TEXT_INPUT, custom_id: "note", style: 2, required: false, max_length: 4000, placeholder: "Look at the back elbow at launch: his vs the pro's." } },
+    ],
+  } });
+}
+
+/** The pictures form came back: save both pictures as a note on the player's latest video and post that video's card. */
+export async function picturesSubmitted(i: Interaction) {
+  const f = fields(i.data?.components);
+  const picks = Object.entries(f).filter(([k]) => k.startsWith("player")).flatMap(([, v]) => v.values ?? []);
+  if (picks.length !== 1) return reply(picks.length ? "Pick just one player." : "Pick the player these pictures are for.");
+  const att = (slot: string) => i.data?.resolved?.attachments?.[f[slot]?.values?.[0] ?? ""];
+  const nowAtt = att("now"), goalAtt = att("goal");
+  if (!nowAtt && !goalAtt) return reply("Attach a picture of the player, a pro example, or both.");
+  for (const a of [nowAtt, goalAtt]) if (a && !(a.content_type ?? "").startsWith("image/")) return reply(`**${a.filename ?? "That file"}** isn't a picture. Attach a photo or screenshot (.jpg or .png).`);
+  const body = (f.note?.value ?? "").trim().slice(0, 4000);
+
+  const db = createAdminClient();
+  const picked = (await roster()).find((p) => p.id === picks[0]);
+  if (!picked) return reply("That player isn't on the roster anymore.");
+  const { data: v } = await db.from("player_videos").select("id").eq("player_id", picked.id)
+    .order("recorded_on", { ascending: false }).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (!v) return reply(`${nameOf(picked)} has no video yet. Send the clip with /film first, then the pictures go with it.`);
+  const author_name = who(i);
+
+  // Copying pictures can take longer than Discord's 3 seconds: answer "thinking…" now, finish after.
+  after(async () => {
+    let paths: (string | null)[] = [];
+    try {
+      paths = await Promise.all([nowAtt, goalAtt].map((a) => (a ? savePicFromUrl(picked.id, a.url, a.content_type!) : null)));
+      const { error } = await db.from("player_video_notes").insert({ video_id: v.id, body, author_name, now_image: paths[0], goal_image: paths[1] });
+      if (error) throw new Error(error.message);
+      await finish(i, await filmCard(v.id));
+    } catch (e) {
+      console.error("film pictures", e);
+      await deletePics(paths);
+      await finish(i, { content: `⚠️ Couldn't save the pictures for ${nameOf(picked)}. Try again, or add them on the site under Player Development.` });
+    }
+  });
+  return Response.json({ type: DEFERRED_REPLY });
 }
 
 /** Posts a video's card into #practice-film through the channel webhook (used when a big clip arrives by upload link). */

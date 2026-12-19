@@ -56,10 +56,10 @@ export async function POST(request: Request) {
     posted_by: link.by,
   }).select("id").single();
   if (error || !video) return Response.json({ error: error?.code === "23505" ? "That video is already saved." : "Couldn't save the video." }, { status: 500 });
-  // The note typed in the /film form (if any) goes beside this video; then the card is posted in #practice-film.
+  // The note and pictures from the /film form (if any) go beside this video; then the card is posted in #practice-film.
   if (link.k) {
-    const { data: pending } = await db.from("film_pending_notes").delete().eq("id", link.k).select("body").maybeSingle();
-    if (pending?.body) await db.from("player_video_notes").insert({ video_id: video.id, body: pending.body, author_name: link.by });
+    const { data: pending } = await db.from("film_pending_notes").delete().eq("id", link.k).select("body,now_image,goal_image").maybeSingle();
+    if (pending) await db.from("player_video_notes").insert({ video_id: video.id, body: pending.body, now_image: pending.now_image, goal_image: pending.goal_image, author_name: link.by });
   }
   await postFilmCard(video.id);
   return Response.json({ id: video.id, playerId: link.p });

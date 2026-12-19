@@ -5,7 +5,7 @@ import { signFilmLink, signPic } from "@/lib/film-link";
 
 /**
  * Discord side of player film (used by /api/discord/interactions):
- *  /film           → a form: dropdown of every roster player, video upload, area, note
+ *  /film           → a form: dropdown of every roster player, video, picture of the player, pro example, note
  *  form submitted  → the video is saved to that player's Film Room on the site (big clips: a private upload link)
  *  📝 Add Note     → button on each video's card in the channel; the note lands beside that video on the player's
  *                    account, and the card updates to show it
@@ -76,15 +76,20 @@ export async function filmCommand() {
       options: c.map((p) => ({ label: nameOf(p).slice(0, 100), value: p.id, ...(p.jersey_number ? { description: `#${p.jersey_number}` } : {}) })),
     },
   }));
+  const pic = (custom_id: string, label: string, description: string) =>
+    ({ type: LABEL, label, description, component: { type: FILE_UPLOAD, custom_id, min_values: 0, max_values: 1, required: false } });
   return Response.json({ type: MODAL, data: {
     custom_id: "filmsend",
     title: "Send Practice Film",
     components: [
       ...playerSelects,
       { type: LABEL, label: "Video (only clips under 10 MB)", description: "Leave empty for bigger clips: you'll get an upload link with no size limit", component: { type: FILE_UPLOAD, custom_id: "video", min_values: 0, max_values: 1, required: false } },
-      { type: LABEL, label: "Area", component: { type: STRING_SELECT, custom_id: "area", placeholder: "Hitting, pitching or fielding (optional)", required: false, min_values: 0, max_values: 1,
-        options: FILM_AREAS.map((a) => ({ label: a[0].toUpperCase() + a.slice(1), value: a })) } },
-      { type: LABEL, label: "Coach note (optional)", description: "Shows next to the video on the player's account. Add more any time with 📝 Add Note.", component: { type: TEXT_INPUT, custom_id: "note", style: 2, required: false, max_length: 4000, placeholder: "What you see in this clip" } },
+      // Discord modals hold 5 fields: with one player list there's room for both pictures; with two, /pictures does them.
+      ...(chunks.length === 1 ? [
+        pic("now", "Picture of the player (optional)", "Where they are now: e.g. a screenshot of the paused clip"),
+        pic("goal", "Pro example (optional)", "Where they need to be"),
+      ] : []),
+      { type: LABEL, label: "Coach note (optional)", description: "Shows with the video and pictures on the player's account", component: { type: TEXT_INPUT, custom_id: "note", style: 2, required: false, max_length: 4000, placeholder: "What you see in this clip" } },
     ],
   } });
 }
@@ -112,36 +117,60 @@ export async function filmSubmitted(i: Interaction) {
   const area = FILM_AREAS.includes(areaRaw as FilmArea) ? (areaRaw as FilmArea) : null;
   const by = who(i);
   const note = (f.note?.value ?? "").trim() || null;
+  const picAtt = (slot: string) => i.data?.resolved?.attachments?.[f[slot]?.values?.[0] ?? ""];
+  const nowAtt = picAtt("now"), goalAtt = picAtt("goal");
+  for (const a of [nowAtt, goalAtt]) if (a && !(a.content_type ?? "").startsWith("image/")) return reply(`**${a.filename ?? "That file"}** isn't a picture. Attach a photo or screenshot (.jpg or .png).`);
+  const hasPics = !!(nowAtt || goalAtt);
+  const savePics = () => Promise.all([nowAtt, goalAtt].map((a) => (a ? savePicFromUrl(picked.id, a.url, a.content_type!) : null)));
 
   const attId = f.video?.values?.[0] ?? "";
   const att = i.data?.resolved?.attachments?.[attId];
   if (!att) {
     // No file (Discord's 10 MB cap): hand back a private upload link on the site for this player, valid 3 hours.
-    // A typed note waits in film_pending_notes until the clip arrives (the link has no room for it).
-    let k: string | undefined;
-    if (note) {
-      const { data } = await createAdminClient().from("film_pending_notes").insert({ body: note.slice(0, 4000) }).select("id").single();
-      k = data?.id;
-    }
-    const t = signFilmLink({ p: picked.id, n: nameOf(picked), a: area, by, ...(k ? { k } : {}) });
-    return Response.json({ type: EPHEMERAL_REPLY, data: {
-      flags: EPHEMERAL,
-      allowed_mentions: { parse: [] },
-      content: `🎥 **${nameOf(picked)}**${area ? ` · ${area[0].toUpperCase() + area.slice(1)}` : ""}
-Tap **Upload Video**, pick the clip and it goes straight to ${first(picked)}'s Film Room. Any size works. The link is just for you and lasts 3 hours.`,
-      components: [{ type: 1, components: [{ type: 2, style: 5, label: "Upload Video", url: `${SITE}/film/send?t=${t}`, emoji: { name: "⬆️" } }] }],
-    } });
+    // A typed note and any pictures wait in film_pending_notes until the clip arrives (the link has no room for them).
+    const linkReply = async (k?: string) => {
+      const t = signFilmLink({ p: picked.id, n: nameOf(picked), a: area, by, ...(k ? { k } : {}) });
+      return {
+        allowed_mentions: { parse: [] },
+        content: `🎥 **${nameOf(picked)}**${area ? ` · ${area[0].toUpperCase() + area.slice(1)}` : ""}
+Tap **Upload Video**, pick the clip and it goes straight to ${first(picked)}'s Film Room${note || hasPics ? ` with your ${[note && "note", hasPics && "pictures"].filter(Boolean).join(" and ")}` : ""}. Any size works. The link is just for you and lasts 3 hours.`,
+        components: [{ type: 1, components: [{ type: 2, style: 5, label: "Upload Video", url: `${SITE}/film/send?t=${t}`, emoji: { name: "⬆️" } }] }],
+      };
+    };
+    const hold = async (paths: (string | null)[] = [null, null]) => {
+      if (!note && !paths[0] && !paths[1]) return undefined;
+      const { data } = await createAdminClient().from("film_pending_notes")
+        .insert({ body: (note ?? "").slice(0, 4000), now_image: paths[0], goal_image: paths[1] }).select("id").single();
+      return data?.id as string | undefined;
+    };
+    if (!hasPics) return Response.json({ type: EPHEMERAL_REPLY, data: { flags: EPHEMERAL, ...(await linkReply(await hold())) } });
+    // Copying the pictures takes longer than Discord's 3 seconds: answer "thinking…" (just for you), finish after.
+    after(async () => {
+      let paths: (string | null)[] = [];
+      try {
+        paths = await savePics();
+        await finish(i, await linkReply(await hold(paths)));
+      } catch (e) {
+        console.error("film pictures", e);
+        await deletePics(paths);
+        await finish(i, { content: `⚠️ Couldn't save the pictures for ${nameOf(picked)}. Try /film again.` });
+      }
+    });
+    return Response.json({ type: DEFERRED_REPLY, data: { flags: EPHEMERAL } });
   }
   const type = att.content_type ?? "";
   if (!type.startsWith("video/")) return reply(`**${att.filename ?? "That file"}** isn't a video. Attach an .mp4 or .mov from practice.`);
 
   // Downloading and storing a video takes longer than Discord's 3-second window: answer "thinking…" now, finish after.
   after(async () => {
+    let paths: (string | null)[] = [];
     try {
-      const id = await saveFilmFromUrl({ playerId: picked.id, url: att.url, contentType: type, fileName: att.filename, size: att.size, area, note, postedBy: by });
+      paths = await savePics();
+      const id = await saveFilmFromUrl({ playerId: picked.id, url: att.url, contentType: type, fileName: att.filename, size: att.size, area, note, nowImage: paths[0], goalImage: paths[1], postedBy: by });
       await finish(i, await filmCard(id));
     } catch (e) {
       console.error("film save", e);
+      await deletePics(paths);
       await finish(i, { content: `⚠️ Couldn't save **${att.filename ?? "the video"}** for ${nameOf(picked)}. Try again, or upload it on the site under Player Development.` });
     }
   });

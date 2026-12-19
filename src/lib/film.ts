@@ -43,6 +43,9 @@ export async function saveFilmFromUrl(input: {
   size?: number | null;
   area?: FilmArea | null;
   note?: string | null;
+  /** Note pictures already in the store: the player, and a pro example. */
+  nowImage?: string | null;
+  goalImage?: string | null;
   postedBy: string;
   discordMessageId?: string | null;
 }) {
@@ -67,8 +70,9 @@ export async function saveFilmFromUrl(input: {
     await del(path).catch(() => {});
     throw new Error(`insert failed: ${error?.message}`);
   }
-  if (input.note?.trim()) {
-    await db.from("player_video_notes").insert({ video_id: video.id, body: input.note.trim().slice(0, 4000), author_name: input.postedBy });
+  const body = input.note?.trim().slice(0, 4000) ?? "";
+  if (body || input.nowImage || input.goalImage) {
+    await db.from("player_video_notes").insert({ video_id: video.id, body, now_image: input.nowImage ?? null, goal_image: input.goalImage ?? null, author_name: input.postedBy });
   }
   return video.id as string;
 }
